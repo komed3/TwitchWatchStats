@@ -11,5 +11,8 @@
         "required": [ "none" ]
       }
     }
+  },
+  "background": {
+    "scripts": [ "background.js" ]
   }
 }
