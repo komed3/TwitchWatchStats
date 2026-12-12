@@ -6,7 +6,8 @@ import type {
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
 const LIVE_SELECTOR = '[data-a-target="animated-channel-viewers-count"]';
-const VIDEO_EVENTS = [ 'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'canplay' ];
+
+const VIDEO_EVENTS = [ 'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'seeking', 'seeked' ];
 
 const RESERVED_ROUTES = new Set( [
   'directory', 'videos', 'clip', 'clips', 'collections', 'settings', 'downloads', 'wallet',
@@ -115,15 +116,16 @@ function getStreamerIdentity ( login: string, resolve = true ) : StreamerIdentit
 
 export function getTwitchPageState ( resolveIdentity = true ) : TwitchPageState {
   const type = getPageType();
-  if ( type !== 'channel' ) return { type, streamer: null, isLive: false, isPlaying: false, video: null };
+  if ( type !== 'channel' ) return { type, streamer: null, isLive: false, isBuffering: false, isPlaying: false, video: null };
 
   const login = location.pathname.split( '/' ).filter( Boolean )[ 0 ]?.toLowerCase();
-  if ( ! login ) return { type: 'other', streamer: null, isLive: false, isPlaying: false, video: null };
+  if ( ! login ) return { type: 'other', streamer: null, isLive: false, isBuffering: false, isPlaying: false, video: null };
 
   const video = document.querySelector( PLAYER_SELECTOR )?.querySelector( 'video' ) ?? null;
+  const isBuffering = !! video && ! video.paused && ! video.ended && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
 
   return {
-    type, video,
+    type, video, isBuffering,
     streamer: getStreamerIdentity( login, resolveIdentity ),
     isLive: !! document.querySelector( LIVE_SELECTOR ),
     isPlaying: !! video && ! video.paused && ! video.ended
@@ -132,15 +134,26 @@ export function getTwitchPageState ( resolveIdentity = true ) : TwitchPageState 
 
 
 function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
-  return a.type === b.type && a.isLive === b.isLive && a.isPlaying === b.isPlaying && a.video === b.video &&
+  return a.type === b.type && a.isLive === b.isLive && a.isPlaying === b.isPlaying &&
+    a.isBuffering === b.isBuffering && a.video === b.video &&
     a.streamer?.twitchId === b.streamer?.twitchId && a.streamer?.login === b.streamer?.login &&
     a.streamer?.displayName === b.streamer?.displayName;
 }
 
 
 export function observeTwitchPageState ( callback: TwitchPageStateListener ) : () => void {
-  let state = getTwitchPageState(), video = state.video, frame = 0, resolveIdentity = true, stopped = false;
-  const onNavigation = () => scheduleRefresh(), onVideoChange = () => scheduleRefresh( false );
+  let state = getTwitchPageState(),  video = state.video, buffering = state.isBuffering;
+  let frame = 0, resolveIdentity = true, stopped = false;
+
+  const onNavigation = () => scheduleRefresh();
+
+  function onVideoChange ( event: Event ) : void {
+    if ( event.type === 'playing' ) buffering = false;
+    else if ( event.type === 'play' || event.type === 'waiting' || event.type === 'seeking' ) buffering = true;
+    else if ( event.type === 'pause' || event.type === 'ended' || event.type === 'emptied' ) buffering = false;
+
+    scheduleRefresh( false );
+  }
 
   function bindVideo ( next: HTMLVideoElement | null ) : void {
     if ( video === next ) return;
@@ -153,10 +166,13 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
 
     const next = getTwitchPageState( resolveIdentity );
     resolveIdentity = false;
-    bindVideo( next.video );
+
+    if ( video !== next.video ) bindVideo( next.video ), buffering = next.isBuffering;
+
+    next.isBuffering = buffering;
+    next.isPlaying = !! next.video && ! next.video.paused && ! next.video.ended && ! buffering;
 
     if ( sameState( state, next ) ) return;
-
     state = next;
     callback( state );
   }
