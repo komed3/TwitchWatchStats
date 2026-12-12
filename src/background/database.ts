@@ -107,3 +107,30 @@ async function resolveStreamer ( tx: IDBTransaction, identity: StreamerIdentity 
 
   return streamer;
 }
+
+
+async function stopTab ( tx: IDBTransaction, tabId: number, now: number ) : Promise< void > {
+  const activeTabs = tx.objectStore( 'activeTabs' );
+  const activeSessions = tx.objectStore( 'activeSessions' );
+  const sessions = tx.objectStore( 'sessions' );
+
+  const tab = await request< ActiveTab | undefined >( activeTabs.get( tabId ) );
+  if ( ! tab ) return;
+
+  activeTabs.delete( tabId );
+
+  const session = await request< ActiveWatchSession | undefined >( activeSessions.get( tab.streamerId ) );
+  if ( ! session ) return;
+
+  session.tabIds = session.tabIds.filter( id => id !== tabId );
+  if ( session.tabIds.length ) { activeSessions.put( session ); return }
+
+  activeSessions.delete( session.streamerId );
+
+  const endedAt = Math.max( session.startedAt, now );
+
+  sessions.put( {
+    id: crypto.randomUUID(), streamerId: session.streamerId, startedAt: session.startedAt,
+    endedAt, duration: endedAt - session.startedAt
+  } );
+}
