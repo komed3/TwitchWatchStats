@@ -137,3 +137,91 @@ export function getTwitchPageState ( resolveIdentity = true ) : TwitchPageState 
     isPlaying: !! video && ! video.paused && ! video.ended && ! isBuffering
   };
 }
+
+
+export function observeTwitchPageState ( callback: TwitchPageStateListener ) : () => void {
+  let state = getTwitchPageState(), video = state.video, buffering = state.isBuffering;
+  let frame = 0, resolveIdentity = true, forceUpdate = false, stopped = false;
+  let playerParent: HTMLElement | null = null, channelInfo: HTMLElement | null = null;
+
+  const observer = new MutationObserver( () => scheduleRefresh( false ) );
+
+  function onVideoChange ( event: Event ) : void {
+    if ( event.type === 'playing' ) buffering = false;
+    else if ( event.type === 'play' || event.type === 'waiting' || event.type === 'seeking' ) buffering = true;
+    else if ( event.type === 'seeked' ) buffering = !! video && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+    else buffering = false;
+
+    scheduleRefresh( false );
+  }
+
+  function bindVideo ( next: HTMLVideoElement | null ) : void {
+    if ( video === next ) return;
+    if ( video ) for ( const event of VIDEO_EVENTS ) video.removeEventListener( event, onVideoChange );
+    if ( video = next ) for ( const event of VIDEO_EVENTS ) video.addEventListener( event, onVideoChange );
+  }
+
+  function observeTargets () : void {
+    const nextPlayerParent = document.querySelector( PLAYER_SELECTOR )?.parentElement ?? null;
+    const nextChannelInfo = document.querySelector< HTMLElement >( '[data-a-target="channel-info-content"]' );
+    if ( playerParent === nextPlayerParent && channelInfo === nextChannelInfo ) return;
+
+    observer.disconnect();
+    playerParent = nextPlayerParent;
+    channelInfo = nextChannelInfo;
+
+    if ( playerParent ) observer.observe( playerParent, { childList: true } );
+    if ( channelInfo ) observer.observe( channelInfo, {
+      childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target' ]
+    } );
+  }
+
+  function refresh () : void {
+    frame = 0;
+    const next = getTwitchPageState( resolveIdentity );
+    resolveIdentity = false;
+
+    if ( video !== next.video ) bindVideo( next.video ), buffering = next.isBuffering;
+
+    next.isBuffering = buffering;
+    next.isPlaying = !! next.video && ! next.video.paused && ! next.video.ended && ! buffering;
+
+    observeTargets();
+
+    if ( ! forceUpdate && sameState( state, next ) ) return;
+
+    forceUpdate = false, state = next;
+    callback( state );
+  }
+
+  function scheduleRefresh ( findIdentity = true, force = false ) : void {
+    if ( stopped ) return;
+
+    resolveIdentity ||= findIdentity;
+    forceUpdate ||= force;
+
+    if ( frame ) return;
+    frame = requestAnimationFrame( refresh );
+  }
+
+  function onMessage ( message: unknown ) : void {
+    if ( typeof message !== 'object' || message === null || ! ( 'type' in message ) ) return;
+    if ( message.type === 'twitch-navigation' ) scheduleRefresh();
+    if ( message.type === 'twitch-sync' ) scheduleRefresh( true, true );
+  }
+
+  observeTargets();
+  bindVideo( video );
+
+  browser.runtime.onMessage.addListener( onMessage );
+  callback( state );
+
+  return () => {
+    stopped = true;
+    observer.disconnect();
+    browser.runtime.onMessage.removeListener( onMessage );
+
+    if ( frame ) cancelAnimationFrame( frame );
+    if ( video ) for ( const event of VIDEO_EVENTS ) video.removeEventListener( event, onVideoChange );
+  };
+}
