@@ -99,3 +99,14 @@ function getReactIdentity ( login: string ) : StreamerIdentity | null {
 
   return null;
 }
+
+
+function getStreamerIdentity ( login: string, resolve = true ) : StreamerIdentity {
+  const cached = identities.get( login );
+  if ( cached ) return cached;
+
+  const identity = resolve ? getReactIdentity( login ) : null;
+  if ( identity ) identities.set( login, identity );
+
+  return identity ?? { twitchId: null, login, displayName: null };
+}
