@@ -34,7 +34,7 @@ function getPageType () : TwitchPageType {
 
 
 function findIdentity ( value: unknown, login: string, depth = 0, seen = new WeakSet< object >() ) : StreamerIdentity | null {
-  if ( ! value || typeof value !== 'object' || depth > 8 || seen.has( value ) ) return null;
+  if ( ! value || typeof value !== 'object' || depth > 20 || seen.has( value ) ) return null;
 
   seen.add( value );
 
@@ -80,22 +80,25 @@ function getReactIdentity ( login: string ) : StreamerIdentity | null {
     const directResult = findIdentity( root, login );
     if ( directResult ) return directResult;
 
+    if ( key.startsWith( '__reactProps' ) ) continue;
+
     const stack: ReactFiberNode[] = [ { fiber: root as ReactFiber, depth: 0 } ];
 
     while ( stack.length > 0 && inspected < 10000 ) {
-      const current = stack.pop()!, fiber = current.fiber;
-      if ( visited.has( fiber ) ) continue;
+      const current = stack.pop()!;
+      const fiber = current.fiber;
 
+      if ( visited.has( fiber ) ) continue;
       visited.add( fiber );
       inspected++;
 
-      const result = findIdentity( fiber.pendingProps, login ) ?? findIdentity( fiber.memoizedProps, login );
+      const result = findIdentity( fiber.pendingProps, login ) ?? findIdentity( fiber.memoizedProps, login ) ?? findIdentity( fiber.stateNode, login );
       if ( result ) return result;
 
-      if ( current.depth < 8 ) {
-        if ( fiber.return ) stack.push( { fiber: fiber.return, depth: current.depth + 1 } );
-        if ( fiber.child ) stack.push( { fiber: fiber.child, depth: current.depth + 1 } );
+      if ( current.depth < 12 ) {
         if ( fiber.sibling ) stack.push( { fiber: fiber.sibling, depth: current.depth } );
+        if ( fiber.child ) stack.push( { fiber: fiber.child, depth: current.depth + 1 } );
+        if ( fiber.return ) stack.push( { fiber: fiber.return, depth: current.depth + 1 } );
       }
     }
 

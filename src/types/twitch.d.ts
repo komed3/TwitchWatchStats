@@ -21,6 +21,7 @@ export interface ReactFiber {
   return?: ReactFiber | null;
   pendingProps?: unknown;
   memoizedProps?: unknown;
+  stateNode?: unknown;
 }
 
 export interface ReactFiberNode {
