@@ -12,6 +12,7 @@
       }
     }
   },
+  "permissions": [ "webNavigation" ],
   "background": {
     "scripts": [ "background.js" ]
   },
