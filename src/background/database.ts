@@ -132,7 +132,7 @@ async function stopTab ( tx: IDBTransaction, tabId: number, now: number ) : Prom
   sessions.put( {
     id: crypto.randomUUID(), streamerId: session.streamerId, startedAt: session.startedAt,
     endedAt, duration: endedAt - session.startedAt
-  } satisfies WatchSession );
+  } );
 }
 
 
@@ -168,4 +168,14 @@ export async function recordTwitchState ( tabId: number, state: TwitchTrackingSt
     await done.catch( () => {} );
     throw err;
   }
+}
+
+
+export async function getWatchSessions () : Promise< readonly WatchSession[] > {
+  const db = await openDatabase(), tx = db.transaction( 'sessions', 'readonly' );
+  const done = transactionDone( tx );
+  const sessions = await request< WatchSession[] >( tx.objectStore( 'sessions' ).getAll() );
+
+  await done;
+  return sessions;
 }
