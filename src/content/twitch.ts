@@ -31,3 +31,36 @@ function getPageType () : TwitchPageType {
 
   return 'channel';
 }
+
+
+function findIdentity ( value: unknown, login: string, depth = 0, seen = new WeakSet< object >() ) : StreamerIdentity | null {
+  if ( ! value || typeof value !== 'object' || depth > 6 || seen.has( value ) ) return null;
+  seen.add( value );
+
+  if ( Array.isArray( value ) ) {
+    for ( const item of value ) {
+      const result = findIdentity( item, login, depth + 1, seen );
+      if ( result ) return result;
+    }
+
+    return null;
+  }
+
+  const candidate = value as IdentityCandidate;
+  const candidateLogin = candidate.userLogin ?? candidate.channelLogin ?? candidate.login;
+
+  if ( typeof candidateLogin === 'string' && candidateLogin.toLowerCase() === login ) {
+    const twitchId = candidate.userID ?? candidate.channelID ?? candidate.id;
+
+    if ( twitchId != null && /^\d+$/.test( String( twitchId ) ) ) return {
+      twitchId: String( twitchId ), login, displayName: candidate.displayName ?? candidate.formattedDisplayName ?? null
+    };
+  }
+
+  for ( const key of Object.keys( candidate ) ) {
+    const result = findIdentity( ( candidate as Record< string, unknown > )[ key ], login, depth + 1, seen );
+    if ( result ) return result;
+  }
+
+  return null;
+}
