@@ -9,15 +9,15 @@ function isActive ( state: TwitchTrackingState | null ) : state is TwitchTrackin
 }
 
 
-async function resolveStreamer ( identity: StreamerIdentity ) : Promise< Streamer > {
+async function resolveStreamer ( { twitchId, login, displayName }: StreamerIdentity ) : Promise< Streamer > {
   let streamer: Streamer | undefined;
 
-  if ( identity.twitchId ) streamer = await db.getStreamerByTwitchId( identity.twitchId );
+  if ( twitchId ) streamer = await db.getStreamerByTwitchId( twitchId );
 
-  if ( ! streamer ) for ( const { streamerId } of await db.getStreamersByLogin( identity.login ) ) {
+  if ( ! streamer ) for ( const { streamerId } of await db.getStreamersByLogin( login ) ) {
     const candidate = await db.getStreamer( streamerId );
 
-    if ( candidate && ( ! candidate.twitchId || ! identity.twitchId || candidate.twitchId === identity.twitchId ) ) {
+    if ( candidate && ( ! candidate.twitchId || ! twitchId || candidate.twitchId === twitchId ) ) {
       streamer = candidate;
       break;
     }
@@ -25,26 +25,17 @@ async function resolveStreamer ( identity: StreamerIdentity ) : Promise< Streame
 
   const now = Date.now();
 
-  if ( ! streamer ) streamer = {
-    id: crypto.randomUUID(), twitchId: identity.twitchId,
-    login: identity.login, displayName: identity.displayName
-  };
-
+  if ( ! streamer ) streamer = { id: crypto.randomUUID(), twitchId, login, displayName };
   else {
-    streamer.twitchId = identity.twitchId ?? streamer.twitchId;
-    streamer.login = identity.login;
-    streamer.displayName = identity.displayName ?? streamer.displayName;
+    streamer.twitchId = twitchId ?? streamer.twitchId;
+    streamer.login = login;
+    streamer.displayName = displayName ?? streamer.displayName;
   }
 
   await db.putStreamer( streamer );
 
-  const prev = await db.getStreamersByLogin( identity.login );
-  const prevAlias = prev.find( ( { streamerId } ) => streamerId === streamer!.id );
-
-  const alias: StreamerAlias = {
-    streamerId: streamer.id, login: identity.login, displayName: identity.displayName,
-    firstSeenAt: prevAlias?.firstSeenAt ?? now, lastSeenAt: now
-  };
+  const prev = ( await db.getStreamersByLogin( login ) ).find( ( { streamerId } ) => streamerId === streamer!.id );
+  const alias: StreamerAlias = { streamerId: streamer.id, login, displayName, firstSeenAt: prev?.firstSeenAt ?? now, lastSeenAt: now };
 
   await db.putAlias( alias );
   return streamer;
