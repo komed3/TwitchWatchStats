@@ -179,3 +179,8 @@ export async function getWatchSessions () : Promise< readonly WatchSession[] > {
   await done;
   return sessions;
 }
+
+
+export async function getTotalWatchtime () : Promise< number > {
+  return ( await getWatchSessions() ).reduce( ( total, { duration } ) => total + duration, 0 );
+}
