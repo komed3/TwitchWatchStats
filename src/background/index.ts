@@ -1,3 +1,44 @@
+import type { TwitchStateMessage } from '../types/tracking';
+import { recordTwitchState } from './database';
+
+
+let queue: Promise< void > = Promise.resolve();
+
+
+function enqueue ( task: () => Promise< void > ) : Promise< void > {
+  const result = queue.then( task );
+  queue = result.catch( err => console.error( 'Twitch Watch Stats:', err ) );
+  return result;
+}
+
+
+function isTrackingMessage ( value: unknown ) : value is TwitchStateMessage {
+  if ( ! value || typeof value !== 'object' ) return false;
+
+  const message = value as TwitchStateMessage;
+  return message.type === 'twitch-state' && !! message.state;
+}
+
+
+browser.runtime.onMessage.addListener( ( message, sender ) => {
+  const tabId = sender.tab?.id;
+  if ( tabId == null || ! isTrackingMessage( message ) ) return;
+
+  return enqueue( () => recordTwitchState( tabId, message.state ) );
+} );
+
+
+browser.tabs.onRemoved.addListener( tabId => {
+  enqueue( () => recordTwitchState( tabId, null ) ).catch( () => {} );
+} );
+
+
+browser.webNavigation.onBeforeNavigate.addListener( ( { frameId, tabId } ) => {
+  if ( frameId !== 0 ) return;
+  enqueue( () => recordTwitchState( tabId, null ) ).catch( () => {} );
+} );
+
+
 browser.webNavigation.onHistoryStateUpdated.addListener( ( { frameId, tabId } ) => {
   if ( frameId !== 0 ) return;
   browser.tabs.sendMessage( tabId, { type: 'twitch-navigation' } ).catch( () => {} );
