@@ -106,7 +106,7 @@ export const db: IDatabase = {
 };
 
 
-export async function initializeDatabase () : Promise< void > {
+export async function initDatabase () : Promise< void > {
   await openDatabase();
 }
 

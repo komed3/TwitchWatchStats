@@ -1,4 +1,4 @@
-import { initializeDatabase } from '../database';
+import { initDatabase } from '../database';
 import type { TwitchStateMessage } from '../types/tracking';
 import { recordTwitchState, recoverTracking } from './tracker';
 
@@ -55,11 +55,11 @@ browser.webNavigation.onHistoryStateUpdated.addListener( ( { frameId, tabId } ) 
 
 browser.runtime.onStartup.addListener( () => {
   enqueue( async () => {
-    await initializeDatabase();
+    await initDatabase();
     await recoverTracking();
     await synchronizeTabs();
   } ).catch( () => {} );
 } );
 
 
-initializeDatabase().catch( err => console.error( 'Twitch Watch Stats:', err ) );
+initDatabase().catch( err => console.error( 'Twitch Watch Stats:', err ) );
