@@ -15,18 +15,14 @@ export interface TwitchPageState {
   video: HTMLVideoElement | null;
 }
 
+export interface TwitchElement extends HTMLElement {
+  wrappedJSObject?: HTMLElement;
+}
+
 export interface ReactFiber {
-  child?: ReactFiber | null;
-  sibling?: ReactFiber | null;
   return?: ReactFiber | null;
   pendingProps?: unknown;
   memoizedProps?: unknown;
-  stateNode?: unknown;
-}
-
-export interface ReactFiberNode {
-  fiber: ReactFiber;
-  depth: number;
 }
 
 export interface IdentityCandidate {
@@ -38,5 +34,4 @@ export interface IdentityCandidate {
   id?: string | number;
   displayName?: string;
   formattedDisplayName?: string;
-  user?: IdentityCandidate;
 }
