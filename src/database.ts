@@ -72,3 +72,12 @@ async function read < T > ( store: string, operation: ( objectStore: IDBObjectSt
   await done;
   return result;
 }
+
+
+async function write ( store: string, operation: ( objectStore: IDBObjectStore ) => IDBRequest ) : Promise< void > {
+  const db = await openDatabase(), tx = db.transaction( store, 'readwrite' );
+  const done = transactionDone( tx );
+
+  operation( tx.objectStore( store ) );
+  await done;
+}
