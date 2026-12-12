@@ -12,6 +12,7 @@ export interface TwitchPageState {
   streamer: StreamerIdentity | null;
   isLive: boolean;
   isPlaying: boolean;
+  isBuffering: boolean;
   video: HTMLVideoElement | null;
 }
 
