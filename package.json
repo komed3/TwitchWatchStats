@@ -9,6 +9,9 @@
     "check": "tsc --noEmit"
   },
   "devDependencies": {
-    "rimraf": "^6.1.4"
+    "@types/firefox-webext-browser": "^143.0.1",
+    "esbuild": "^0.28.2",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2"
   }
 }
