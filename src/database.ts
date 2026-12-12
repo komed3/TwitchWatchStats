@@ -62,3 +62,13 @@ function openDatabase () : Promise< IDBDatabase > {
 
   return database;
 }
+
+
+async function read < T > ( store: string, operation: ( objectStore: IDBObjectStore ) => IDBRequest< T > ) : Promise< T > {
+  const db = await openDatabase(), tx = db.transaction( store, 'readonly' );
+  const done = transactionDone( tx );
+  const result = await request( operation( tx.objectStore( store ) ) );
+
+  await done;
+  return result;
+}
