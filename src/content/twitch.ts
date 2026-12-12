@@ -66,3 +66,41 @@ function findIdentity ( value: unknown, login: string, depth = 0, seen = new Wea
 
   return null;
 }
+
+
+function getReactIdentity ( login: string ) : StreamerIdentity | null {
+  const elements = document.querySelectorAll( '*' ), visited = new WeakSet< object >();
+  let inspected = 0;
+
+  for ( const element of elements ) {
+    const keys = Object.keys( element ).filter( key => /^__react(?:Fiber|Props)\$/.test( key ) );
+
+    for ( const key of keys ) {
+      const root = ( element as unknown as Record< string, unknown > )[ key ];
+      if ( ! root || typeof root !== 'object' ) continue;
+
+      const directResult = findIdentity( root, login );
+      if ( directResult ) return directResult;
+
+      const stack: ReactFiberNode[] = [ { fiber: root as ReactFiber, depth: 0 } ];
+
+      while ( stack.length > 0 && inspected < 10000 ) {
+        const current = stack.pop()!;
+        if ( visited.has( current.fiber ) ) continue;
+
+        visited.add( current.fiber );
+        inspected++;
+
+        const result = findIdentity( current.fiber.pendingProps, login ) ?? findIdentity( current.fiber.memoizedProps, login );
+        if ( result ) return result;
+
+        if ( current.depth < 6 ) for ( const fiber of [ current.fiber.child, current.fiber.sibling ] )
+          if ( fiber ) stack.push( { fiber, depth: current.depth + 1 } );
+      }
+
+      if ( inspected >= 10000 ) return null;
+    }
+  }
+
+  return null;
+}
