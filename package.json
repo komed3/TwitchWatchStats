@@ -4,14 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "rimraf dist",
-    "build": "npm run check && node scripts/build.mjs",
+    "build": "node scripts/build.mjs",
     "check": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/firefox-webext-browser": "^143.0.1",
     "esbuild": "^0.28.2",
-    "rimraf": "^6.1.4",
     "typescript": "^7.0.2"
   },
   "allowScripts": {
