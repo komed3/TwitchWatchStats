@@ -1,1 +1,6 @@
-{}
+{
+  "manifest_version": 3,
+  "name": "Twitch Watch Stats",
+  "version": "0.1.0",
+  "description": "Track Twitch livestream watch time across multiple tabs and explore detailed statistics."
+}
