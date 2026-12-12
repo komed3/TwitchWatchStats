@@ -1,4 +1,4 @@
-import type { ActiveTab, ActiveWatchSession, Streamer, StreamerAlias, TwitchTrackingState } from '../types/tracking';
+import type { ActiveTab, ActiveWatchSession, Streamer, StreamerAlias, TwitchTrackingState, WatchSession } from '../types/tracking';
 import type { StreamerIdentity } from '../types/twitch';
 
 
@@ -132,7 +132,7 @@ async function stopTab ( tx: IDBTransaction, tabId: number, now: number ) : Prom
   sessions.put( {
     id: crypto.randomUUID(), streamerId: session.streamerId, startedAt: session.startedAt,
     endedAt, duration: endedAt - session.startedAt
-  } );
+  } satisfies WatchSession );
 }
 
 
