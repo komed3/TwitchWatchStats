@@ -81,8 +81,23 @@ async function stopTab ( tabId: number, now: number ) : Promise< void > {
 
 export async function recordTwitchState ( tabId: number, state: TwitchTrackingState | null ) : Promise< void > {
   const now = Date.now(), prev = await db.getActiveTab( tabId );
-  const streamer = isActive( state ) ? await resolveStreamer( state.streamer ) : null;
+  const streamer = isActive( state ) && state?.streamer ? await resolveStreamer( state.streamer ) : null;
 
   if ( prev && ( ! streamer || prev.streamerId !== streamer.id ) ) await stopTab( tabId, now );
   if ( streamer ) await startTab( tabId, streamer, now );
+}
+
+
+export async function recoverTracking () : Promise< void > {
+  const sessions = await db.getActiveSessions();
+  const tabs = await db.getActiveTabs();
+
+  for ( const { streamerId, startedAt, lastSeenAt } of sessions ) {
+    const endedAt = Math.max( startedAt, lastSeenAt );
+
+    await db.putSession( { id: crypto.randomUUID(), streamerId, startedAt, endedAt, duration: endedAt - startedAt } );
+    await db.deleteActiveSession( streamerId );
+  }
+
+  for ( const { tabId } of tabs ) await db.deleteActiveTab( tabId );
 }
