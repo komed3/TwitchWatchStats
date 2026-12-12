@@ -9,3 +9,8 @@ export interface TwitchTrackingState {
   isBuffering: boolean;
   hasVideo: boolean;
 }
+
+export interface TwitchStateMessage {
+  type: 'twitch-state';
+  state: TwitchTrackingState;
+}
