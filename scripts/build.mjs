@@ -9,3 +9,17 @@ const dist = `${ root }/dist`;
 
 await rm( dist, { recursive: true, force: true } );
 await mkdir( dist, { recursive: true } );
+
+await build( {
+  entryPoints: {
+    background: 'src/background/index.ts',
+    content: 'src/content/index.ts'
+  },
+  outdir: dist,
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: 'firefox140',
+  sourcemap: true,
+  minify: true
+} );
