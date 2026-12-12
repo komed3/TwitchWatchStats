@@ -112,6 +112,14 @@ function getStreamerIdentity ( login: string, resolve = true ) : StreamerIdentit
 }
 
 
+function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
+  return a.type === b.type && a.isLive === b.isLive && a.isPlaying === b.isPlaying &&
+    a.isBuffering === b.isBuffering && a.video === b.video &&
+    a.streamer?.twitchId === b.streamer?.twitchId && a.streamer?.login === b.streamer?.login &&
+    a.streamer?.displayName === b.streamer?.displayName;
+}
+
+
 export function getTwitchPageState ( resolveIdentity = true ) : TwitchPageState {
   const type = getPageType();
   if ( type !== 'channel' ) return { type, streamer: null, isLive: false, isBuffering: false, isPlaying: false, video: null };
