@@ -109,3 +109,17 @@ function getReactIdentity ( login: string ) : StreamerIdentity | null {
 function getStreamerIdentity ( login: string ) : StreamerIdentity {
   return getReactIdentity( login ) ?? { twitchId: null, login, displayName: null };
 }
+
+
+export function getTwitchPageState () : TwitchPageState {
+  const type = getPageType();
+  if ( type !== 'channel' ) return { type, streamer: null, isLive: false, video: null };
+
+  const login = getChannelLogin();
+  if ( ! login ) return { type: 'other', streamer: null, isLive: false, video: null };
+
+  return {
+    type, streamer: getStreamerIdentity( login ), isLive: !! document.querySelector( LIVE_SELECTOR ),
+    video: document.querySelector( PLAYER_SELECTOR )?.querySelector( 'video' ) ?? null
+  };
+}
