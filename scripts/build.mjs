@@ -23,3 +23,6 @@ await build( {
   sourcemap: true,
   minify: true
 } );
+
+await copyFile( `${ root }/manifest.json`, `${ dist }/manifest.json` );
+console.log( 'Build completed.' );
