@@ -23,3 +23,42 @@ function transactionDone ( tx: IDBTransaction ) : Promise< void > {
     tx.onerror = () => reject( tx.error );
   } );
 }
+
+
+function openDatabase () : Promise< IDBDatabase > {
+  if ( database ) return database;
+
+  database = new Promise( ( resolve, reject ) => {
+    const opening = indexedDB.open( DB_NAME, DB_VERSION );
+
+    opening.onupgradeneeded = () => {
+      const db = opening.result;
+
+      if ( ! db.objectStoreNames.contains( 'streamers' ) )
+        db.createObjectStore( 'streamers', { keyPath: 'id' } ).createIndex( 'twitchId', 'twitchId' );
+
+      if ( ! db.objectStoreNames.contains( 'aliases' ) ) {
+        const store = db.createObjectStore( 'aliases', { keyPath: [ 'streamerId', 'login' ] } );
+        store.createIndex( 'login', 'login' );
+        store.createIndex( 'streamerId', 'streamerId' );
+      }
+
+      if ( ! db.objectStoreNames.contains( 'sessions' ) ) {
+        const store = db.createObjectStore( 'sessions', { keyPath: 'id' } );
+        store.createIndex( 'streamerId', 'streamerId' );
+        store.createIndex( 'startedAt', 'startedAt' );
+      }
+
+      if ( ! db.objectStoreNames.contains( 'activeSessions' ) )
+        db.createObjectStore( 'activeSessions', { keyPath: 'streamerId' } );
+
+      if ( ! db.objectStoreNames.contains( 'activeTabs' ) )
+        db.createObjectStore( 'activeTabs', { keyPath: 'tabId' } );
+    };
+
+    opening.onsuccess = () => resolve( opening.result );
+    opening.onerror = () => database = null, reject( opening.error );
+  } );
+
+  return database;
+}
