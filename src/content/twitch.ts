@@ -24,3 +24,11 @@ function getPageType () : TwitchPageType {
 
   return 'channel';
 }
+
+
+function getChannelLogin () : string | null {
+  const segments = location.pathname.split( '/' ).filter( Boolean );
+  if ( segments.length !== 1 ) return null;
+
+  return segments[ 0 ].toLowerCase();
+}
