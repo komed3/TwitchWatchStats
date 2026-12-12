@@ -1,12 +1,11 @@
 import type {
-  IdentityCandidate, ReactFiber, ReactFiberNode, StreamerIdentity,
+  IdentityCandidate, ReactFiber, StreamerIdentity, TwitchElement,
   TwitchPageState, TwitchPageStateListener, TwitchPageType
 } from '../types/twitch';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
 const LIVE_SELECTOR = '[data-a-target="animated-channel-viewers-count"]';
-
 const VIDEO_EVENTS = [ 'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'canplay' ];
 
 const RESERVED_ROUTES = new Set( [
@@ -22,7 +21,7 @@ function getPageType () : TwitchPageType {
   if ( ! /^(www\.)?twitch\.tv$/i.test( location.hostname ) ) return 'other';
 
   const segments = location.pathname.split( '/' ).filter( Boolean );
-  if ( segments.length === 0 ) return 'other';
+  if ( ! segments.length ) return 'other';
   if ( segments[ 0 ].toLowerCase() === 'videos' ) return 'vod';
   if ( segments.length !== 1 ) return 'other';
 
@@ -34,7 +33,7 @@ function getPageType () : TwitchPageType {
 
 
 function findIdentity ( value: unknown, login: string, depth = 0, seen = new WeakSet< object >() ) : StreamerIdentity | null {
-  if ( ! value || typeof value !== 'object' || depth > 20 || seen.has( value ) ) return null;
+  if ( ! value || typeof value !== 'object' || depth > 6 || seen.has( value ) ) return null;
 
   seen.add( value );
 
@@ -48,9 +47,9 @@ function findIdentity ( value: unknown, login: string, depth = 0, seen = new Wea
   }
 
   const candidate = value as IdentityCandidate;
-  const candidateLogin = ( candidate.userLogin ?? candidate.channelLogin ?? candidate.login )?.toLowerCase();
+  const candidateLogin = candidate.userLogin ?? candidate.channelLogin ?? candidate.login;
 
-  if ( candidateLogin === login ) {
+  if ( typeof candidateLogin === 'string' && candidateLogin.toLowerCase() === login ) {
     const twitchId = candidate.userID ?? candidate.channelID ?? candidate.id;
 
     if ( twitchId != null && /^\d+$/.test( String( twitchId ) ) ) return {
@@ -68,41 +67,35 @@ function findIdentity ( value: unknown, login: string, depth = 0, seen = new Wea
 
 
 function getReactIdentity ( login: string ) : StreamerIdentity | null {
-  const visited = new WeakSet< object >(), elements = document.querySelectorAll( '*' );
-  let inspected = 0;
+  const visited = new WeakSet< object >();
 
-  for ( const element of elements ) for ( const key of Object.keys( element ) ) {
-    if ( ! /^__react(?:Fiber|Props)\$/.test( key ) ) continue;
+  for ( const element of document.querySelectorAll( '*' ) ) {
+    const pageElement = ( element as TwitchElement ).wrappedJSObject ?? element;
+    const properties = pageElement as unknown as Record< string, unknown >;
 
-    const root = ( element as unknown as Record< string, unknown > )[ key ];
-    if ( ! root || typeof root !== 'object' ) continue;
+    for ( const key of Object.keys( pageElement ) ) {
+      if ( ! key.startsWith( '__reactFiber$' ) && ! key.startsWith( '__reactProps$' ) ) continue;
 
-    const directResult = findIdentity( root, login );
-    if ( directResult ) return directResult;
+      const root = properties[ key ];
+      if ( ! root || typeof root !== 'object' ) continue;
 
-    if ( key.startsWith( '__reactProps' ) ) continue;
+      if ( key.startsWith( '__reactProps$' ) ) {
+        const identity = findIdentity( root, login );
+        if ( identity ) return identity;
 
-    const stack: ReactFiberNode[] = [ { fiber: root as ReactFiber, depth: 0 } ];
+        continue;
+      }
 
-    while ( stack.length > 0 && inspected < 10000 ) {
-      const current = stack.pop()!;
-      const fiber = current.fiber;
+      let fiber = root as ReactFiber | null;
 
-      if ( visited.has( fiber ) ) continue;
-      visited.add( fiber );
-      inspected++;
+      for ( let depth = 0; fiber && depth < 12; depth++, fiber = fiber.return ?? null ) {
+        if ( visited.has( fiber ) ) continue;
+        visited.add( fiber );
 
-      const result = findIdentity( fiber.pendingProps, login ) ?? findIdentity( fiber.memoizedProps, login ) ?? findIdentity( fiber.stateNode, login );
-      if ( result ) return result;
-
-      if ( current.depth < 12 ) {
-        if ( fiber.sibling ) stack.push( { fiber: fiber.sibling, depth: current.depth } );
-        if ( fiber.child ) stack.push( { fiber: fiber.child, depth: current.depth + 1 } );
-        if ( fiber.return ) stack.push( { fiber: fiber.return, depth: current.depth + 1 } );
+        const identity = findIdentity( fiber.pendingProps, login ) ?? findIdentity( fiber.memoizedProps, login );
+        if ( identity ) return identity;
       }
     }
-
-    if ( inspected >= 10000 ) return null;
   }
 
   return null;
@@ -179,7 +172,7 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
 
   const observer = new MutationObserver( () => scheduleRefresh() );
   observer.observe( document.documentElement, {
-    childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [ 'data-a-target' ]
+    childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target' ]
   } );
 
   window.addEventListener( 'popstate', onNavigation );
