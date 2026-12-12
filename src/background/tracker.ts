@@ -51,6 +51,19 @@ async function resolveStreamer ( identity: StreamerIdentity ) : Promise< Streame
 }
 
 
+async function startTab ( tabId: number, streamer: Streamer, now: number ) : Promise< void > {
+  let session = await db.getActiveSession( streamer.id );
+
+  if ( ! session ) session = { streamerId: streamer.id, startedAt: now, lastSeenAt: now, tabIds: [] };
+  if ( ! session.tabIds.includes( tabId ) ) session.tabIds.push( tabId );
+
+  session.lastSeenAt = now;
+
+  await db.putActiveSession( session );
+  await db.putActiveTab( { tabId, streamerId: streamer.id, updatedAt: now } );
+}
+
+
 async function stopTab ( tabId: number, now: number ) : Promise< void > {
   const tab = await db.getActiveTab( tabId );
   if ( ! tab ) return;
