@@ -60,3 +60,6 @@ browser.runtime.onStartup.addListener( () => {
     await synchronizeTabs();
   } ).catch( () => {} );
 } );
+
+
+initializeDatabase().catch( err => console.error( 'Twitch Watch Stats:', err ) );
