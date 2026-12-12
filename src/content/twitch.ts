@@ -16,3 +16,18 @@ const RESERVED_ROUTES = new Set( [
 ] );
 
 const identities = new Map< string, StreamerIdentity >();
+
+
+function getPageType () : TwitchPageType {
+  if ( ! /^(www\.)?twitch\.tv$/i.test( location.hostname ) ) return 'other';
+
+  const segments = location.pathname.split( '/' ).filter( Boolean );
+  if ( ! segments.length ) return 'other';
+  if ( segments[ 0 ].toLowerCase() === 'videos' ) return 'vod';
+  if ( segments.length !== 1 ) return 'other';
+
+  const login = segments[ 0 ].toLowerCase();
+  if ( RESERVED_ROUTES.has( login ) || ! /^[a-zA-Z0-9_]{1,25}$/.test( login ) ) return 'other';
+
+  return 'channel';
+}
