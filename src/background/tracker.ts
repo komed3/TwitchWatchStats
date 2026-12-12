@@ -1,6 +1,6 @@
 import { db } from '../database';
+import type { Streamer, StreamerAlias, TwitchTrackingState, WatchSession } from '../types/tracking';
 import type { StreamerIdentity } from '../types/twitch';
-import type { ActiveWatchSession, Streamer, StreamerAlias, TwitchTrackingState, WatchSession } from '../types/tracking';
 
 
 function isActive ( state: TwitchTrackingState | null ) : state is TwitchTrackingState {
