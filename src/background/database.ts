@@ -14,3 +14,12 @@ function request < T > ( source: IDBRequest< T > ) : Promise< T > {
     source.onerror = () => reject( source.error );
   } );
 }
+
+
+function transactionDone ( tx: IDBTransaction ) : Promise< void > {
+  return new Promise( ( resolve, reject ) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject( tx.error);
+    tx.onerror = () => reject( tx.error );
+  } );
+}
