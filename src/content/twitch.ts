@@ -104,3 +104,8 @@ function getReactIdentity ( login: string ) : StreamerIdentity | null {
 
   return null;
 }
+
+
+function getStreamerIdentity ( login: string ) : StreamerIdentity {
+  return getReactIdentity( login ) ?? { twitchId: null, login, displayName: null };
+}
