@@ -134,3 +134,38 @@ async function stopTab ( tx: IDBTransaction, tabId: number, now: number ) : Prom
     endedAt, duration: endedAt - session.startedAt
   } );
 }
+
+
+export async function recordTwitchState ( tabId: number, state: TwitchTrackingState | null ) : Promise< void > {
+  const db = await openDatabase();
+  const tx = db.transaction( [ 'streamers', 'aliases', 'sessions', 'activeSessions', 'activeTabs' ], 'readwrite' );
+  const done = transactionDone( tx );
+  const activeTabs = tx.objectStore( 'activeTabs' );
+  const activeSessions = tx.objectStore( 'activeSessions' );
+  const now = Date.now();
+
+  try {
+    const prev = await request< ActiveTab | undefined >( activeTabs.get( tabId ) );
+    const curr = !! state && state.type === 'channel' && state.isLive && state.hasVideo &&
+      ( state.isPlaying || state.isBuffering ) && !! state.streamer;
+
+    const streamer = curr ? await resolveStreamer( tx, state.streamer! ) : null;
+    if ( prev && ( ! streamer || prev.streamerId !== streamer.id ) ) await stopTab( tx, tabId, now );
+
+    if ( streamer ) {
+      let session = await request< ActiveWatchSession | undefined >( activeSessions.get( streamer.id ) );
+
+      if ( ! session ) session = { streamerId: streamer.id, startedAt: now, tabIds: [] };
+      if ( ! session.tabIds.includes( tabId ) ) session.tabIds.push( tabId );
+
+      activeSessions.put( session );
+      activeTabs.put( { tabId, streamerId: streamer.id, updatedAt: now } satisfies ActiveTab );
+    }
+
+    await done;
+  } catch ( err ) {
+    try { tx.abort(); } catch {}
+    await done.catch( () => {} );
+    throw err;
+  }
+}
