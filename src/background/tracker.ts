@@ -49,3 +49,27 @@ async function resolveStreamer ( identity: StreamerIdentity ) : Promise< Streame
   await db.putAlias( alias );
   return streamer;
 }
+
+
+async function stopTab ( tabId: number, now: number ) : Promise< void > {
+  const tab = await db.getActiveTab( tabId );
+  if ( ! tab ) return;
+
+  await db.deleteActiveTab( tabId );
+
+  const session = await db.getActiveSession( tab.streamerId );
+  if ( ! session ) return;
+
+  session.tabIds = session.tabIds.filter( id => id !== tabId );
+  if ( session.tabIds.length ) { await db.putActiveSession( session ); return }
+
+  await db.deleteActiveSession( session.streamerId );
+
+  const endedAt = Math.max( session.startedAt, session.lastSeenAt, now );
+  const completed: WatchSession = {
+    id: crypto.randomUUID(), streamerId: session.streamerId, startedAt: session.startedAt,
+    endedAt, duration: endedAt - session.startedAt
+  };
+
+  await db.putSession( completed );
+}
