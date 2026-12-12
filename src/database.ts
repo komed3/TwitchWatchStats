@@ -81,3 +81,27 @@ async function write ( store: string, operation: ( objectStore: IDBObjectStore )
   operation( tx.objectStore( store ) );
   await done;
 }
+
+
+export const db: IDatabase = {
+  getStreamer: id => read( 'streamers', store => store.get( id ) ),
+  getStreamerByTwitchId: twitchId => read( 'streamers', store => store.index( 'twitchId' ).get( twitchId ) ),
+  getStreamersByLogin: login => read( 'aliases', store => store.index( 'login' ).getAll( login ) ),
+  getStreamers: () => read( 'streamers', store => store.getAll() ),
+
+  putStreamer: streamer => write( 'streamers', store => store.put( streamer ) ),
+  putAlias: alias => write( 'aliases', store => store.put( alias ) ),
+
+  getActiveTab: tabId => read( 'activeTabs', store => store.get( tabId ) ),
+  getActiveTabs: () => read( 'activeTabs', store => store.getAll() ),
+  putActiveTab: tab => write( 'activeTabs', store => store.put( tab ) ),
+  deleteActiveTab: tabId => write( 'activeTabs', store => store.delete( tabId ) ),
+
+  getActiveSession: streamerId => read( 'activeSessions', store => store.get( streamerId ) ),
+  getActiveSessions: () => read( 'activeSessions', store => store.getAll() ),
+  putActiveSession: session => write( 'activeSessions', store => store.put( session ) ),
+  deleteActiveSession: streamerId => write( 'activeSessions', store => store.delete( streamerId ) ),
+
+  putSession: session => write( 'sessions', store => store.put( session ) ),
+  getSessions: () => read( 'sessions', store => store.getAll() )
+};
