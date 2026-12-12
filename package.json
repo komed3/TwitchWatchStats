@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "build": "npm run check && node scripts/build.mjs",
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "rimraf": "^6.1.4"
