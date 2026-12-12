@@ -62,3 +62,48 @@ function openDatabase () : Promise< IDBDatabase > {
 
   return database;
 }
+
+
+async function resolveStreamer ( tx: IDBTransaction, identity: StreamerIdentity ) : Promise< Streamer > {
+  const streamers = tx.objectStore( 'streamers' ), aliases = tx.objectStore( 'aliases' );
+  let streamer: Streamer | undefined;
+
+  if ( identity.twitchId ) streamer = await request< Streamer | undefined >( streamers.index( 'twitchId' ).get( identity.twitchId ) );
+
+  if ( ! streamer ) {
+    const matches = await request< StreamerAlias[] >( aliases.index( 'login' ).getAll( identity.login ) );
+
+    for ( const { streamerId } of matches ) {
+      const candidate = await request< Streamer | undefined >( streamers.get( streamerId ) );
+
+      if ( candidate && ( ! candidate.twitchId || ! identity.twitchId || candidate.twitchId === identity.twitchId ) ) {
+        streamer = candidate;
+        break;
+      }
+    }
+  }
+
+  const now = Date.now();
+
+  if ( ! streamer ) streamer = {
+    id: crypto.randomUUID(), twitchId: identity.twitchId,
+    login: identity.login, displayName: identity.displayName
+  };
+
+  else {
+    streamer.twitchId = identity.twitchId ?? streamer.twitchId;
+    streamer.login = identity.login;
+    streamer.displayName = identity.displayName ?? streamer.displayName;
+  }
+
+  streamers.put( streamer );
+
+  const previousAlias = await request< StreamerAlias | undefined >( aliases.get( [ streamer.id, identity.login ] ) );
+
+  aliases.put( {
+    streamerId: streamer.id, login: identity.login, displayName: identity.displayName,
+    firstSeenAt: previousAlias?.firstSeenAt ?? now, lastSeenAt: now
+  } );
+
+  return streamer;
+}
