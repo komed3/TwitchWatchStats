@@ -110,3 +110,22 @@ function getStreamerIdentity ( login: string, resolve = true ) : StreamerIdentit
 
   return identity ?? { twitchId: null, login, displayName: null };
 }
+
+
+export function getTwitchPageState ( resolveIdentity = true ) : TwitchPageState {
+  const type = getPageType();
+  if ( type !== 'channel' ) return { type, streamer: null, isLive: false, isBuffering: false, isPlaying: false, video: null };
+
+  const login = location.pathname.split( '/' ).filter( Boolean )[ 0 ]?.toLowerCase();
+  if ( ! login ) return { type: 'other', streamer: null, isLive: false, isBuffering: false, isPlaying: false, video: null };
+
+  const video = document.querySelector( PLAYER_SELECTOR )?.querySelector( 'video' ) ?? null;
+  const isBuffering = !! video && ! video.paused && ! video.ended && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+
+  return {
+    type, video, isBuffering,
+    streamer: getStreamerIdentity( login, resolveIdentity ),
+    isLive: !! document.querySelector( LIVE_SELECTOR ),
+    isPlaying: !! video && ! video.paused && ! video.ended && ! isBuffering
+  };
+}
