@@ -64,3 +64,38 @@ function findIdentity ( value: unknown, login: string, depth = 0, seen = new Wea
 
   return null;
 }
+
+
+function getReactIdentity ( login: string ) : StreamerIdentity | null {
+  const visited = new WeakSet< object >();
+
+  for ( const element of document.querySelectorAll( '*' ) ) {
+    const pageElement = ( element as TwitchElement ).wrappedJSObject ?? element;
+    const properties = pageElement as unknown as Record< string, unknown >;
+
+    for ( const key of Object.keys( pageElement ) ) {
+      if ( ! key.startsWith( '__reactFiber$' ) && ! key.startsWith( '__reactProps$' ) ) continue;
+
+      const root = properties[ key ];
+      if ( ! root || typeof root !== 'object' ) continue;
+
+      if ( key.startsWith( '__reactProps$' ) ) {
+        const identity = findIdentity( root, login );
+        if ( identity ) return identity;
+        continue;
+      }
+
+      let fiber = root as ReactFiber | null;
+
+      for ( let depth = 0; fiber && depth < 12; depth++, fiber = fiber.return ?? null ) {
+        if ( visited.has( fiber ) ) continue;
+        visited.add( fiber );
+
+        const identity = findIdentity( fiber.pendingProps, login ) ?? findIdentity( fiber.memoizedProps, login );
+        if ( identity ) return identity;
+      }
+    }
+  }
+
+  return null;
+}
