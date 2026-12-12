@@ -77,3 +77,12 @@ async function stopTab ( tabId: number, now: number ) : Promise< void > {
 
   await db.putSession( completed );
 }
+
+
+export async function recordTwitchState ( tabId: number, state: TwitchTrackingState | null ) : Promise< void > {
+  const now = Date.now(), prev = await db.getActiveTab( tabId );
+  const streamer = isActive( state ) ? await resolveStreamer( state.streamer ) : null;
+
+  if ( prev && ( ! streamer || prev.streamerId !== streamer.id ) ) await stopTab( tabId, now );
+  if ( streamer ) await startTab( tabId, streamer, now );
+}
