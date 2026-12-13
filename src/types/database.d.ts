@@ -37,3 +37,33 @@ export interface ActiveTab {
   readonly sessionId: string;
   readonly joinedAt: number;
 }
+
+export interface IDatabase {
+  transaction < T > (
+    stores: readonly DatabaseStore[], mode: DatabaseTransactionMode,
+    operation: ( tx: IDBTransaction ) => IDBRequest< T >
+  ) : Promise< T >;
+
+  getStreamer ( id: string ) : Promise< Streamer | undefined >;
+  getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined >;
+  getStreamersByLogin ( login: string ) : Promise< Alias[] >;
+  getStreamers () : Promise< Streamer[] >;
+
+  putStreamer ( streamer: Streamer ) : Promise< void >;
+  putAlias ( alias: Alias ) : Promise< void >;
+
+  getActiveTab ( tabId: number ) : Promise< ActiveTab | undefined >;
+  getActiveTabs () : Promise< ActiveTab[] >;
+  getActiveTabsByStreamer ( streamerId: string ) : Promise< ActiveTab[] >;
+  putActiveTab ( tab: ActiveTab ) : Promise< void >;
+  deleteActiveTab ( tabId: number ) : Promise< void >;
+
+  getActiveSession ( streamerId: string ) : Promise< ActiveSession | undefined >;
+  getActiveSessions () : Promise< ActiveSession[] >;
+  putActiveSession ( session: ActiveSession ) : Promise< void >;
+  deleteActiveSession ( streamerId: string ) : Promise< void >;
+
+  putSession ( session: Session ) : Promise< void >;
+  getSessions () : Promise< Session[] >;
+  getSessionsByStreamer ( streamerId: string ) : Promise< Session[] >;
+}
