@@ -75,3 +75,20 @@ async function leaveTab ( tabId: number ) : Promise< void > {
   await db.deleteActiveTab( tabId );
   await closeSessionIfEmpty( active.streamerId );
 }
+
+
+async function joinTab ( tabId: number, streamerId: string ) : Promise< void > {
+  const now = Date.now();
+  let active = await db.getActiveSession( streamerId );
+
+  if ( ! active ) {
+    const session: Session = { id: crypto.randomUUID(), streamerId, startedAt: now, endedAt: null, watchTime: 0 };
+    active = { streamerId, sessionId: session.id, startedAt: now };
+
+    await db.putSession( session );
+    await db.putActiveSession( active );
+  }
+
+  await db.putActiveTab( { tabId, streamerId, sessionId: active.sessionId, joinedAt: now } );
+  tabStates.set( tabId, { streamerId, watching: false } );
+}
