@@ -152,17 +152,16 @@ function getConnectionStatus ( video: HTMLVideoElement | null, playerStatus: Pla
 }
 
 
-function getTwitchPageState ( video: HTMLVideoElement | null ) : TwitchPageState {
-  const page = getPageInfo(), player = document.querySelector< HTMLElement >( PLAYER_SELECTOR );
+function getTwitchPageState ( player: HTMLElement | null, video: HTMLVideoElement | null ) : TwitchPageState {
+  const { type, login } = getPageInfo();
   let channel: TwitchChannelState = { streamer: null, channelStatus: 'unknown', streamId: null };
 
-  if ( page.type === 'channel' && page.login && player ) channel = getChannelState( player, page.login );
+  if ( type === 'channel' && login && player ) channel = getChannelState( player, login );
   const playerStatus = getPlayerStatus( video );
 
   return {
-    type: page.type, login: page.login, streamer: channel.streamer, channelStatus: channel.channelStatus,
-    streamId: channel.streamId, playerStatus, connectionStatus: getConnectionStatus( video, playerStatus ),
-    hasPlayer: !! player
+    type, login, streamer: channel.streamer, channelStatus: channel.channelStatus, hasPlayer: !! player,
+    streamId: channel.streamId, playerStatus, connectionStatus: getConnectionStatus( video, playerStatus )
   };
 }
 
@@ -176,8 +175,12 @@ function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
 
 
 export function observeTwitchPageState ( callback: TwitchPageStateListener ) : () => void {
-  let video: HTMLVideoElement | null = null, state: TwitchPageState, frame = 0, stopped = false;
+  let player: HTMLElement | null = null, video: HTMLVideoElement | null = null;
+  let root: HTMLElement | null = null, rootParent: HTMLElement | null = null;
+  let state: TwitchPageState, frame = 0, stopped = false;
+  let playerObserver: MutationObserver | null = null, parentObserver: MutationObserver | null = null;
 
+  const findPlayer = () => document.querySelector< HTMLElement >( PLAYER_SELECTOR );
   const scheduleRefresh = () => { if ( stopped || frame ) return; frame = requestAnimationFrame( refresh ) };
   const onVideoChange = () => scheduleRefresh();
 
@@ -187,14 +190,47 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     if ( video = next ) for ( const event of VIDEO_EVENTS ) video.addEventListener( event, onVideoChange );
   };
 
+  const getObserverRoot = ( element: HTMLElement | null ) => {
+    for ( let level = 0; element?.parentElement && level < 5; level++ ) element = element.parentElement;
+    return element;
+  };
+
+  const bindObservers = () => {
+    const nextRoot = getObserverRoot( player );
+    if ( root === nextRoot ) return;
+
+    playerObserver?.disconnect();
+    parentObserver?.disconnect();
+
+    root = nextRoot;
+    rootParent = root?.parentElement ?? null;
+
+    if ( root ) {
+      playerObserver = new MutationObserver( scheduleRefresh );
+      playerObserver.observe( root, {
+        childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target' ], characterData: true
+      } );
+
+      if ( rootParent ) {
+        parentObserver = new MutationObserver( scheduleRefresh );
+        parentObserver.observe( rootParent, { childList: true });
+      }
+    }
+  };
+
   const refresh = () => {
     frame = 0;
+    const nextPlayer = findPlayer();
 
-    const player = document.querySelector< HTMLElement >( PLAYER_SELECTOR );
+    if ( player !== nextPlayer ) {
+      bindVideo( ( player = nextPlayer )?.querySelector< HTMLVideoElement >( 'video' ) ?? null );
+      bindObservers();
+    }
+
     const nextVideo = player?.querySelector< HTMLVideoElement >( 'video' ) ?? null;
-
     bindVideo( nextVideo );
-    const next = getTwitchPageState( video );
+
+    const next = getTwitchPageState( player, video );
     if ( sameState( state, next ) ) return;
     state = next;
 
@@ -210,19 +246,20 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     if ( type === 'twitch-navigation' || type === 'twitch-sync' ) scheduleRefresh();
   }
 
-  video = document.querySelector( PLAYER_SELECTOR )?.querySelector< HTMLVideoElement >( 'video' ) ?? null;
-  bindVideo( video );
+  player = findPlayer();
+  bindVideo( player?.querySelector< HTMLVideoElement >( 'video' ) ?? null );
+  bindObservers();
 
-  state = getTwitchPageState( video );
+  state = getTwitchPageState( player, video );
   callback( state );
 
-  const interval = window.setInterval( scheduleRefresh, 1500 );
   browser.runtime.onMessage.addListener( onMessage );
 
   return () => {
     stopped = true;
-    window.clearInterval( interval );
     browser.runtime.onMessage.removeListener( onMessage );
+    playerObserver?.disconnect();
+    parentObserver?.disconnect();
 
     if ( frame ) cancelAnimationFrame( frame );
     if ( video ) for ( const event of VIDEO_EVENTS ) video.removeEventListener( event, onVideoChange );
