@@ -1,4 +1,4 @@
-import type { ActiveSession, ActiveTab, Alias, DatabaseStore, IDatabase, Session, Streamer } from './types/database';
+import type { DatabaseStore, IDatabase } from './types/database';
 
 
 const DB_NAME = 'twitch-watch-stats@komed3';
@@ -129,4 +129,15 @@ export const db: IDatabase = {
 
 export async function initDatabase () : Promise< void > {
   await openDatabase();
+}
+
+
+export async function closeDatabase () : Promise< void > {
+  const opening = database;
+  if ( ! opening ) return;
+
+  const db = await opening;
+  db.close();
+
+  if ( database === opening ) database = null;
 }
