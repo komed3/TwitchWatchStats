@@ -11,3 +11,8 @@ browser.runtime.onMessage.addListener( ( message, sender ) => {
   if ( request.type !== 'twitch-state' || ! request.state || tabId === undefined ) return;
   return handleTwitchState( tabId, request.state );
 } );
+
+
+browser.tabs.onRemoved.addListener( tabId => {
+  removeTab( tabId ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
+} );
