@@ -35,3 +35,14 @@ async function saveWatchTime ( streamerId: string, now: number ) : Promise< void
   await db.putSession( { ...session, watchTime: session.watchTime + Math.max( 0, now - startedAt ) } );
   watchingSince.delete( streamerId );
 }
+
+
+async function setWatching ( tabId: number, streamerId: string, watching: boolean ) : Promise< void > {
+  const wasWatching = [ ...tabStates.values() ].some( item => item.streamerId === streamerId && item.watching );
+  tabStates.set( tabId, { streamerId, watching } );
+
+  const isNowWatching = [ ...tabStates.values() ].some( item => item.streamerId === streamerId && item.watching );
+
+  if ( ! wasWatching && isNowWatching ) watchingSince.set( streamerId, Date.now() );
+  if ( wasWatching && ! isNowWatching ) await saveWatchTime( streamerId, Date.now() );
+}
