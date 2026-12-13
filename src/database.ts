@@ -110,7 +110,14 @@ export const db: IDatabase = {
   getStreamerByTwitchId: twitchId => read( 'streamers', store => store.index( 'twitchId' ).get( twitchId ) ),
   getStreamersByLogin: login => read( 'aliases', store => store.index( 'login' ).getAll( login ) ),
   getStreamers: () => read( 'streamers', store => store.getAll() ),
-  putStreamer: streamer => write( 'streamers', store => store.put( streamer ) ),
+
+  putStreamer: streamer => {
+    if ( ! /^\d+$/.test( streamer.twitchId ) || ! streamer.login || ! streamer.displayName )
+      return Promise.reject( new Error( 'Invalid streamer identity.' ) );
+
+    return write( 'streamers', store => store.put( streamer ) );
+  },
+
   putAlias: alias => write( 'aliases', store => store.put( alias ) ),
 
   getActiveTab: tabId => read( 'activeTabs', store => store.get( tabId ) ),
