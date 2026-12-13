@@ -23,3 +23,14 @@ function transactionDone ( tx: IDBTransaction ) : Promise< void > {
     tx.onerror = () => reject( tx.error ?? new Error( 'Database transaction failed.' ) );
   } );
 }
+
+
+function createStore ( db: IDBDatabase, name: DatabaseStore ) : IDBObjectStore {
+  switch ( name ) {
+    case 'streamers': return db.createObjectStore( name, { keyPath: 'id' } );
+    case 'aliases': return db.createObjectStore( name, { keyPath: [ 'streamerId', 'login' ] } );
+    case 'sessions': return db.createObjectStore( name, { keyPath: 'id' } );
+    case 'activeSessions': return db.createObjectStore( name, { keyPath: 'streamerId' } );
+    case 'activeTabs': return db.createObjectStore( name, { keyPath: 'tabId' } );
+  }
+}
