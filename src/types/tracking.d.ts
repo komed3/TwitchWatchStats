@@ -46,7 +46,6 @@ export interface ActiveWatchSession {
   streamerId: string;
   startedAt: number;
   lastSeenAt: number;
-  tabIds: number[];
 }
 
 export interface ActiveTab {
