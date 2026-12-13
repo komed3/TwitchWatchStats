@@ -5,8 +5,7 @@ import type {
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
-const OFFLINE_SELECTOR = '.offline-recommendations-video-card';
-const LIVE_SELECTOR = '.tw-channel-status-text-indicator';
+const LIVE_SELECTOR = '.persistent-player';
 
 const VIDEO_EVENTS = [
   'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'seeking', 'seeked',
@@ -136,14 +135,20 @@ function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelS
 
 
 function getDomChannelStatus ( player: HTMLElement, channelStatus: ChannelStatus ) : ChannelStatus {
-  const isOffline = !! player.querySelector( OFFLINE_SELECTOR );
-  const isLive = !! player.querySelector( LIVE_SELECTOR );
+  const container = player.closest( LIVE_SELECTOR );
+  if ( ! container ) return channelStatus;
 
-  if ( isOffline && isLive ) return 'unknown';
-  if ( isOffline ) return 'offline';
-  if ( isLive ) return channelStatus === 'offline' ? 'unknown' : 'live';
+  const statuses = new Set( [ ...container.querySelectorAll( '*' ) ]
+    .filter( el => el.children.length === 0 ).map( el => el.textContent?.trim().toUpperCase() )
+    .filter( ( v ): v is string => v === 'OFFLINE' || v === 'LIVE' ) );
 
-  return channelStatus;
+  if ( statuses.size !== 1 ) return channelStatus;
+
+  const [ status ] = statuses;
+  if ( status === 'OFFLINE' ) return 'offline';
+  if ( status === 'LIVE' && channelStatus !== 'offline' ) return 'live';
+
+  return channelStatus === 'offline' ? 'unknown' : channelStatus;
 }
 
 
