@@ -46,3 +46,20 @@ async function setWatching ( tabId: number, streamerId: string, watching: boolea
   if ( ! wasWatching && isNowWatching ) watchingSince.set( streamerId, Date.now() );
   if ( wasWatching && ! isNowWatching ) await saveWatchTime( streamerId, Date.now() );
 }
+
+
+async function closeSessionIfEmpty ( streamerId: string ) : Promise< void > {
+  if ( ( await db.getActiveTabsByStreamer( streamerId ) ).length ) return;
+
+  const active = await db.getActiveSession( streamerId );
+  if ( ! active ) return;
+
+  const now = Date.now();
+  await saveWatchTime( streamerId, now );
+
+  const sessions = await db.getSessionsByStreamer( streamerId );
+  const session = sessions.find( item => item.id === active.sessionId );
+  if ( session ) await db.putSession( { ...session, endedAt: now } );
+
+  await db.deleteActiveSession( streamerId );
+}
