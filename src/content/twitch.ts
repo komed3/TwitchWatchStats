@@ -1,4 +1,4 @@
-import type { ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchUserState } from '../types/twitch';
+import type { ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchPageState, TwitchUserState } from '../types/twitch';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -142,4 +142,18 @@ function getConnectionStatus ( video: HTMLVideoElement | null, playerStatus: Pla
   if ( playerStatus === 'playing' ) return 'stable';
 
   return 'unknown';
+}
+
+function getTwitchPageState ( video: HTMLVideoElement | null ) : TwitchPageState {
+  const page = getPageInfo(), player = document.querySelector< HTMLElement >( PLAYER_SELECTOR );
+  let channel: TwitchChannelState = { streamer: null, channelStatus: 'unknown', streamId: null };
+
+  if ( page.type === 'channel' && page.login && player ) channel = getChannelState( player, page.login );
+  const playerStatus = getPlayerStatus( video );
+
+  return {
+    type: page.type, login: page.login, streamer: channel.streamer, channelStatus: channel.channelStatus,
+    streamId: channel.streamId, playerStatus, connectionStatus: getConnectionStatus( video, playerStatus ),
+    hasPlayer: !! player
+  };
 }
