@@ -28,6 +28,7 @@ function getPageInfo () : TwitchPageInfo {
 
   const login = segments[ 0 ].toLowerCase();
   if ( login === 'videos' ) return { type: 'vod', login: null };
+
   if ( segments.length !== 1 || RESERVED_ROUTES.has( login ) || ! /^[a-zA-Z0-9_]{1,25}$/.test( login ) )
     return { type: 'other', login: null };
 
@@ -225,8 +226,8 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     if ( root ) {
       playerObserver = new MutationObserver( scheduleRefresh );
       playerObserver.observe( root, {
-        childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target', 'class' ],
-        characterData: true
+        childList: true, subtree: true, attributes: true, characterData: true,
+        attributeFilter: [ 'data-a-target', 'class' ]
       } );
 
       if ( rootParent ) {
