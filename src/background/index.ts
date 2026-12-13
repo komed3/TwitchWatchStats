@@ -24,7 +24,9 @@ function isTrackingMessage ( value: unknown ) : value is TwitchStateMessage {
 async function synchronizeTabs () : Promise< void > {
   for ( const tab of await browser.tabs.query( {} ) ) {
     if ( tab.id == null ) continue;
-    browser.tabs.sendMessage( tab.id, { type: 'twitch-sync' } ).catch( () => {} );
+    browser.tabs.sendMessage( tab.id, { type: 'twitch-sync' } ).catch(
+      err => console.warn( 'Twitch Watch Stats: Sync failed', tab.id, err )
+    );
   }
 }
 
@@ -37,19 +39,25 @@ browser.runtime.onMessage.addListener( ( message, sender ) => {
 
 
 browser.tabs.onRemoved.addListener( tabId => {
-  enqueue( () => recordTwitchState( tabId, null ) ).catch( () => {} );
+  enqueue( () => recordTwitchState( tabId, null ) ).catch(
+    err => console.warn( 'Twitch Watch Stats: Record failed', tabId, err )
+  );
 } );
 
 
 browser.webNavigation.onBeforeNavigate.addListener( ( { frameId, tabId } ) => {
   if ( frameId !== 0 ) return;
-  enqueue( () => recordTwitchState( tabId, null ) ).catch( () => {} );
+  enqueue( () => recordTwitchState( tabId, null ) ).catch(
+    err => console.warn( 'Twitch Watch Stats: Record failed', tabId, err )
+  );
 } );
 
 
 browser.webNavigation.onHistoryStateUpdated.addListener( ( { frameId, tabId } ) => {
   if ( frameId !== 0 ) return;
-  browser.tabs.sendMessage( tabId, { type: 'twitch-navigation' } ).catch( () => {} );
+  browser.tabs.sendMessage( tabId, { type: 'twitch-navigation' } ).catch(
+    err => console.warn( 'Twitch Watch Stats: Navigation failed', tabId, err )
+  );
 }, { url: [ { hostSuffix: 'twitch.tv' } ] } );
 
 
@@ -58,7 +66,9 @@ browser.runtime.onStartup.addListener( () => {
     await initDatabase();
     await recoverTracking();
     await synchronizeTabs();
-  } ).catch( () => {} );
+  } ).catch(
+    err => console.error( 'Twitch Watch Stats: Startup failed', err )
+  );
 } );
 
 
