@@ -154,3 +154,21 @@ function isTwitchUrl ( url?: string ) : boolean {
   try { return /^(www\.)?twitch\.tv$/i.test( new URL( url ).hostname ) }
   catch { return false }
 }
+
+
+async function initialize () : Promise< void > {
+  await initDatabase();
+
+  const [ tabs, activeTabs ] = await Promise.all( [ browser.tabs.query( {} ), db.getActiveTabs() ] );
+  const openTabs = new Map( tabs.filter( ( { id } ) => id !== undefined ).map( tab => [ tab.id!, tab ] ) );
+
+  for ( const active of activeTabs ) {
+    const tab = openTabs.get( active.tabId );
+
+    if ( ! tab || ( tab.url && ! isTwitchUrl( tab.url ) ) ) await leaveTab( active.tabId );
+    else tabStates.set( active.tabId, { streamerId: active.streamerId, watching: false } );
+  }
+
+  for ( const { id, url } of tabs ) if ( id !== undefined && isTwitchUrl( url ) )
+    browser.tabs.sendMessage( id, { type: 'twitch-sync' } ).catch( () => undefined );
+}
