@@ -1,5 +1,5 @@
 import { db, initDatabase } from '../database';
-import type { ActiveTab, Session, Streamer } from '../types/database';
+import type { Session, Streamer } from '../types/database';
 import type { TwitchPageState } from '../types/twitch';
 
 
@@ -171,4 +171,19 @@ async function initialize () : Promise< void > {
 
   for ( const { id, url } of tabs ) if ( id !== undefined && isTwitchUrl( url ) )
     browser.tabs.sendMessage( id, { type: 'twitch-sync' } ).catch( () => undefined );
+}
+
+
+export function initTracker () : Promise< void > {
+  return enqueue( initialize );
+}
+
+
+export function handleTwitchState ( tabId: number, state: TwitchPageState ) : Promise< void > {
+  return enqueue( () => processState( tabId, state ) );
+}
+
+
+export function removeTab ( tabId: number ) : Promise< void > {
+  return enqueue( () => leaveTab( tabId ) );
 }
