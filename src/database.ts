@@ -34,3 +34,13 @@ function createStore ( db: IDBDatabase, name: DatabaseStore ) : IDBObjectStore {
     case 'activeTabs': return db.createObjectStore( name, { keyPath: 'tabId' } );
   }
 }
+
+
+function ensureIndex ( store: IDBObjectStore, name: string, keyPath: string, unique = false ) : void {
+  if ( store.indexNames.contains( name ) ) {
+    if ( store.index( name ).unique === unique ) return;
+    store.deleteIndex( name );
+  }
+
+  store.createIndex( name, keyPath, { unique } );
+}
