@@ -1,5 +1,5 @@
-import { handleTwitchState, initTracker, removeTab } from './tracker';
 import type { TwitchStateMessage } from '../types/tracking';
+import { handleTwitchState, initTracker, removeTab } from './tracker';
 
 
 browser.runtime.onMessage.addListener( ( message, sender ) => {
@@ -22,3 +22,6 @@ browser.webNavigation.onHistoryStateUpdated.addListener( ( { frameId, url, tabId
   if ( frameId !== 0 || ! /^https?:\/\/(?:www\.)?twitch\.tv\//i.test( url ) ) return;
   browser.tabs.sendMessage( tabId, { type: 'twitch-navigation' } ).catch( () => undefined );
 } );
+
+
+initTracker().catch( err => console.error( 'Twitch Watch Stats:', err ) );
