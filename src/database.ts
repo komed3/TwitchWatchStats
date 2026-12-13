@@ -27,19 +27,14 @@ function transactionDone ( tx: IDBTransaction ) : Promise< void > {
 function openDatabase () : Promise< IDBDatabase > {
   if ( database ) return database;
 
-  database = new Promise( ( resolve, reject ) => {
-    let opening: IDBOpenDBRequest;
+  const opening = new Promise< IDBDatabase >( ( resolve, reject ) => {
+    let request: IDBOpenDBRequest;
 
-    try { opening = indexedDB.open( DB_NAME, DB_VERSION ) }
-    catch ( err ) {
-      database = null;
-      reject( err );
+    try { request = indexedDB.open( DB_NAME, DB_VERSION ) }
+    catch ( err ) { reject( err ); return }
 
-      return;
-    }
-
-    opening.onupgradeneeded = () => {
-      const db = opening.result;
+    request.onupgradeneeded = () => {
+      const db = request.result;
 
       const streamers = db.createObjectStore( 'streamers', { keyPath: 'id' } );
       streamers.createIndex( 'twitchId', 'twitchId', { unique: true } );
@@ -58,16 +53,24 @@ function openDatabase () : Promise< IDBDatabase > {
       activeTabs.createIndex( 'streamerId', 'streamerId' );
     };
 
-    opening.onsuccess = () => {
-      const db = opening.result;
-      db.onversionchange = () => { db.close(); database = null };
+    request.onsuccess = () => {
+      const db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        if ( database === opening ) database = null;
+      };
+
       resolve( db );
     };
 
-    opening.onerror = () => { database = null; reject( opening.error ) };
+    request.onerror = () => reject( request.error );
   } );
 
-  return database;
+  database = opening;
+  opening.catch( () => { if ( database === opening ) database = null } );
+
+  return opening;
 }
 
 
