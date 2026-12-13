@@ -63,3 +63,15 @@ async function closeSessionIfEmpty ( streamerId: string ) : Promise< void > {
 
   await db.deleteActiveSession( streamerId );
 }
+
+
+async function leaveTab ( tabId: number ) : Promise< void > {
+  const active = await db.getActiveTab( tabId );
+  if ( ! active ) { tabStates.delete( tabId ); return }
+
+  await setWatching( tabId, active.streamerId, false );
+  tabStates.delete( tabId );
+
+  await db.deleteActiveTab( tabId );
+  await closeSessionIfEmpty( active.streamerId );
+}
