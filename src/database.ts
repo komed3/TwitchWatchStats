@@ -88,3 +88,13 @@ async function transaction < T > (
   const [ value ] = await Promise.all( [ result, done ] );
   return value;
 }
+
+
+function read < T > ( store: DatabaseStore, operation: ( objectStore: IDBObjectStore ) => IDBRequest< T > ) : Promise< T > {
+  return transaction( [ store ], 'readonly', tx => operation( tx.objectStore( store ) ) );
+}
+
+
+async function write ( store: DatabaseStore, operation: ( objectStore: IDBObjectStore ) => IDBRequest ) : Promise< void > {
+  await transaction( [ store ], 'readwrite', tx => operation( tx.objectStore( store ) ) );
+}
