@@ -1,4 +1,4 @@
-import type { ChannelStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchUserState } from '../types/twitch';
+import type { ChannelStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchUserState } from '../types/twitch';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -28,7 +28,6 @@ function getPageInfo () : TwitchPageInfo {
 
   return { type: 'channel', login };
 }
-
 
 function readUserState ( value: unknown, login: string ) : TwitchUserState | null {
   try {
@@ -64,7 +63,6 @@ function readUserState ( value: unknown, login: string ) : TwitchUserState | nul
     return null;
   }
 }
-
 
 function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelState {
   const candidates: TwitchUserState[] = [], visited = new WeakSet< object >();
@@ -126,4 +124,14 @@ function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelS
 
   const { channelStatus, streamId } = candidates.find( ( { channelStatus } ) => channelStatus !== 'unknown' )!;
   return { streamer, channelStatus, streamId };
+}
+
+function getPlayerStatus ( video: HTMLVideoElement | null ) : PlayerStatus {
+  if ( ! video ) return 'absent';
+  if ( video.ended ) return 'ended';
+  if ( video.paused ) return 'paused';
+  if ( video.seeking ) return 'seeking';
+  if ( video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA ) return 'waiting';
+
+  return 'playing';
 }
