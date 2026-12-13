@@ -16,3 +16,9 @@ browser.runtime.onMessage.addListener( ( message, sender ) => {
 browser.tabs.onRemoved.addListener( tabId => {
   removeTab( tabId ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
 } );
+
+
+browser.webNavigation.onHistoryStateUpdated.addListener( ( { frameId, url, tabId } ) => {
+  if ( frameId !== 0 || ! /^https?:\/\/(?:www\.)?twitch\.tv\//i.test( url ) ) return;
+  browser.tabs.sendMessage( tabId, { type: 'twitch-navigation' } ).catch( () => undefined );
+} );
