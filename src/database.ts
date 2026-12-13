@@ -56,7 +56,10 @@ function openDatabase () : Promise< IDBDatabase > {
     };
 
     opening.onsuccess = () => resolve( opening.result );
-    opening.onerror = () => database = null, reject( opening.error );
+    opening.onerror = () => {
+      database = null;
+      reject( opening.error );
+    };
   } );
 
   return database;
@@ -64,12 +67,11 @@ function openDatabase () : Promise< IDBDatabase > {
 
 
 async function read < T > ( store: string, operation: ( objectStore: IDBObjectStore ) => IDBRequest< T > ) : Promise< T > {
-  const db = await openDatabase(), tx = db.transaction( store, 'readonly' );
-  const done = transactionDone( tx );
-  const result = await request( operation( tx.objectStore( store ) ) );
+  const db = await openDatabase(), tx = db.transaction( store, 'readonly' ), done = transactionDone( tx );
+  const result = request( operation( tx.objectStore( store ) ) );
 
-  await done;
-  return result;
+  const [ value ] = await Promise.all( [ result, done ] );
+  return value;
 }
 
 
