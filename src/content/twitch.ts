@@ -157,3 +157,10 @@ function getTwitchPageState ( video: HTMLVideoElement | null ) : TwitchPageState
     hasPlayer: !! player
   };
 }
+
+function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
+  return a.type === b.type && a.login === b.login && a.channelStatus === b.channelStatus &&
+    a.streamId === b.streamId && a.playerStatus === b.playerStatus && a.connectionStatus === b.connectionStatus &&
+    a.hasPlayer === b.hasPlayer && a.streamer?.twitchId === b.streamer?.twitchId &&
+    a.streamer?.login === b.streamer?.login && a.streamer?.displayName === b.streamer?.displayName;
+}
