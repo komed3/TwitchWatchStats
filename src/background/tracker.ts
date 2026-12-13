@@ -45,9 +45,7 @@ async function resolveStreamer ( { twitchId, login, displayName }: StreamerIdent
 async function startTab ( tabId: number, streamer: Streamer, now: number ) : Promise< void > {
   let session = await db.getActiveSession( streamer.id );
 
-  if ( ! session ) session = { streamerId: streamer.id, startedAt: now, lastSeenAt: now, tabIds: [] };
-  if ( ! session.tabIds.includes( tabId ) ) session.tabIds.push( tabId );
-
+  if ( ! session ) session = { streamerId: streamer.id, startedAt: now, lastSeenAt: now };
   session.lastSeenAt = now;
 
   await db.putActiveSession( session );
@@ -64,18 +62,21 @@ async function stopTab ( tabId: number, now: number ) : Promise< void > {
   const session = await db.getActiveSession( tab.streamerId );
   if ( ! session ) return;
 
-  session.tabIds = session.tabIds.filter( id => id !== tabId );
-  if ( session.tabIds.length ) { await db.putActiveSession( session ); return }
+  const activeTabs = await db.getActiveTabs();
+
+  if ( activeTabs.some( ( { streamerId } ) => streamerId === tab.streamerId ) ) {
+    session.lastSeenAt = now;
+    await db.putActiveSession( session );
+    return;
+  }
 
   await db.deleteActiveSession( session.streamerId );
-
   const endedAt = Math.max( session.startedAt, session.lastSeenAt, now );
-  const completed: WatchSession = {
+
+  await db.putSession( {
     id: crypto.randomUUID(), streamerId: session.streamerId, startedAt: session.startedAt,
     endedAt, duration: endedAt - session.startedAt
-  };
-
-  await db.putSession( completed );
+  } );
 }
 
 
