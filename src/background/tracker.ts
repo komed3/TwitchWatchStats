@@ -42,9 +42,14 @@ async function setWatching ( tabId: number, streamerId: string, watching: boolea
   tabStates.set( tabId, { streamerId, watching } );
 
   const isNowWatching = [ ...tabStates.values() ].some( item => item.streamerId === streamerId && item.watching );
+  const now = Date.now();
 
-  if ( ! wasWatching && isNowWatching ) watchingSince.set( streamerId, Date.now() );
-  if ( wasWatching && ! isNowWatching ) await saveWatchTime( streamerId, Date.now() );
+  if ( ! wasWatching && isNowWatching ) watchingSince.set( streamerId, now );
+  else if ( wasWatching && ! isNowWatching ) await saveWatchTime( streamerId, now );
+  else if ( wasWatching && isNowWatching ) {
+    await saveWatchTime( streamerId, now );
+    watchingSince.set( streamerId, now );
+  }
 }
 
 
