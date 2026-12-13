@@ -1,4 +1,7 @@
-import type { ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchPageState, TwitchUserState } from '../types/twitch';
+import type {
+  ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState,
+  TwitchElement, TwitchPageInfo, TwitchPageState, TwitchPageStateListener, TwitchUserState
+} from '../types/twitch';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -28,6 +31,7 @@ function getPageInfo () : TwitchPageInfo {
 
   return { type: 'channel', login };
 }
+
 
 function readUserState ( value: unknown, login: string ) : TwitchUserState | null {
   try {
@@ -63,6 +67,7 @@ function readUserState ( value: unknown, login: string ) : TwitchUserState | nul
     return null;
   }
 }
+
 
 function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelState {
   const candidates: TwitchUserState[] = [], visited = new WeakSet< object >();
@@ -126,6 +131,7 @@ function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelS
   return { streamer, channelStatus, streamId };
 }
 
+
 function getPlayerStatus ( video: HTMLVideoElement | null ) : PlayerStatus {
   if ( ! video ) return 'absent';
   if ( video.ended ) return 'ended';
@@ -136,6 +142,7 @@ function getPlayerStatus ( video: HTMLVideoElement | null ) : PlayerStatus {
   return 'playing';
 }
 
+
 function getConnectionStatus ( video: HTMLVideoElement | null, playerStatus: PlayerStatus ) : ConnectionStatus {
   if ( ! video ) return 'unknown';
   if ( video.error ) return 'disrupted';
@@ -143,6 +150,7 @@ function getConnectionStatus ( video: HTMLVideoElement | null, playerStatus: Pla
 
   return 'unknown';
 }
+
 
 function getTwitchPageState ( video: HTMLVideoElement | null ) : TwitchPageState {
   const page = getPageInfo(), player = document.querySelector< HTMLElement >( PLAYER_SELECTOR );
@@ -158,9 +166,65 @@ function getTwitchPageState ( video: HTMLVideoElement | null ) : TwitchPageState
   };
 }
 
+
 function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
   return a.type === b.type && a.login === b.login && a.channelStatus === b.channelStatus &&
     a.streamId === b.streamId && a.playerStatus === b.playerStatus && a.connectionStatus === b.connectionStatus &&
     a.hasPlayer === b.hasPlayer && a.streamer?.twitchId === b.streamer?.twitchId &&
     a.streamer?.login === b.streamer?.login && a.streamer?.displayName === b.streamer?.displayName;
+}
+
+
+export function observeTwitchPageState ( callback: TwitchPageStateListener ) : () => void {
+  let video: HTMLVideoElement | null = null, state: TwitchPageState, frame = 0, stopped = false;
+
+  const scheduleRefresh = () => { if ( stopped || frame ) return; frame = requestAnimationFrame( refresh ) };
+  const onVideoChange = () => scheduleRefresh();
+
+  const bindVideo = ( next: HTMLVideoElement | null ) => {
+    if ( video === next ) return;
+    if ( video ) for ( const event of VIDEO_EVENTS ) video.removeEventListener( event, onVideoChange );
+    if ( video = next ) for ( const event of VIDEO_EVENTS ) video.addEventListener( event, onVideoChange );
+  };
+
+  const refresh = () => {
+    frame = 0;
+
+    const player = document.querySelector< HTMLElement >( PLAYER_SELECTOR );
+    const nextVideo = player?.querySelector< HTMLVideoElement >( 'video' ) ?? null;
+
+    bindVideo( nextVideo );
+    const next = getTwitchPageState( video );
+    if ( sameState( state, next ) ) return;
+    state = next;
+
+    try { callback( state ) } catch ( err ) {
+      console.error( 'Twitch Watch Stats: Observer callback failed', err );
+    }
+  };
+
+  const onMessage = ( message: unknown ) => {
+    if ( ! message || typeof message !== 'object' ) return;
+
+    const type = ( message as { type?: unknown } ).type;
+    if ( type === 'twitch-navigation' || type === 'twitch-sync' ) scheduleRefresh();
+  }
+
+  video = document.querySelector( PLAYER_SELECTOR )?.querySelector< HTMLVideoElement >( 'video' ) ?? null;
+  bindVideo( video );
+
+  state = getTwitchPageState( video );
+  callback( state );
+
+  const interval = window.setInterval( scheduleRefresh, 1500 );
+  browser.runtime.onMessage.addListener( onMessage );
+
+  return () => {
+    stopped = true;
+    window.clearInterval( interval );
+    browser.runtime.onMessage.removeListener( onMessage );
+
+    if ( frame ) cancelAnimationFrame( frame );
+    if ( video ) for ( const event of VIDEO_EVENTS ) video.removeEventListener( event, onVideoChange );
+  };
 }
