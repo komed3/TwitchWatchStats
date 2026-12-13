@@ -5,6 +5,8 @@ import type {
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
+const OFFLINE_SELECTOR = '.offline-recommendations-video-card';
+const LIVE_SELECTOR = '.tw-channel-status-text-indicator';
 
 const VIDEO_EVENTS = [
   'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'seeking', 'seeked',
@@ -132,6 +134,18 @@ function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelS
 }
 
 
+function getDomChannelStatus ( player: HTMLElement, channelStatus: ChannelStatus ) : ChannelStatus {
+  const isOffline = !! player.querySelector( OFFLINE_SELECTOR );
+  const isLive = !! player.querySelector( LIVE_SELECTOR );
+
+  if ( isOffline && isLive ) return 'unknown';
+  if ( isOffline ) return 'offline';
+  if ( isLive ) return channelStatus === 'offline' ? 'unknown' : 'live';
+
+  return channelStatus;
+}
+
+
 function getPlayerStatus ( video: HTMLVideoElement | null ) : PlayerStatus {
   if ( ! video ) return 'absent';
   if ( video.ended ) return 'ended';
@@ -157,11 +171,14 @@ function getTwitchPageState ( player: HTMLElement | null, video: HTMLVideoElemen
   let channel: TwitchChannelState = { streamer: null, channelStatus: 'unknown', streamId: null };
 
   if ( type === 'channel' && login && player ) channel = getChannelState( player, login );
+
+  const channelStatus = type === 'channel' && player ? getDomChannelStatus( player, channel.channelStatus ) : channel.channelStatus;
   const playerStatus = getPlayerStatus( video );
 
   return {
-    type, login, streamer: channel.streamer, channelStatus: channel.channelStatus, hasPlayer: !! player,
-    streamId: channel.streamId, playerStatus, connectionStatus: getConnectionStatus( video, playerStatus )
+    type, login, streamer: channel.streamer, channelStatus, hasPlayer: !! player,
+    streamId: channelStatus === 'live' ? channel.streamId : null,
+    playerStatus, connectionStatus: getConnectionStatus( video, playerStatus )
   };
 }
 
@@ -208,7 +225,8 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     if ( root ) {
       playerObserver = new MutationObserver( scheduleRefresh );
       playerObserver.observe( root, {
-        childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target' ], characterData: true
+        childList: true, subtree: true, attributes: true, attributeFilter: [ 'data-a-target', 'class' ],
+        characterData: true
       } );
 
       if ( rootParent ) {
