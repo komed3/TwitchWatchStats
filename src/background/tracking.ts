@@ -14,3 +14,8 @@ function enqueue ( operation: () => Promise< void > ) : Promise< void > {
   queue = next.catch( err => console.error( 'Twitch Watch Stats:', err ) );
   return next;
 }
+
+
+function isWatching ( { channelStatus, playerStatus }: TwitchPageState ) : boolean {
+  return channelStatus === 'live' && [ 'playing', 'waiting', 'seeking' ].includes( playerStatus );
+}
