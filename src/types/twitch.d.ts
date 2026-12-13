@@ -28,6 +28,12 @@ export interface TwitchUserState {
   streamId: string | null;
 }
 
+export interface TwitchChannelState {
+  streamer: StreamerIdentity | null;
+  channelStatus: ChannelStatus;
+  streamId: string | null;
+}
+
 export interface TwitchElement extends HTMLElement {
   wrappedJSObject?: HTMLElement;
 }
