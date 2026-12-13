@@ -19,3 +19,19 @@ function enqueue ( operation: () => Promise< void > ) : Promise< void > {
 function isWatching ( { channelStatus, playerStatus }: TwitchPageState ) : boolean {
   return channelStatus === 'live' && [ 'playing', 'waiting', 'seeking' ].includes( playerStatus );
 }
+
+
+async function saveWatchTime ( streamerId: string, now: number ) : Promise< void > {
+  const startedAt = watchingSince.get( streamerId );
+  if ( startedAt === undefined ) return;
+
+  const active = await db.getActiveSession( streamerId );
+  if ( ! active ) { watchingSince.delete( streamerId ); return }
+
+  const sessions = await db.getSessionsByStreamer( streamerId );
+  const session = sessions.find( item => item.id === active.sessionId );
+  if ( ! session ) { watchingSince.delete( streamerId ); return }
+
+  await db.putSession( { ...session, watchTime: session.watchTime + Math.max( 0, now - startedAt ) } );
+  watchingSince.delete( streamerId );
+}
