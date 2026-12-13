@@ -146,3 +146,11 @@ async function processState ( tabId: number, state: TwitchPageState ) : Promise<
 
   await setWatching( tabId, streamer.id, isWatching( state ) );
 }
+
+
+function isTwitchUrl ( url?: string ) : boolean {
+  if ( ! url ) return false;
+
+  try { return /^(www\.)?twitch\.tv$/i.test( new URL( url ).hostname ) }
+  catch { return false }
+}
