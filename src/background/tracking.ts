@@ -65,18 +65,6 @@ async function closeSessionIfEmpty ( streamerId: string ) : Promise< void > {
 }
 
 
-async function leaveTab ( tabId: number ) : Promise< void > {
-  const active = await db.getActiveTab( tabId );
-  if ( ! active ) { tabStates.delete( tabId ); return }
-
-  await setWatching( tabId, active.streamerId, false );
-  tabStates.delete( tabId );
-
-  await db.deleteActiveTab( tabId );
-  await closeSessionIfEmpty( active.streamerId );
-}
-
-
 async function joinTab ( tabId: number, streamerId: string ) : Promise< void > {
   const now = Date.now();
   let active = await db.getActiveSession( streamerId );
@@ -91,4 +79,70 @@ async function joinTab ( tabId: number, streamerId: string ) : Promise< void > {
 
   await db.putActiveTab( { tabId, streamerId, sessionId: active.sessionId, joinedAt: now } );
   tabStates.set( tabId, { streamerId, watching: false } );
+}
+
+
+async function leaveTab ( tabId: number ) : Promise< void > {
+  const active = await db.getActiveTab( tabId );
+  if ( ! active ) { tabStates.delete( tabId ); return }
+
+  await setWatching( tabId, active.streamerId, false );
+  tabStates.delete( tabId );
+
+  await db.deleteActiveTab( tabId );
+  await closeSessionIfEmpty( active.streamerId );
+}
+
+
+async function processState ( tabId: number, state: TwitchPageState ) : Promise< void > {
+  const current = await db.getActiveTab( tabId );
+
+  if ( state.type !== 'channel' || ! state.login ) {
+    if ( current ) await leaveTab( tabId );
+    return;
+  }
+
+  const identity = state.streamer, validIdentity = identity && /^\d+$/.test( identity.twitchId ) &&
+    identity.login.toLowerCase() === state.login.toLowerCase() && !! identity.displayName.trim();
+
+  if ( ! validIdentity ) {
+    if ( ! current ) return;
+
+    const streamer = await db.getStreamer( current.streamerId );
+    let sameStreamer = streamer?.login.toLowerCase() === state.login.toLowerCase();
+
+    if ( ! sameStreamer ) {
+      const aliases = await db.getStreamersByLogin( state.login.toLowerCase() );
+      sameStreamer = aliases.some( alias => alias.streamerId === current.streamerId );
+    }
+
+    if ( sameStreamer ) await setWatching( tabId, current.streamerId, false );
+    else await leaveTab( tabId );
+    return;
+  }
+
+  const now = Date.now(), login = identity.login.toLowerCase();
+  const existing = await db.getStreamerByTwitchId( identity.twitchId );
+
+  const streamer: Streamer = existing ? {
+    ...existing, login, displayName: identity.displayName.trim(), updatedAt: existing.login !== login ||
+      existing.displayName !== identity.displayName.trim() ? now : existing.updatedAt
+  } : {
+    id: crypto.randomUUID(), twitchId: identity.twitchId, login, displayName: identity.displayName.trim(),
+    createdAt: now, updatedAt: now
+  };
+
+  if ( ! existing || existing.login !== streamer.login || existing.displayName !== streamer.displayName )
+    await db.putStreamer( streamer );
+
+  const aliases = await db.getStreamersByLogin( login );
+  const alias = aliases.find( item => item.streamerId === streamer.id );
+
+  await db.putAlias( { streamerId: streamer.id, login, createdAt: alias?.createdAt ?? now, lastSeenAt: now } );
+  if ( current && current.streamerId !== streamer.id ) await leaveTab( tabId );
+
+  const active = await db.getActiveTab( tabId );
+  if ( ! active ) await joinTab( tabId, streamer.id );
+
+  await setWatching( tabId, streamer.id, isWatching( state ) );
 }
