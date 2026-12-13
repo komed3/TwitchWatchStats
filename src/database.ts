@@ -125,3 +125,8 @@ export const db: IDatabase = {
   getSessions: () => read( 'sessions', store => store.getAll() ),
   getSessionsByStreamer: streamerId => read( 'sessions', store => store.index( 'streamerId' ).getAll( streamerId ) )
 };
+
+
+export async function initDatabase () : Promise< void > {
+  await openDatabase();
+}
