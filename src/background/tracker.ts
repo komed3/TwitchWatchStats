@@ -165,12 +165,13 @@ async function initialize () : Promise< void > {
   await initDatabase();
 
   const [ tabs, activeTabs ] = await Promise.all( [ browser.tabs.query( {} ), db.getActiveTabs() ] );
-  const openTabs = new Map( tabs.filter( ( { id } ) => id !== undefined ).map( tab => [ tab.id!, tab ] ) );
+  const openTabs = new Map< number, string | undefined >();
+  for ( const { id, url } of tabs ) if ( id !== undefined ) openTabs.set( id, url );
 
   for ( const active of activeTabs ) {
-    const tab = openTabs.get( active.tabId );
+    const url = openTabs.get( active.tabId );
 
-    if ( ! tab || ( tab.url && ! isTwitchUrl( tab.url ) ) ) await leaveTab( active.tabId );
+    if ( ! openTabs.has( active.tabId ) || ( url && ! isTwitchUrl( url ) ) ) await leaveTab( active.tabId );
     else tabStates.set( active.tabId, { streamerId: active.streamerId, watching: false } );
   }
 
