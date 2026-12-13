@@ -143,8 +143,10 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
   let state = getTwitchPageState(), video = state.video, buffering = state.isBuffering;
   let frame = 0, resolveIdentity = true, forceUpdate = false, stopped = false;
   let playerParent: HTMLElement | null = null, channelInfo: HTMLElement | null = null;
+  let liveObserverTarget: HTMLElement | null = null;
 
   const observer = new MutationObserver( () => scheduleRefresh( false ) );
+  const liveObserver = new MutationObserver( () => scheduleRefresh( false ) );
 
   function onVideoChange ( event: Event ) : void {
     if ( event.type === 'playing' ) buffering = false;
@@ -176,6 +178,17 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     } );
   }
 
+  function observeLiveIndicator () : void {
+    const indicator = document.querySelector< HTMLElement >( LIVE_SELECTOR );
+    const target = indicator?.parentElement?.parentElement ?? document.body;
+
+    if ( liveObserverTarget === target ) return;
+
+    liveObserver.disconnect();
+    liveObserverTarget = target;
+    liveObserver.observe( target, { childList: true, subtree: true } );
+  }
+
   function refresh () : void {
     frame = 0;
     const next = getTwitchPageState( resolveIdentity );
@@ -187,6 +200,7 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     next.isPlaying = !! next.video && ! next.video.paused && ! next.video.ended && ! buffering;
 
     observeTargets();
+    observeLiveIndicator();
 
     if ( ! forceUpdate && sameState( state, next ) ) return;
 
@@ -211,6 +225,7 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
   }
 
   observeTargets();
+  observeLiveIndicator();
   bindVideo( video );
 
   browser.runtime.onMessage.addListener( onMessage );
@@ -219,6 +234,7 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
   return () => {
     stopped = true;
     observer.disconnect();
+    liveObserver.disconnect();
     browser.runtime.onMessage.removeListener( onMessage );
 
     if ( frame ) cancelAnimationFrame( frame );
