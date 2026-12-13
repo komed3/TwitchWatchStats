@@ -1,8 +1,4 @@
-import type {
-  ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity,
-  TwitchChannelState,
-  TwitchElement, TwitchPageState, TwitchPageStateListener, TwitchPageType, TwitchUserState
-} from '../types/twitch';
+import type { ChannelStatus, ReactFiber, StreamerIdentity, TwitchChannelState, TwitchElement, TwitchPageInfo, TwitchUserState } from '../types/twitch';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -19,7 +15,7 @@ const RESERVED_ROUTES = new Set( [
 ] );
 
 
-function getPageInfo () : { type: TwitchPageType; login: string | null } {
+function getPageInfo () : TwitchPageInfo {
   if ( ! /^(www\.)?twitch\.tv$/i.test( location.hostname ) ) return { type: 'other', login: null };
 
   const segments = location.pathname.split( '/' ).filter( Boolean );

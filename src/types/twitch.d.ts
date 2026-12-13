@@ -22,6 +22,11 @@ export interface TwitchPageState {
   hasPlayer: boolean;
 }
 
+export interface TwitchPageInfo {
+  type: TwitchPageType;
+  login: string | null;
+}
+
 export interface TwitchUserState {
   identity: StreamerIdentity;
   channelStatus: ChannelStatus;
