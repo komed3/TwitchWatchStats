@@ -22,3 +22,50 @@ function transactionDone ( tx: IDBTransaction ) : Promise< void > {
     tx.onerror = () => reject( tx.error ?? new Error( 'Database transaction failed.' ) );
   } );
 }
+
+
+function openDatabase () : Promise< IDBDatabase > {
+  if ( database ) return database;
+
+  database = new Promise( ( resolve, reject ) => {
+    let opening: IDBOpenDBRequest;
+
+    try { opening = indexedDB.open( DB_NAME, DB_VERSION ) }
+    catch ( err ) {
+      database = null;
+      reject( err );
+
+      return;
+    }
+
+    opening.onupgradeneeded = () => {
+      const db = opening.result;
+
+      const streamers = db.createObjectStore( 'streamers', { keyPath: 'id' } );
+      streamers.createIndex( 'twitchId', 'twitchId', { unique: true } );
+
+      const aliases = db.createObjectStore( 'aliases', { keyPath: [ 'streamerId', 'login' ] } );
+      aliases.createIndex( 'login', 'login' );
+      aliases.createIndex( 'streamerId', 'streamerId' );
+
+      const sessions = db.createObjectStore( 'sessions', { keyPath: 'id' } );
+      sessions.createIndex( 'streamerId', 'streamerId' );
+      sessions.createIndex( 'startedAt', 'startedAt' );
+
+      db.createObjectStore( 'activeSessions', { keyPath: 'streamerId' } );
+
+      const activeTabs = db.createObjectStore( 'activeTabs', { keyPath: 'tabId' } );
+      activeTabs.createIndex( 'streamerId', 'streamerId' );
+    };
+
+    opening.onsuccess = () => {
+      const db = opening.result;
+      db.onversionchange = () => { db.close(); database = null };
+      resolve( db );
+    };
+
+    opening.onerror = () => { database = null; reject( opening.error ) };
+  } );
+
+  return database;
+}
