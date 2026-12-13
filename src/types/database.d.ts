@@ -1,5 +1,4 @@
 export type DatabaseStore = 'streamers' | 'aliases' | 'sessions' | 'activeSessions' | 'activeTabs';
-export type DatabaseTransactionMode = 'readonly' | 'readwrite';
 
 export interface Streamer {
   readonly id: string;
@@ -40,7 +39,7 @@ export interface ActiveTab {
 
 export interface IDatabase {
   transaction < T > (
-    stores: readonly DatabaseStore[], mode: DatabaseTransactionMode,
+    stores: DatabaseStore[], mode: IDBTransactionMode,
     operation: ( tx: IDBTransaction ) => IDBRequest< T >
   ) : Promise< T >;
 
@@ -48,7 +47,6 @@ export interface IDatabase {
   getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined >;
   getStreamersByLogin ( login: string ) : Promise< Alias[] >;
   getStreamers () : Promise< Streamer[] >;
-
   putStreamer ( streamer: Streamer ) : Promise< void >;
   putAlias ( alias: Alias ) : Promise< void >;
 
