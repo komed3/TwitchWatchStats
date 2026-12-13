@@ -7,3 +7,10 @@ const tabStates = new Map< number, { streamerId: string; watching: boolean } >()
 const watchingSince = new Map< string, number >();
 
 let queue = Promise.resolve();
+
+
+function enqueue ( operation: () => Promise< void > ) : Promise< void > {
+  const next = queue.then( operation, operation );
+  queue = next.catch( err => console.error( 'Twitch Watch Stats:', err ) );
+  return next;
+}
