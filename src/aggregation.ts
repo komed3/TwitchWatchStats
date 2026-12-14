@@ -109,3 +109,17 @@ function getTotals ( intervals: WatchInterval[], sessions: Map< string, Session 
     lastWatchedAt: Number.isFinite( lastWatchedAt ) ? lastWatchedAt : null
   };
 }
+
+
+function groupIntervals ( intervals: WatchInterval[] ) : Map< string | null, WatchInterval[] > {
+  const groups = new Map< string | null, WatchInterval[] >();
+  groups.set( null, intervals );
+
+  for ( const interval of intervals ) {
+    const group = groups.get( interval.streamerId ) ?? [];
+    group.push( interval );
+    groups.set( interval.streamerId, group );
+  }
+
+  return groups;
+}
