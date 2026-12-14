@@ -172,3 +172,19 @@ async function syncStats < T extends { readonly id: string } > (
     return request;
   } );
 }
+
+
+export async function aggregateStats () : Promise< void > {
+  const [ intervals, sessionRows, existingPeriods, existingStreamers ] = await Promise.all( [
+    db.getWatchIntervals(), db.getSessions(), db.getPeriodStats(), db.getStreamerStats()
+  ] );
+
+  const sessions = new Map( sessionRows.map( session => [ session.id, session ] ));
+  const periodStats = buildPeriodStats( intervals, sessions );
+  const streamerStats = buildStreamerStats( intervals, sessions );
+
+  await Promise.all( [
+    syncStats( 'periodStats', existingPeriods, periodStats ),
+    syncStats( 'streamerStats', existingStreamers, streamerStats )
+  ] );
+}
