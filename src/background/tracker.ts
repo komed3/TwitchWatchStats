@@ -209,21 +209,7 @@ async function initialize () : Promise< void > {
 }
 
 
-export function initTracker () : Promise< void > {
-  return enqueue( initialize );
-}
-
-
-export function handleTwitchState ( tabId: number, state: TwitchPageState ) : Promise< void > {
-  return enqueue( () => processState( tabId, state ) );
-}
-
-
-export function removeTab ( tabId: number ) : Promise< void > {
-  return enqueue( () => leaveTab( tabId ) );
-}
-
-
-export function checkpointTracker () : Promise< void > {
-  return enqueue( checkpoint );
-}
+export const initTracker = () : Promise< void > => enqueue( initialize );
+export const handleTwitchState = ( tabId: number, state: TwitchPageState ) : Promise< void > => enqueue( () => processState( tabId, state ) );
+export const removeTab = ( tabId: number ) : Promise< void > => enqueue( () => leaveTab( tabId ) );
+export const checkpointTracker = () : Promise< void > => enqueue( checkpoint );
