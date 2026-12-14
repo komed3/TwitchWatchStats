@@ -5,7 +5,8 @@ import type {
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
-const LIVE_SELECTOR = '.persistent-player';
+const OFFLINE_SELECTOR = '.offline-recommendations-video-card';
+const LIVE_SELECTOR = '.tw-channel-status-text-indicator';
 
 const VIDEO_EVENTS = [
   'play', 'playing', 'pause', 'ended', 'emptied', 'waiting', 'seeking', 'seeked',
@@ -135,20 +136,22 @@ function getChannelState ( player: HTMLElement, login: string ) : TwitchChannelS
 
 
 function getDomChannelStatus ( player: HTMLElement, channelStatus: ChannelStatus ) : ChannelStatus {
-  const container = player.closest( LIVE_SELECTOR );
-  if ( ! container ) return channelStatus;
+  const isOffline = !! player.querySelector( OFFLINE_SELECTOR );
+  const isLive = !! player.querySelector( LIVE_SELECTOR );
 
-  const statuses = new Set( [ ...container.querySelectorAll( '*' ) ]
+  const container = player.closest( '.persistent-player' );
+  const statuses = container ? new Set( [ ...container.querySelectorAll( '*' ) ]
     .filter( el => el.children.length === 0 ).map( el => el.textContent?.trim().toUpperCase() )
-    .filter( ( v ): v is string => v === 'OFFLINE' || v === 'LIVE' ) );
+    .filter( ( v ): v is string => v === 'OFFLINE' || v === 'LIVE' ) ) : new Set< string >();
 
-  if ( statuses.size !== 1 ) return channelStatus;
+  const hasOfflineText = statuses.has( 'OFFLINE' );
+  const hasLiveText = statuses.has( 'LIVE' );
 
-  const [ status ] = statuses;
-  if ( status === 'OFFLINE' ) return 'offline';
-  if ( status === 'LIVE' && channelStatus !== 'offline' ) return 'live';
+  if ( ( isOffline || hasOfflineText ) && ( isLive || hasLiveText ) ) return 'unknown';
+  if ( isOffline || hasOfflineText ) return 'offline';
+  if ( isLive || hasLiveText ) return channelStatus === 'offline' ? 'unknown' : 'live';
 
-  return channelStatus === 'offline' ? 'unknown' : channelStatus;
+  return channelStatus;
 }
 
 
@@ -256,11 +259,9 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
 
     const next = getTwitchPageState( player, video );
     if ( sameState( state, next ) ) return;
-    state = next;
 
-    try { callback( state ) } catch ( err ) {
-      console.error( 'Twitch Watch Stats: Observer callback failed', err );
-    }
+    state = next;
+    try { callback( state ) } catch ( err ) { console.error( 'Twitch Watch Stats: Observer callback failed', err ) }
   };
 
   const onMessage = ( message: unknown ) => {
