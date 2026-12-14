@@ -1,9 +1,10 @@
 import { aggregateStats } from '../aggregation';
+import { exportDatabase } from '../database';
 import type { TwitchStateMessage } from '../types/tracking';
 import { checkpointTracker, handleTwitchState, initTracker, removeTab } from './tracker';
 
 
-Object.assign( globalThis, { aggregateStats, checkpointTracker } );
+Object.assign( globalThis, { aggregateStats, checkpointTracker, exportDatabase } );
 
 
 browser.runtime.onMessage.addListener( ( message, sender ) => {
