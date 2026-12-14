@@ -139,3 +139,10 @@ function buildPeriodStats ( intervals: WatchInterval[], sessions: Map< string, S
 
   return result;
 }
+
+
+function buildStreamerStats ( intervals: WatchInterval[], sessions: Map< string, Session > ) : StreamerStats[] {
+  return [ ...groupIntervals( intervals ) ].map( ( [ streamerId, group ] ) => ( {
+    id: streamerId ?? '*', streamerId, ...getTotals( group, sessions )
+  } ) );
+}
