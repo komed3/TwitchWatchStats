@@ -1,11 +1,11 @@
 import { db, initDatabase } from '../database';
-import type { Session, Streamer } from '../types/database';
+import type { Session, Streamer, WatchInterval } from '../types/database';
+import type { TabStats } from '../types/tracking';
 import type { TwitchPageState } from '../types/twitch';
 
 
-const tabStates = new Map< number, { streamerId: string; watching: boolean } >();
+const tabStates = new Map< number, TabStats >();
 const watchingSince = new Map< string, number >();
-
 let queue = Promise.resolve();
 
 
@@ -21,19 +21,28 @@ function isWatching ( { channelStatus, playerStatus }: TwitchPageState ) : boole
 }
 
 
-async function saveWatchTime ( streamerId: string, now: number ) : Promise< void > {
+async function saveWatchInterval ( streamerId: string, now: number ) : Promise< void > {
   const startedAt = watchingSince.get( streamerId );
   if ( startedAt === undefined ) return;
 
+  watchingSince.delete( streamerId );
+
   const active = await db.getActiveSession( streamerId );
-  if ( ! active ) { watchingSince.delete( streamerId ); return }
+  if ( ! active ) return;
 
   const sessions = await db.getSessionsByStreamer( streamerId );
   const session = sessions.find( item => item.id === active.sessionId );
-  if ( ! session ) { watchingSince.delete( streamerId ); return }
+  if ( ! session ) return;
 
-  await db.putSession( { ...session, watchTime: session.watchTime + Math.max( 0, now - startedAt ) } );
-  watchingSince.delete( streamerId );
+  const endedAt = Math.max( startedAt, now );
+  if ( endedAt === startedAt ) return;
+
+  const interval: WatchInterval = { id: crypto.randomUUID(), sessionId: session.id, streamerId, startedAt, endedAt };
+
+  await db.transaction( [ 'watchIntervals', 'sessions' ], 'readwrite', tx => {
+    tx.objectStore( 'watchIntervals' ).put( interval );
+    return tx.objectStore( 'sessions' ).put( { ...session, watchTime: session.watchTime + endedAt - startedAt } );
+  } );
 }
 
 
@@ -45,11 +54,7 @@ async function setWatching ( tabId: number, streamerId: string, watching: boolea
   const now = Date.now();
 
   if ( ! wasWatching && isNowWatching ) watchingSince.set( streamerId, now );
-  else if ( wasWatching && ! isNowWatching ) await saveWatchTime( streamerId, now );
-  else if ( wasWatching && isNowWatching ) {
-    await saveWatchTime( streamerId, now );
-    watchingSince.set( streamerId, now );
-  }
+  else if ( wasWatching && ! isNowWatching ) await saveWatchInterval( streamerId, now );
 }
 
 
@@ -60,7 +65,7 @@ async function closeSessionIfEmpty ( streamerId: string ) : Promise< void > {
   if ( ! active ) return;
 
   const now = Date.now();
-  await saveWatchTime( streamerId, now );
+  await saveWatchInterval( streamerId, now );
 
   const sessions = await db.getSessionsByStreamer( streamerId );
   const session = sessions.find( item => item.id === active.sessionId );
