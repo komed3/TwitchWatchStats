@@ -146,3 +146,29 @@ function buildStreamerStats ( intervals: WatchInterval[], sessions: Map< string,
     id: streamerId ?? '*', streamerId, ...getTotals( group, sessions )
   } ) );
 }
+
+
+async function syncStats < T extends { readonly id: string } > (
+  storeName: 'periodStats' | 'streamerStats', existing: T[], desired: T[]
+) : Promise< void > {
+  const current = new Map( existing.map( row => [ row.id, row ] ) );
+  const next = new Map( desired.map( row => [ row.id, row ] ) );
+  const deleted = existing.filter( row => ! next.has( row.id ) );
+
+  const changed = desired.filter( row => {
+    const prev = current.get( row.id );
+    return ! prev || JSON.stringify( prev ) !== JSON.stringify( row );
+  } );
+
+  if ( ! deleted.length && ! changed.length ) return;
+
+  await db.transaction( [ storeName ], 'readwrite', tx => {
+    const store = tx.objectStore( storeName );
+    let request: IDBRequest = store.count();
+
+    for ( const { id } of deleted ) request = store.delete( id );
+    for ( const row of changed ) request = store.put( row );
+
+    return request;
+  } );
+}
