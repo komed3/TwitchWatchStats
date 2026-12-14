@@ -1,5 +1,9 @@
+import { aggregateStats } from '../aggregation';
 import type { TwitchStateMessage } from '../types/tracking';
 import { checkpointTracker, handleTwitchState, initTracker, removeTab } from './tracker';
+
+
+Object.assign( globalThis, { aggregateStats, checkpointTracker } );
 
 
 browser.runtime.onMessage.addListener( ( message, sender ) => {
@@ -13,9 +17,10 @@ browser.runtime.onMessage.addListener( ( message, sender ) => {
 } );
 
 
-browser.alarms.onAlarm.addListener( alarm => {
-  if ( alarm.name === 'watch-checkpoint' )
-    checkpointTracker().catch( err => console.error( 'Twitch Watch Stats:', err ) );
+browser.alarms.onAlarm.addListener( ( { name } ) => {
+  if ( name === 'watch-checkpoint' ) checkpointTracker().catch(
+    err => console.error( 'Twitch Watch Stats:', err )
+  );
 } );
 
 
@@ -25,9 +30,9 @@ browser.tabs.onRemoved.addListener( ( tabId, info ) => {
     return;
   }
 
-  browser.windows.getAll().then( windows => {
-    if ( windows.length ) return removeTab( tabId );
-  } ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
+  browser.windows.getAll().then( windows => { if ( windows.length ) return removeTab( tabId ) } ).catch(
+    err => console.error( 'Twitch Watch Stats:', err )
+  );
 } );
 
 
