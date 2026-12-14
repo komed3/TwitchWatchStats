@@ -60,3 +60,52 @@ function getRanges ( intervals: WatchInterval[] ) : Map< StatsPeriod, Map< strin
 
   return result;
 }
+
+
+function getTotals ( intervals: WatchInterval[], sessions: Map< string, Session >, range?: Range ) : Totals {
+  const watched = new Map< string, number >(), sessionEnds = new Map< string, number >(), days = new Set< string >();
+  let firstWatchedAt = Infinity, lastWatchedAt = -Infinity;
+
+  for ( const { sessionId, startedAt, endedAt } of intervals ) {
+    const start = Math.max( startedAt, range?.start ?? -Infinity ), end = Math.min( endedAt, range?.end ?? Infinity );
+    if ( ! Number.isFinite( start ) || ! Number.isFinite( end ) || end <= start ) continue;
+
+    watched.set( sessionId, ( watched.get( sessionId ) ?? 0 ) + end - start );
+    sessionEnds.set( sessionId, Math.max( sessionEnds.get( sessionId ) ?? 0, end ) );
+    firstWatchedAt = Math.min( firstWatchedAt, start );
+    lastWatchedAt = Math.max( lastWatchedAt, end );
+
+    let date = new Date( start );
+    date = new Date( date.getFullYear(), date.getMonth(), date.getDate() );
+
+    while ( date.getTime() < end ) {
+      days.add( dateKey( date ) );
+      date.setDate( date.getDate() + 1 );
+    }
+  }
+
+  const durations = [ ...watched.values() ];
+  let totalSessionDuration = 0;
+
+  for ( const [ id ] of watched ) {
+    const session = sessions.get( id );
+    const start = Math.max( session?.startedAt ?? -Infinity, range?.start ?? -Infinity );
+    const end = Math.min( session?.endedAt ?? sessionEnds.get( id )!, range?.end ?? Infinity );
+
+    totalSessionDuration += Math.max( 0, end - start );
+  }
+
+  const watchTime = durations.reduce( ( sum, value ) => sum + value, 0 );
+  const sessionCount = durations.length;
+
+  return {
+    watchTime, sessionCount, sessionWatchTimeSum: watchTime,
+    averageWatchTime: sessionCount ? watchTime / sessionCount : 0,
+    minWatchTime: sessionCount ? Math.min( ...durations ) : 0,
+    maxWatchTime: sessionCount ? Math.max( ...durations ) : 0,
+    totalSessionDuration, activeDays: days.size,
+    averageSessionDuration: sessionCount ? totalSessionDuration / sessionCount : 0,
+    firstWatchedAt: Number.isFinite( firstWatchedAt ) ? firstWatchedAt : null,
+    lastWatchedAt: Number.isFinite( lastWatchedAt ) ? lastWatchedAt : null
+  };
+}
