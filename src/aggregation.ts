@@ -36,3 +36,27 @@ function getRange ( date: Date, period: StatsPeriod ) : Range {
 
   return { key, start: start.getTime(), end: end.getTime() };
 }
+
+
+function getRanges ( intervals: WatchInterval[] ) : Map< StatsPeriod, Map< string, Range > > {
+  const result = new Map< StatsPeriod, Map< string, Range > >();
+  for ( const period of periods ) result.set( period, new Map() );
+
+  for ( const interval of intervals ) {
+    if ( interval.endedAt <= interval.startedAt ) continue;
+
+    let date = new Date( interval.startedAt );
+    date = new Date( date.getFullYear(), date.getMonth(), date.getDate() );
+
+    while ( date.getTime() < interval.endedAt ) {
+      for ( const period of periods ) {
+        const range = getRange( date, period );
+        result.get( period )!.set( range.key, range );
+      }
+
+      date.setDate( date.getDate() + 1 );
+    }
+  }
+
+  return result;
+}
