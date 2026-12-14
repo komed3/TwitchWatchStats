@@ -1,4 +1,4 @@
-import type { Alias, DatabaseExport, DatabaseStore, DirtyStats, IDatabase } from './types/database';
+import type { Alias, DatabaseExport, DatabaseStore, IDatabase } from './types/database';
 
 
 const DB_NAME = 'twitch-watch-stats@komed3';
@@ -64,7 +64,6 @@ function openDatabase () : Promise< IDBDatabase > {
       periodStats.createIndex( 'period_periodKey', [ 'period', 'periodKey' ] );
 
       db.createObjectStore( 'streamerStats', { keyPath: 'id' } );
-      db.createObjectStore( 'dirtyStats', { keyPath: 'id' } );
     };
 
     request.onsuccess = () => {
@@ -151,25 +150,7 @@ export const db: IDatabase = {
   getPeriodStats: () => read( 'periodStats', store => store.getAll() ),
 
   putStreamerStats: stats => write( 'streamerStats', store => store.put( stats ) ),
-  getStreamerStats: () => read( 'streamerStats', store => store.getAll() ),
-
-  putDirtyStats: stats => transaction( [ 'dirtyStats' ], 'readwrite', tx => {
-    const store = tx.objectStore( 'dirtyStats' );
-    let last: IDBRequest = store.getAll();
-
-    for ( const item of stats ) last = store.put( item );
-    return last;
-  } ).then( () => undefined ),
-
-  getDirtyStats: () => read( 'dirtyStats', store => store.getAll() ),
-
-  deleteDirtyStats: ids => transaction( [ 'dirtyStats' ], 'readwrite', tx => {
-    const store = tx.objectStore( 'dirtyStats' );
-    let last: IDBRequest = store.getAll();
-
-    for ( const id of ids ) last = store.delete( id );
-    return last;
-  } ).then( () => undefined )
+  getStreamerStats: () => read( 'streamerStats', store => store.getAll() )
 };
 
 
@@ -216,7 +197,7 @@ export async function importDatabase ( data: DatabaseExport ) : Promise< void > 
 
   const stores: DatabaseStore[] = [
     'streamers', 'aliases', 'sessions', 'activeSessions', 'activeTabs',
-    'watchIntervals', 'periodStats', 'streamerStats', 'dirtyStats'
+    'watchIntervals', 'periodStats', 'streamerStats'
   ];
 
   await transaction( stores, 'readwrite', tx => {
@@ -227,8 +208,6 @@ export async function importDatabase ( data: DatabaseExport ) : Promise< void > 
     for ( const item of sessions ) tx.objectStore( 'sessions' ).put( item );
     for ( const item of watchIntervals ) tx.objectStore( 'watchIntervals' ).put( item );
 
-    return tx.objectStore( 'dirtyStats' ).put( {
-      id: '*', period: 'all', periodKey: 'all', streamerId: null
-    } satisfies DirtyStats );
+    return tx.objectStore( 'watchIntervals' ).getAll();
   } );
 }

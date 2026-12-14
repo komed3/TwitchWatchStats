@@ -1,6 +1,6 @@
 export type DatabaseStore =
   | 'streamers' | 'aliases' | 'sessions' | 'activeSessions' | 'activeTabs'
-  | 'watchIntervals' | 'periodStats' | 'streamerStats' | 'dirtyStats';
+  | 'watchIntervals' | 'periodStats' | 'streamerStats';
 
 export type StatsPeriod = 'day' | 'week' | 'month' | 'year';
 
@@ -88,13 +88,6 @@ export interface StreamerStats {
   readonly lastWatchedAt: number | null;
 }
 
-export interface DirtyStats {
-  readonly id: string;
-  readonly period: StatsPeriod | 'all';
-  readonly periodKey: string;
-  readonly streamerId: string | null;
-}
-
 export interface DatabaseExport {
   readonly formatVersion: number;
   readonly exportedAt: number;
@@ -146,8 +139,4 @@ export interface IDatabase {
 
   putStreamerStats ( stats: StreamerStats ) : Promise< void >;
   getStreamerStats () : Promise< StreamerStats[] >;
-
-  putDirtyStats ( stats: DirtyStats[] ) : Promise< void >;
-  getDirtyStats () : Promise< DirtyStats[] >;
-  deleteDirtyStats ( ids: string[] ) : Promise< void >;
 }
