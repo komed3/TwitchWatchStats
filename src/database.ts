@@ -1,7 +1,4 @@
-import type {
-  Alias, ActiveSession, ActiveTab, DatabaseExport, DatabaseStore, DirtyStats,
-  IDatabase, PeriodStats, Session, Streamer, StreamerStats, WatchInterval
-} from './types/database';
+import type { Alias, DatabaseExport, DatabaseStore, DirtyStats, IDatabase } from './types/database';
 
 
 const DB_NAME = 'twitch-watch-stats@komed3';
@@ -199,7 +196,39 @@ export async function exportDatabase () : Promise< DatabaseExport > {
   ] );
 
   return {
-    formatVersion: 2, exportedAt: Date.now(), database: DB_NAME,
+    formatVersion: DB_VERSION, exportedAt: Date.now(), database: DB_NAME,
     stores: { streamers, aliases, sessions, watchIntervals }
   };
+}
+
+
+export async function importDatabase ( data: DatabaseExport ) : Promise< void > {
+  if ( ! data || data.formatVersion !== DB_VERSION || ! data.stores )
+    throw new Error( 'Unsupported database export.' );
+
+  const streamers = data.stores.streamers ?? [];
+  const aliases = data.stores.aliases ?? [];
+  const sessions = data.stores.sessions ?? [];
+  const watchIntervals = data.stores.watchIntervals ?? [];
+
+  if ( ! Array.isArray( streamers ) || ! Array.isArray( aliases ) || ! Array.isArray( sessions ) ||
+       ! Array.isArray( watchIntervals ) ) throw new Error( 'Invalid database export.' );
+
+  const stores: DatabaseStore[] = [
+    'streamers', 'aliases', 'sessions', 'activeSessions', 'activeTabs',
+    'watchIntervals', 'periodStats', 'streamerStats', 'dirtyStats'
+  ];
+
+  await transaction( stores, 'readwrite', tx => {
+    for ( const name of stores ) tx.objectStore( name ).clear();
+
+    for ( const item of streamers ) tx.objectStore( 'streamers' ).put( item );
+    for ( const item of aliases ) tx.objectStore( 'aliases' ).put( item );
+    for ( const item of sessions ) tx.objectStore( 'sessions' ).put( item );
+    for ( const item of watchIntervals ) tx.objectStore( 'watchIntervals' ).put( item );
+
+    return tx.objectStore( 'dirtyStats' ).put( {
+      id: '*', period: 'all', periodKey: 'all', streamerId: null
+    } satisfies DirtyStats );
+  } );
 }
