@@ -190,3 +190,16 @@ export async function closeDatabase () : Promise< void > {
 
   if ( database === opening ) database = null;
 }
+
+
+export async function exportDatabase () : Promise< DatabaseExport > {
+  const [ streamers, aliases, sessions, watchIntervals ] = await Promise.all( [
+    db.getStreamers(), read< Alias[] >( 'aliases', store => store.getAll() ),
+    db.getSessions(), db.getWatchIntervals()
+  ] );
+
+  return {
+    formatVersion: 2, exportedAt: Date.now(), database: DB_NAME,
+    stores: { streamers, aliases, sessions, watchIntervals }
+  };
+}
