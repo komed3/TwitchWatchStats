@@ -4,6 +4,7 @@ import type { TabStats } from '../types/tracking';
 import type { TwitchPageState } from '../types/twitch';
 
 
+const CHECKPOINT_INTERVAL = 10;
 const tabStates = new Map< number, TabStats >();
 const watchingSince = new Map< string, number >();
 let queue = Promise.resolve();
@@ -25,14 +26,12 @@ async function saveWatchInterval ( streamerId: string, now: number ) : Promise< 
   const startedAt = watchingSince.get( streamerId );
   if ( startedAt === undefined ) return;
 
-  watchingSince.delete( streamerId );
-
   const active = await db.getActiveSession( streamerId );
-  if ( ! active ) return;
+  if ( ! active ) { watchingSince.delete( streamerId ); return }
 
   const sessions = await db.getSessionsByStreamer( streamerId );
   const session = sessions.find( item => item.id === active.sessionId );
-  if ( ! session ) return;
+  if ( ! session ) { watchingSince.delete( streamerId ); return }
 
   const endedAt = Math.max( startedAt, now );
   if ( endedAt === startedAt ) return;
@@ -43,6 +42,20 @@ async function saveWatchInterval ( streamerId: string, now: number ) : Promise< 
     tx.objectStore( 'watchIntervals' ).put( interval );
     return tx.objectStore( 'sessions' ).put( { ...session, watchTime: session.watchTime + endedAt - startedAt } );
   } );
+
+  if ( watchingSince.get( streamerId ) === startedAt ) watchingSince.delete( streamerId );
+}
+
+
+async function checkpoint () : Promise< void > {
+  const now = Date.now();
+
+  for ( const streamerId of [ ...watchingSince.keys() ] ) {
+    await saveWatchInterval( streamerId, now );
+
+    if ( [ ...tabStates.values() ].some( item => item.streamerId === streamerId && item.watching ) )
+      watchingSince.set( streamerId, now );
+  }
 }
 
 
@@ -119,22 +132,19 @@ async function processState ( tabId: number, state: TwitchPageState ) : Promise<
     return;
   }
 
-  const identity = state.streamer, validIdentity = identity && /^\d+$/.test( identity.twitchId ) &&
+  const identity = state.streamer, valid = identity && /^\d+$/.test( identity.twitchId ) &&
     identity.login.toLowerCase() === state.login.toLowerCase() && !! identity.displayName.trim();
 
-  if ( ! validIdentity ) {
+  if ( ! valid ) {
     if ( ! current ) return;
 
     const streamer = await db.getStreamer( current.streamerId );
-    let sameStreamer = streamer?.login.toLowerCase() === state.login.toLowerCase();
+    const aliases = await db.getStreamersByLogin( state.login.toLowerCase() );
 
-    if ( ! sameStreamer ) {
-      const aliases = await db.getStreamersByLogin( state.login.toLowerCase() );
-      sameStreamer = aliases.some( alias => alias.streamerId === current.streamerId );
-    }
-
-    if ( sameStreamer ) await setWatching( tabId, current.streamerId, false );
+    if ( streamer?.login.toLowerCase() === state.login.toLowerCase() || aliases.some( a => a.streamerId === current.streamerId ) )
+      await setWatching( tabId, current.streamerId, false );
     else await leaveTab( tabId );
+
     return;
   }
 
@@ -150,26 +160,21 @@ async function processState ( tabId: number, state: TwitchPageState ) : Promise<
 
   const now = Date.now(), login = identity.login.toLowerCase(), displayName = identity.displayName.trim();
   const existing = await db.getStreamerByTwitchId( identity.twitchId );
-
-  const streamer: Streamer = existing ? {
-    ...existing, login, displayName, updatedAt: existing.login !== login ||
-      existing.displayName !== displayName ? now : existing.updatedAt
+  const streamer: Streamer = existing ? { ...existing, login, displayName, updatedAt: existing.login !== login ||
+    existing.displayName !== displayName ? now : existing.updatedAt
   } : {
     id: crypto.randomUUID(), twitchId: identity.twitchId, login, displayName,
     createdAt: now, updatedAt: now
   };
 
-  if ( ! existing || existing.login !== streamer.login || existing.displayName !== streamer.displayName )
-    await db.putStreamer( streamer );
+  if ( ! existing || existing.login !== login || existing.displayName !== displayName ) await db.putStreamer( streamer );
 
   const aliases = await db.getStreamersByLogin( login );
   const alias = aliases.find( item => item.streamerId === streamer.id );
-
   await db.putAlias( { streamerId: streamer.id, login, createdAt: alias?.createdAt ?? now, lastSeenAt: now } );
-  if ( current && current.streamerId !== streamer.id ) await leaveTab( tabId );
 
-  const active = await db.getActiveTab( tabId );
-  if ( ! active ) await joinTab( tabId, streamer.id );
+  if ( current && current.streamerId !== streamer.id ) await leaveTab( tabId );
+  if ( ! await db.getActiveTab( tabId ) ) await joinTab( tabId, streamer.id );
 
   await setWatching( tabId, streamer.id, isWatching( state ) );
 }
@@ -185,6 +190,7 @@ function isTwitchUrl ( url?: string ) : boolean {
 
 async function initialize () : Promise< void > {
   await initDatabase();
+  await browser.alarms.create( 'watch-checkpoint', { periodInMinutes: CHECKPOINT_INTERVAL } );
 
   const [ tabs, activeTabs ] = await Promise.all( [ browser.tabs.query( {} ), db.getActiveTabs() ] );
   const openTabs = new Map< number, string | undefined >();
@@ -214,4 +220,9 @@ export function handleTwitchState ( tabId: number, state: TwitchPageState ) : Pr
 
 export function removeTab ( tabId: number ) : Promise< void > {
   return enqueue( () => leaveTab( tabId ) );
+}
+
+
+export function checkpointTracker () : Promise< void > {
+  return enqueue( checkpoint );
 }
