@@ -84,3 +84,31 @@ function openDatabase () : Promise< IDBDatabase > {
 
   return opening;
 }
+
+
+async function transaction < T > (
+  stores: DatabaseStore[], mode: IDBTransactionMode, operation: ( tx: IDBTransaction ) => IDBRequest< T >
+) : Promise< T > {
+  const db = await openDatabase(), tx = db.transaction( stores, mode ), done = transactionDone( tx );
+  let result: Promise< T >;
+
+  try { result = request( operation( tx ) ) }
+  catch ( err ) {
+    tx.abort();
+    await done.catch( () => undefined );
+    throw err;
+  }
+
+  const [ value ] = await Promise.all( [ result, done ] );
+  return value;
+}
+
+
+function read < T > ( store: DatabaseStore, operation: ( objectStore: IDBObjectStore ) => IDBRequest< T > ) : Promise< T > {
+  return transaction( [ store ], 'readonly', tx => operation( tx.objectStore( store ) ) );
+}
+
+
+async function write ( store: DatabaseStore, operation: ( objectStore: IDBObjectStore ) => IDBRequest ) : Promise< void > {
+  await transaction( [ store ], 'readwrite', tx => operation( tx.objectStore( store ) ) );
+}
