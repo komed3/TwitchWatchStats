@@ -179,3 +179,14 @@ export const db: IDatabase = {
 export async function initDatabase () : Promise< void > {
   await openDatabase();
 }
+
+
+export async function closeDatabase () : Promise< void > {
+  const opening = database;
+  if ( ! opening ) return;
+
+  const db = await opening;
+  db.close();
+
+  if ( database === opening ) database = null;
+}
