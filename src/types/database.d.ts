@@ -1,4 +1,8 @@
-export type DatabaseStore = 'streamers' | 'aliases' | 'sessions' | 'activeSessions' | 'activeTabs';
+export type DatabaseStore =
+  | 'streamers' | 'aliases' | 'sessions' | 'activeSessions' | 'activeTabs'
+  | 'watchIntervals' | 'periodStats' | 'streamerStats' | 'dirtyStats';
+
+export type StatsPeriod = 'day' | 'week' | 'month' | 'year';
 
 export interface Streamer {
   readonly id: string;
@@ -24,6 +28,14 @@ export interface Session {
   readonly watchTime: number;
 }
 
+export interface WatchInterval {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly streamerId: string;
+  readonly startedAt: number;
+  readonly endedAt: number;
+}
+
 export interface ActiveSession {
   readonly streamerId: string;
   readonly sessionId: string;
@@ -35,6 +47,66 @@ export interface ActiveTab {
   readonly streamerId: string;
   readonly sessionId: string;
   readonly joinedAt: number;
+}
+
+export interface PeriodStats {
+  readonly id: string;
+  readonly period: StatsPeriod;
+  readonly periodKey: string;
+  readonly streamerId: string | null;
+
+  readonly watchTime: number;
+  readonly sessionCount: number;
+  readonly sessionWatchTimeSum: number;
+  readonly averageWatchTime: number;
+  readonly minWatchTime: number;
+  readonly maxWatchTime: number;
+
+  readonly totalSessionDuration: number;
+  readonly averageSessionDuration: number;
+  readonly activeDays: number;
+
+  readonly firstWatchedAt: number | null;
+  readonly lastWatchedAt: number | null;
+}
+
+export interface StreamerStats {
+  readonly id: string;
+  readonly streamerId: string | null;
+
+  readonly watchTime: number;
+  readonly sessionCount: number;
+  readonly averageWatchTime: number;
+  readonly minWatchTime: number;
+  readonly maxWatchTime: number;
+
+  readonly totalSessionDuration: number;
+  readonly averageSessionDuration: number;
+  readonly activeDays: number;
+
+  readonly firstWatchedAt: number | null;
+  readonly lastWatchedAt: number | null;
+}
+
+export interface DirtyStats {
+  readonly id: string;
+  readonly period: StatsPeriod | 'all';
+  readonly periodKey: string;
+  readonly streamerId: string | null;
+}
+
+export interface DatabaseExport {
+  readonly formatVersion: number;
+  readonly exportedAt: number;
+  readonly database?: string;
+  readonly stores: {
+    readonly streamers?: Streamer[];
+    readonly aliases?: Alias[];
+    readonly sessions?: Session[];
+    readonly watchIntervals?: WatchInterval[];
+    readonly activeSessions?: ActiveSession[];
+    readonly activeTabs?: ActiveTab[];
+  };
 }
 
 export interface IDatabase {
@@ -64,4 +136,18 @@ export interface IDatabase {
   putSession ( session: Session ) : Promise< void >;
   getSessions () : Promise< Session[] >;
   getSessionsByStreamer ( streamerId: string ) : Promise< Session[] >;
+
+  putWatchInterval ( interval: WatchInterval ) : Promise< void >;
+  getWatchIntervals () : Promise< WatchInterval[] >;
+  getWatchIntervalsByStreamer ( streamerId: string ) : Promise< WatchInterval[] >;
+
+  putPeriodStats ( stats: PeriodStats ) : Promise< void >;
+  getPeriodStats () : Promise< PeriodStats[] >;
+
+  putStreamerStats ( stats: StreamerStats ) : Promise< void >;
+  getStreamerStats () : Promise< StreamerStats[] >;
+
+  putDirtyStats ( stats: DirtyStats[] ) : Promise< void >;
+  getDirtyStats () : Promise< DirtyStats[] >;
+  deleteDirtyStats ( ids: string[] ) : Promise< void >;
 }
