@@ -203,7 +203,7 @@ function sameState ( a: TwitchPageState, b: TwitchPageState ) : boolean {
 export function observeTwitchPageState ( callback: TwitchPageStateListener ) : () => void {
   let player: HTMLElement | null = null, video: HTMLVideoElement | null = null;
   let root: HTMLElement | null = null, rootParent: HTMLElement | null = null;
-  let state: TwitchPageState, frame = 0, stopped = false;
+  let state: TwitchPageState, frame = 0, stopped = false, forceRefresh = false;
   let playerObserver: MutationObserver | null = null, parentObserver: MutationObserver | null = null;
 
   const findPlayer = () => document.querySelector< HTMLElement >( PLAYER_SELECTOR );
@@ -258,9 +258,9 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     bindVideo( nextVideo );
 
     const next = getTwitchPageState( player, video );
-    if ( sameState( state, next ) ) return;
+    if ( sameState( state, next ) && ! forceRefresh ) return;
 
-    state = next;
+    forceRefresh = false, state = next;
     try { callback( state ) } catch ( err ) { console.error( 'Twitch Watch Stats: Observer callback failed', err ) }
   };
 
@@ -268,6 +268,7 @@ export function observeTwitchPageState ( callback: TwitchPageStateListener ) : (
     if ( ! message || typeof message !== 'object' ) return;
 
     const type = ( message as { type?: unknown } ).type;
+    if ( type === 'twitch-sync' ) forceRefresh = true;
     if ( type === 'twitch-navigation' || type === 'twitch-sync' ) scheduleRefresh();
   }
 
