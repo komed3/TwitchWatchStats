@@ -1,5 +1,5 @@
 import type { TwitchStateMessage } from '../types/tracking';
-import { handleTwitchState, initTracker, removeTab } from './tracker';
+import { checkpointTracker, handleTwitchState, initTracker, removeTab } from './tracker';
 
 
 browser.runtime.onMessage.addListener( ( message, sender ) => {
@@ -13,8 +13,21 @@ browser.runtime.onMessage.addListener( ( message, sender ) => {
 } );
 
 
-browser.tabs.onRemoved.addListener( tabId => {
-  removeTab( tabId ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
+browser.alarms.onAlarm.addListener( alarm => {
+  if ( alarm.name === 'watch-checkpoint' )
+    checkpointTracker().catch( err => console.error( 'Twitch Watch Stats:', err ) );
+} );
+
+
+browser.tabs.onRemoved.addListener( ( tabId, info ) => {
+  if ( ! info.isWindowClosing ) {
+    removeTab( tabId ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
+    return;
+  }
+
+  browser.windows.getAll().then( windows => {
+    if ( windows.length ) return removeTab( tabId );
+  } ).catch( err => console.error( 'Twitch Watch Stats:', err ) );
 } );
 
 
