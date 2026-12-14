@@ -123,3 +123,19 @@ function groupIntervals ( intervals: WatchInterval[] ) : Map< string | null, Wat
 
   return groups;
 }
+
+
+function buildPeriodStats ( intervals: WatchInterval[], sessions: Map< string, Session > ) : PeriodStats[] {
+  const result: PeriodStats[] = [];
+
+  for ( const [ period, ranges ] of getRanges( intervals ) ) for ( const range of ranges.values() ) {
+    const matching = intervals.filter( ( { startedAt, endedAt } ) => startedAt < range.end && endedAt > range.start );
+
+      for ( const [ streamerId, group ] of groupIntervals( matching ) ) result.push( {
+        id: `${ period }:${ range.key }:${ streamerId ?? '*' }`, period,
+        periodKey: range.key, streamerId, ...getTotals( group, sessions, range )
+      } );
+    }
+
+  return result;
+}
