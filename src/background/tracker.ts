@@ -5,6 +5,7 @@ import type { TwitchPageState } from '../types/twitch';
 
 
 const CHECKPOINT_INTERVAL = 10;
+
 const tabStates = new Map< number, TabStats >();
 const watchingSince = new Map< string, number >();
 let queue = Promise.resolve();
