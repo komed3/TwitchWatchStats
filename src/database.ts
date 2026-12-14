@@ -174,3 +174,8 @@ export const db: IDatabase = {
     return last;
   } ).then( () => undefined )
 };
+
+
+export async function initDatabase () : Promise< void > {
+  await openDatabase();
+}
