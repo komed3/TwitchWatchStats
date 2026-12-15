@@ -44,6 +44,7 @@ function kpis () : string {
   </section>`;
 }
 
+
 function shell ( content: string ) : void {
   app.innerHTML = `<aside class="sidebar">
     <a class="brand" href="#" data-page="overview"><img src="./assets/tws.png" /><span>Twitch Watch Stats</span></a>
@@ -70,6 +71,7 @@ function shell ( content: string ) : void {
     } );
   } );
 }
+
 
 function render () {}
 
@@ -136,6 +138,7 @@ function overviewPage () : string {
     ] ) }
   </section>`;
 }
+
 
 function streamersPage () : string {
   const rows = streamerStats.filter( ( { streamerId } ) => streamerId !== null ).map( row => ( {
