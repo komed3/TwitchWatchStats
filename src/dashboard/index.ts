@@ -74,7 +74,8 @@ function shell ( content: string ) : void {
 function render () {}
 
 
-// --- overview page ---
+// --- page views ---
+
 
 function overviewPage () : string {
   const dailyRows = ( year: number, streamerId: string | null = null ) : { label: string; value: number }[] => {
@@ -93,25 +94,24 @@ function overviewPage () : string {
     return result;
   }
 
+  const yearOptions = ( selected: number ) : string => {
+    const years = [ ...new Set( periods.filter( ( { period, streamerId } ) => period === 'year' && streamerId === null )
+      .map( ( { periodKey } ) => Number( periodKey ) ) ) ];
 
-function yearOptions ( selected: number ) : string {
-  const years = [ ...new Set( periods.filter( row => row.period === 'year' && row.streamerId === null ).map( row => Number( row.periodKey ) ) ) ];
-  if ( ! years.includes( selected ) ) years.push( selected );
-  return years.sort( ( a, b ) => b - a ).map( year =>
-    `<option value="${ year }" ${ year === selected ? 'selected' : '' }>${ year }</option>`
-  ).join( '' );
-}
+    if ( ! years.includes( selected ) ) years.push( selected );
+    return years.sort( ( a, b ) => b - a ).map(
+      year => `<option value="${ year }" ${ year === selected ? 'selected' : '' }>${ year }</option>`
+    ).join( '' );
+  }
 
 
   const yearRows = dailyRows( selectedYear );
-  const leaders = streamerStats.filter( row => row.streamerId !== null ).map( row => ( {
-    id: row.streamerId!,
-    name: streamerName( row.streamerId ),
-    watchTime: row.watchTime,
-    sessionCount: row.sessionCount,
-    activeDays: row.activeDays,
-    averageWatchTime: row.averageWatchTime
-  } ) );
+  const leaders = streamerStats.filter( ( { streamerId, watchTime } ) => streamerId !== null && watchTime > 0 )
+    .sort( ( a, b ) => b.watchTime - a.watchTime ).slice( 0, 20 ).map( row => ( {
+      id: row.streamerId!, name: streamerName( row.streamerId ), watchTime: row.watchTime,
+      sessionCount: row.sessionCount, activeDays: row.activeDays, averageWatchTime: row.averageWatchTime
+    } ) );
+
 
   return `<section class="panel">
     <div class="panel-heading"><div><h2>Watch time</h2><p>Daily activity in ${ selectedYear }</p></div>
@@ -123,7 +123,11 @@ function yearOptions ( selected: number ) : string {
     </div>
     ${ chart( yearRows ) }
   </section>
-  <section class="panel"><div class="panel-heading"><div><h2>Most watched streamers</h2><p>Ranked by total watch time</p></div><button class="text-button" data-page="streamers">View all</button></div>
+  <section class="panel">
+    <div class="panel-heading">
+      <div><h2>Most watched streamers</h2><p>Ranked by total watch time</p></div>
+      <button class="text-button" data-page="streamers">View all</button>
+    </div>
     ${ table( leaders, [
       { label: 'Streamer', value: row => row.name as string },
       { key: 'watchTime', label: 'Watch time', value: row => row.watchTime as number, display: row => duration( row.watchTime as number ) },
