@@ -22,9 +22,24 @@ let periodTo = '';
 let tableCounter = 0;
 
 
-const streamerName = ( id: string | null ) : string => {
+function streamerName ( id: string | null ) : string {
   if ( ! id ) return 'All streamers';
 
   const streamer = streamers.find( item => item.id === id );
   return streamer?.displayName ?? streamer?.login ?? 'Unknown streamer';
-};
+}
+
+
+function kpis () : string {
+  const stats = streamerStats.find( ( { streamerId } ) => streamerId === null ) ?? {
+    id: '*', streamerId: null, watchTime: 0, sessionCount: 0, averageWatchTime: 0,  minWatchTime: 0, maxWatchTime: 0,
+    totalSessionDuration: 0, averageSessionDuration: 0, activeDays: 0, firstWatchedAt: null, lastWatchedAt: null
+  };
+
+  return `<section class="kpis">
+    <article><span>Total watch time</span><strong>${ duration( stats.watchTime ) }</strong></article>
+    <article><span>Sessions</span><strong>${ number( stats.sessionCount ) }</strong></article>
+    <article><span>Active days</span><strong>${ number( stats.activeDays ) }</strong></article>
+    <article><span>Average per session</span><strong>${ duration( stats.averageWatchTime ) }</strong></article>
+  </section>`;
+}
