@@ -253,3 +253,51 @@ h1 {
 .panel-heading select:focus, .filters input:focus, .filters select:focus, .table-tools input:focus {
   border-color: var( --accent );
 }
+
+
+/** chart */
+
+.chart-wrap, .table-wrap {
+  overflow: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.chart {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart text {
+  font-size: 5px;
+  fill: var( --muted );
+}
+
+.chart .axis {
+  stroke: var( --border );
+  stroke-width: 1;
+}
+
+.chart .area {
+  fill: var( --accent );
+  fill-opacity: 0.18;
+}
+
+.chart .line {
+  fill: none;
+  stroke: #a879ff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .bars rect {
+  fill: var( --accent );
+  rx: 2px;
+}
+
+.chart .bars rect:hover {
+  fill: #b58aff;
+}
