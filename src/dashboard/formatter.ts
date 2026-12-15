@@ -1,3 +1,6 @@
+import type { StatsPeriod } from '../types/database';
+
+
 export const numberFormat = new Intl.NumberFormat( 'en-US' );
 export const number = ( value: number ) : string => numberFormat.format( Math.round( value ) );
 
@@ -12,3 +15,9 @@ export const duration = ( value: number ) : string => {
 export const escape = ( value: unknown ) : string => String( value ?? '' ).replace( /[&<>"']/g, c => ( {
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[ c ]! ) );
+
+export const periodDate = ( key: string, granularity: StatsPeriod ) : number => {
+  if ( granularity === 'year' ) return new Date( Number( key ), 0, 1 ).getTime();
+  if ( granularity === 'month' ) return new Date( `${ key }-01T00:00:00` ).getTime();
+  return new Date( `${ key }T00:00:00` ).getTime();
+}
