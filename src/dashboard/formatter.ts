@@ -8,3 +8,7 @@ export const duration = ( value: number ) : string => {
   if ( h ) return `${ number( h ) } h ${ rest } min`;
   return `${ number( m ) } min`;
 }
+
+export const escape = ( value: unknown ) : string => String( value ?? '' ).replace( /[&<>"']/g, c => ( {
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[ c ]! ) );
