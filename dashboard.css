@@ -80,6 +80,30 @@ h1 {
   grid-template-columns: 232px minmax( 0, 1fr );
 }
 
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var( --muted );
+}
+
+.hidden {
+  display: none;
+}
+
+.text-button {
+  color: #b99aff;
+  background: transparent;
+  border: 0;
+}
+
+.text-button {
+  padding: 5px;
+}
+
+.text-button:hover {
+  color: #d6bdff;
+}
+
 
 /** sidebar */
 
