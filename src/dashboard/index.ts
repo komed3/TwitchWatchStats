@@ -20,3 +20,6 @@ let selectedYear = new Date().getFullYear();
 let periodFrom = '';
 let periodTo = '';
 let tableCounter = 0;
+
+
+const number = ( value: number ) : string => numberFormat.format( Math.round( value ) );
