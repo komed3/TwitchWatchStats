@@ -7,6 +7,7 @@ import type { ChartType, Column, Page } from '../types/dashboard';
 const app = document.querySelector< HTMLElement >( '#app' )!;
 const numberFormat = new Intl.NumberFormat( 'en-US' );
 const dateFormat = new Intl.DateTimeFormat( 'en-US', { year: 'numeric', month: 'short', day: 'numeric' } );
+const manifest = browser.runtime.getManifest();
 
 let periods: PeriodStats[] = [];
 let streamerStats: StreamerStats[] = [];
