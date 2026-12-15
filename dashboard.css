@@ -13,11 +13,6 @@
   --muted: #969baa;
   --accent: #9147ff;
   --accent-soft: #39245d;
-  --green-0: #242832;
-  --green-1: #0e4429;
-  --green-2: #006d32;
-  --green-3: #26a641;
-  --green-4: #39d353;
 }
 
 *, *::before, *::after {
@@ -188,7 +183,7 @@ h1 {
   margin-bottom: 22px;
 }
 
-.kpis article, .detail-stats article {
+.kpis article {
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -198,12 +193,12 @@ h1 {
   border-radius: 10px;
 }
 
-.kpis span, .detail-stats span, .detail-meta span {
+.kpis span {
   font-size: 11px;
   color: var( --muted );
 }
 
-.kpis strong, .detail-stats strong {
+.kpis strong {
   overflow: hidden;
   font-size: clamp( 17px, 2vw, 23px );
   font-weight: 650;
