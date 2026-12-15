@@ -73,7 +73,13 @@ function shell ( content: string ) : void {
 }
 
 
-function render () {}
+function render () {
+  const content = page === 'overview' ? overviewPage() : page === 'streamers' ? streamersPage() :
+    page === 'periods' ? periodsPage() : settingsPage();
+
+  shell( content );
+  bindPage();
+}
 
 
 // --- page views ---
