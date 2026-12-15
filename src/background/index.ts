@@ -7,6 +7,11 @@ import { checkpointTracker, handleTwitchState, initTracker, removeTab } from './
 Object.assign( globalThis, { aggregateStats, checkpointTracker, exportDatabase } );
 
 
+browser.action.onClicked.addListener( () => {
+  browser.tabs.create( { url: browser.runtime.getURL( 'dashboard.html' ) } );
+} );
+
+
 browser.runtime.onMessage.addListener( ( message, sender ) => {
   if ( ! message || typeof message !== 'object' ) return;
 
