@@ -15,15 +15,17 @@ export function chart ( rows: { label: string; value: number }[], type = chartTy
     y: top + innerHeight - value / max * innerHeight, value
   } ) );
 
-  const path = points.map( ( { x, y }, i ) => `${ i ? 'L' : 'M' } ${ x.toFixed( 2 ) } ${ y.toFixed( 2 ) }` ).join( ' ' );
+  const path = type === 'area' ? points.map(
+    ( { x, y }, i ) => `${ i ? 'L' : 'M' } ${ x.toFixed( 2 ) } ${ y.toFixed( 2 ) }`
+  ).join( ' ' ) : '';
 
-  const bars = points.map( ( { x, y, value }, i ) => {
+  const bars = type === 'bar' ? points.map( ( { x, y, value }, i ) => {
     const step = innerWidth / Math.max( 1, rows.length ), barWidth = Math.max( 1, step * 0.72 );
 
     return `<rect x="${ x - barWidth / 2 }" y="${ y }" width="${ barWidth }" height="${ top + innerHeight - y }">
       <title>${ escape( rows[ i ].label ) }: ${ duration( value ) }</title>
     </rect>`;
-  } ).join( '' );
+  } ).join( '' ) : '';
 
   const labels = [ 0, Math.floor( ( rows.length - 1 ) / 2 ), rows.length - 1 ]
     .filter( ( value, index, array ) => rows.length && array.indexOf( value ) === index )
@@ -31,7 +33,10 @@ export function chart ( rows: { label: string; value: number }[], type = chartTy
 
   return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${ width } ${ height }" role="img" aria-label="Daily watch time chart">
     <line x1="${ left }" y1="${ top + innerHeight }" x2="${ width - right }" y2="${ top + innerHeight }" class="axis"/>
-    ${ type === 'bar' ? `<g class="bars">${ bars }</g>` : `<path class="area" d="${ path } L ${ points.length ? points[ points.length - 1 ].x : left } ${ top + innerHeight } L ${ left } ${ top + innerHeight } Z"/><path class="line" d="${ path }"/>` }
+    ${ type === 'bar' ? `<g class="bars">${ bars }</g>` :
+      `<path class="area" d="${ path } L ${ points.length ? points[ points.length - 1 ].x : left } ${ top + innerHeight } L ${ left } ${ top + innerHeight } Z"/>` +
+      `<path class="line" d="${ path }"/>`
+    }
     ${ labels }
   </svg></div>`;
 }
