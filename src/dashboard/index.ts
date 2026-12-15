@@ -2,7 +2,7 @@ import { aggregateStats } from '../aggregation';
 import { db, exportDatabase, importDatabase } from '../database';
 import type { DatabaseExport, PeriodStats, StatsPeriod, Streamer, StreamerStats } from '../types/database';
 import type { ChartType, Column, Page } from '../types/dashboard';
-import { number, duration, numberFormat, escape } from './formatter';
+import { number, duration, numberFormat, escape, periodDate } from './formatter';
 import { chart, chartType } from './chart';
 import { table } from './table';
 
@@ -159,5 +159,36 @@ function streamersPage () : string {
       { label: 'Active days', value: row => row.activeDays as number, display: row => number( row.activeDays as number ) },
       { label: 'Average session', value: row => row.averageWatchTime as number, display: row => duration( row.averageWatchTime as number ) }
     ], 'watchTime' ) }
+  </section>`;
+}
+
+
+function periodsPage () : string {
+  const rows = periods.filter( row => row.period === period && row.streamerId === null )
+    .filter( row => {
+      const timestamp = periodDate( row.periodKey, period );
+      const from = ( document.querySelector< HTMLInputElement >( '#period-from' )?.value ?? '' );
+      const to = ( document.querySelector< HTMLInputElement >( '#period-to' )?.value ?? '' );
+      return ( ! from || timestamp >= new Date( `${ from }T00:00:00` ).getTime() ) &&
+        ( ! to || timestamp <= new Date( `${ to }T23:59:59` ).getTime() );
+    } )
+    .map( row => ( {
+      id: row.id, periodKey: row.periodKey, watchTime: row.watchTime,
+      sessionCount: row.sessionCount, activeDays: row.activeDays,
+      averageWatchTime: row.averageWatchTime
+    } ) );
+
+  return `<section class="panel">
+    <div class="panel-heading"><div><h2>Periods</h2><p>Aggregated watch time by time range</p></div>
+      <select id="period-type">${ ( [ 'day', 'week', 'month', 'year' ] as StatsPeriod[] ).map( value => `<option value="${ value }" ${ value === period ? 'selected' : '' }>${ value }</option>` ).join( '' ) }</select>
+    </div>
+    <div class="filters"><label>From <input id="period-from" type="date"></label><label>To <input id="period-to" type="date"></label></div>
+    ${ table( rows, [
+      { label: 'Period', value: row => row.periodKey as string },
+      { key: 'watchTime', label: 'Watch time', value: row => row.watchTime as number, display: row => duration( row.watchTime as number ) },
+      { label: 'Sessions', value: row => row.sessionCount as number, display: row => number( row.sessionCount as number ) },
+      { label: 'Active days', value: row => row.activeDays as number, display: row => number( row.activeDays as number ) },
+      { label: 'Average watch time', value: row => row.averageWatchTime as number, display: row => duration( row.averageWatchTime as number ) }
+    ] ) }
   </section>`;
 }
