@@ -192,3 +192,26 @@ function periodsPage () : string {
     ] ) }
   </section>`;
 }
+
+
+function settingsPage () : string {
+  return `<section class="panel settings">
+    <div>
+      <h2>Data</h2>
+      <p>Export or restore your local watch-time database.</p>
+      <button id="export">Export database</button>
+      <label class="button" for="import-file">Import database</label>
+      <input id="import-file" type="file" accept="application/json">
+    </div>
+    <div>
+      <h2>Aggregation</h2>
+      <p>Rebuild all statistics from the recorded watch intervals.</p>
+      <button id="aggregate">Rebuild statistics</button>
+    </div>
+    <div
+      <h2>About</h2>
+      <p>Twitch Watch Stats ${ escape( manifest.version ) }</p>
+      <a href="https://github.com/komed3/TwitchWatchStats" target="_blank" rel="noreferrer">GitHub repository</a>
+    </div>
+  </section>`;
+}
