@@ -473,3 +473,26 @@ tbody tr[data-row]:hover {
   margin-bottom: 10px;
   color: #f5f2fb;
 }
+
+
+/** responsive */
+
+@media ( max-width: 1000px ) {
+  .kpis {
+    grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+  }
+}
+
+@media ( max-width: 780px ) {
+  #app {
+    grid-template-columns: 190px minmax( 0, 1fr );
+  }
+
+  .main {
+    padding: 22px 18px 36px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}
