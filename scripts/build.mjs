@@ -27,7 +27,7 @@ await build( {
 } );
 
 
-for ( const file of [ 'manifest.json', 'dashboard.html', 'dashboard.css', 'assets/tws.svg' ] )
+for ( const file of [ 'manifest.json', 'dashboard.html', 'dashboard.css', 'assets/tws.svg', 'assets/tws.png' ] )
   await copyFile( `${ root }/${ file }`, `${ dist }/${ file }` );
 
 console.log( 'Build completed.' );
