@@ -1,4 +1,5 @@
 import type { ChartType } from '../types/dashboard';
+import { duration, escape } from './formatter';
 
 
 export let chartType: ChartType = 'area';
@@ -8,20 +9,20 @@ export function chart ( rows: { label: string; value: number }[], type = chartTy
   const width = 900, height = 250, left = 42, right = 12, top = 14, bottom = 34;
   const innerWidth = width - left - right, innerHeight = height - top - bottom;
   const max = Math.max( 1, ...rows.map( row => row.value ) );
-  const points = rows.map( ( row, index ) => ( {
+
+  const points = rows.map( ( { value }, index ) => ( {
     x: left + ( rows.length < 2 ? innerWidth / 2 : index * innerWidth / ( rows.length - 1 ) ),
-    y: top + innerHeight - row.value / max * innerHeight,
-    value: row.value
+    y: top + innerHeight - value / max * innerHeight, value
   } ) );
 
-  const path = points.map( ( point, index ) =>
-    `${ index ? 'L' : 'M' } ${ point.x.toFixed( 2 ) } ${ point.y.toFixed( 2 ) }`
-  ).join( ' ' );
+  const path = points.map( ( { x, y }, i ) => `${ i ? 'L' : 'M' } ${ x.toFixed( 2 ) } ${ y.toFixed( 2 ) }` ).join( ' ' );
 
-  const bars = points.map( ( point, index ) => {
-    const step = innerWidth / Math.max( 1, rows.length );
-    const barWidth = Math.max( 1, step * 0.72 );
-    return `<rect x="${ point.x - barWidth / 2 }" y="${ point.y }" width="${ barWidth }" height="${ top + innerHeight - point.y }"><title>${ escape( rows[ index ].label ) }: ${ duration( point.value ) }</title></rect>`;
+  const bars = points.map( ( { x, y, value }, i ) => {
+    const step = innerWidth / Math.max( 1, rows.length ), barWidth = Math.max( 1, step * 0.72 );
+
+    return `<rect x="${ x - barWidth / 2 }" y="${ y }" width="${ barWidth }" height="${ top + innerHeight - y }">
+      <title>${ escape( rows[ i ].label ) }: ${ duration( value ) }</title>
+    </rect>`;
   } ).join( '' );
 
   const labels = [ 0, Math.floor( ( rows.length - 1 ) / 2 ), rows.length - 1 ]
