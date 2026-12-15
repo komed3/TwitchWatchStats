@@ -7,7 +7,7 @@ export const setChartType = ( type: ChartType ) => chartType = type;
 
 
 export function chart ( rows: { label: string; value: number }[], type = chartType ) : string {
-  const width = 900, height = 250, left = 42, right = 12, top = 14, bottom = 34;
+  const width = 900, height = 250, left = 20, right = 20, top = 10, bottom = 20;
   const innerWidth = width - left - right, innerHeight = height - top - bottom;
   const max = Math.max( 1, ...rows.map( row => row.value ) );
 
