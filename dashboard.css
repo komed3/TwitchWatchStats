@@ -274,6 +274,24 @@ h1 {
 }
 
 
+/** filter */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var( --muted );
+}
+
+
 /** chart */
 
 .chart-wrap, .table-wrap {
