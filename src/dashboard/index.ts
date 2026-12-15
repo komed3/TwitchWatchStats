@@ -3,7 +3,7 @@ import { db, exportDatabase, importDatabase } from '../database';
 import type { DatabaseExport, PeriodStats, StatsPeriod, Streamer, StreamerStats } from '../types/database';
 import type { ChartType, Column, Page } from '../types/dashboard';
 import { number, duration, numberFormat, escape, periodDate } from './formatter';
-import { chart, chartType } from './chart';
+import { chart, chartType, setChartType } from './chart';
 import { table } from './table';
 
 
@@ -270,4 +270,19 @@ function bindTableFilters () : void {
 
 function bindPage () : void {
   bindTableFilters();
+
+  app.querySelector< HTMLSelectElement >( '#overview-year' )?.addEventListener( 'change', e => {
+    selectedYear = Number( ( e.target as HTMLSelectElement ).value );
+    render();
+  } );
+
+  app.querySelector< HTMLSelectElement >( '#period-type' )?.addEventListener( 'change', e => {
+    period = ( e.target as HTMLSelectElement ).value as StatsPeriod;
+    render();
+  } );
+
+  app.querySelector< HTMLSelectElement >( '#chart-type' )?.addEventListener( 'change', e => {
+    setChartType( ( e.target as HTMLSelectElement ).value as ChartType );
+    render();
+  } );
 }
