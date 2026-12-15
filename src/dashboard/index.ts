@@ -43,7 +43,7 @@ function kpis () : string {
 
 function shell ( content: string ) : void {
   app.innerHTML = `<aside class="sidebar">
-    <a class="brand" href="#" data-page="overview"><img src="./assets/tws.png" /><span>Twitch Watch Stats</span></a>
+    <div data-page="brand"><img src="./assets/tws.png" class="brand-icon" /><span>Twitch Watch Stats</span></div>
     <nav>${ ( [ 'overview', 'streamers', 'periods', 'settings' ] as Page[] ).map( item =>
       `<button class="${ page === item ? 'active' : '' }" data-page="${ item }">${ item[ 0 ].toUpperCase() + item.slice( 1 ) }</button>`
     ).join( '' ) }</nav>
