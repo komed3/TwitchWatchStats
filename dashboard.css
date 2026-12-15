@@ -69,6 +69,16 @@ a:hover {
   text-decoration: underline;
 }
 
+h1, h2, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+
 #app {
   overflow: hidden;
   display: grid;
@@ -137,4 +147,22 @@ a:hover {
   padding: 12px 8px 2px;
   font-size: 11px;
   color: #777d8c;
+}
+
+
+/** main */
+
+.main {
+  overflow: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 30px clamp( 22px, 4vw, 56px ) 48px;
+  scrollbar-color: #424653 transparent;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
 }
