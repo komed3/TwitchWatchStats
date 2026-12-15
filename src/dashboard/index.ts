@@ -266,3 +266,8 @@ function bindTableFilters () : void {
     } );
   } );
 }
+
+
+function bindPage () : void {
+  bindTableFilters();
+}
