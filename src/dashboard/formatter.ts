@@ -1,5 +1,4 @@
 export const numberFormat = new Intl.NumberFormat( 'en-US' );
-
 export const number = ( value: number ) : string => numberFormat.format( Math.round( value ) );
 
 export const duration = ( value: number ) : string => {
