@@ -420,3 +420,19 @@ tbody tr[data-row]:hover {
   border: 1px solid var( --border );
   border-radius: 7px;
 }
+
+
+/** error */
+
+.error, .loading {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  text-align: center;
+  color: var( --muted );
+}
+
+.error h1 {
+  margin-bottom: 10px;
+  color: #f5f2fb;
+}
