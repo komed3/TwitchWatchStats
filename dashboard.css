@@ -77,7 +77,7 @@ h1 {
 #app {
   overflow: hidden;
   display: grid;
-  grid-template-columns: 232px minmax( 0, 1fr );
+  grid-template-columns: 250px minmax( 0, 1fr );
 }
 
 .empty {
@@ -122,18 +122,19 @@ h1 {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  gap: 10px;
-  margin: 0 8px 32px;
-  min-height: 42px;
-  font-size: 14px;
+  gap: 14px;
+  margin: 0 0 32px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
   white-space: nowrap;
   color: #f5f2fb;
 }
 
 .brand-icon {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 }
 
 .sidebar nav {
