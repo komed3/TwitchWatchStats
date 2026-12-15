@@ -3,6 +3,7 @@ import { duration, escape } from './formatter';
 
 
 export let chartType: ChartType = 'area';
+export const setChartType = ( type: ChartType ) => chartType = type;
 
 
 export function chart ( rows: { label: string; value: number }[], type = chartType ) : string {
