@@ -1,0 +1,21 @@
+:root {
+  color-scheme: dark;
+
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color: #e8eaf0;
+  background: #101116;
+
+  --surface: #181a22;
+  --surface-raised: #20232d;
+  --border: #2b2e3a;
+  --muted: #969baa;
+  --accent: #9147ff;
+  --accent-soft: #39245d;
+  --green-0: #242832;
+  --green-1: #0e4429;
+  --green-2: #006d32;
+  --green-3: #26a641;
+  --green-4: #39d353;
+}
