@@ -8,18 +8,14 @@ import { table } from './table';
 
 
 const app = document.querySelector< HTMLElement >( '#app' )!;
-const dateFormat = new Intl.DateTimeFormat( 'en-US', { year: 'numeric', month: 'short', day: 'numeric' } );
 const manifest = browser.runtime.getManifest();
 
 let periods: PeriodStats[] = [];
 let streamerStats: StreamerStats[] = [];
 let streamers: Streamer[] = [];
 let page: Page = 'overview';
-let selectedStreamer = '';
 let period: StatsPeriod = 'day';
 let selectedYear = new Date().getFullYear();
-let periodFrom = '';
-let periodTo = '';
 
 
 function streamerName ( id: string | null ) : string {
