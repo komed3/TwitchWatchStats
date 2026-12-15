@@ -354,3 +354,21 @@ function bindPage () : void {
     }
   } );
 }
+
+
+// --- loader ---
+
+
+async function load () : Promise< void > {
+  [ periods, streamerStats, streamers ] = await Promise.all( [
+    db.getPeriodStats(), db.getStreamerStats(), db.getStreamers()
+  ] );
+
+  render();
+}
+
+
+load().catch( err => { app.innerHTML = `<main class="error">
+  <h1>Unable to load statistics</h1>
+  <p>${ escape( err ) }</p>
+</main>` } );
