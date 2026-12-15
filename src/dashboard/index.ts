@@ -317,4 +317,19 @@ function bindPage () : void {
     link.click();
     URL.revokeObjectURL( url );
   } );
+
+  app.querySelector< HTMLInputElement >( '#import-file' )?.addEventListener( 'change', async e => {
+    const file = ( e.target as HTMLInputElement ).files?.[ 0 ];
+    if ( ! file || ! confirm( 'Importing replaces the current database. Continue?' ) ) return;
+
+    try {
+      await importDatabase( JSON.parse( await file.text() ) as DatabaseExport );
+      await aggregateStats();
+      await load();
+
+      alert( 'Database imported successfully.' );
+    } catch ( err ) {
+      alert( `Import failed: ${ String( err ) }` );
+    }
+  } );
 }
