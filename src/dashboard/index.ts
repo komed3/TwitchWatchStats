@@ -15,11 +15,9 @@ let streamers: Streamer[] = [];
 let page: Page = 'overview';
 let selectedStreamer = '';
 let period: StatsPeriod = 'day';
-let chartType: ChartType = 'area';
 let selectedYear = new Date().getFullYear();
 let periodFrom = '';
 let periodTo = '';
-let tableCounter = 0;
 
 
 function streamerName ( id: string | null ) : string {
@@ -70,3 +68,5 @@ function shell ( content: string ) : void {
     } );
   } );
 }
+
+function render () {}
