@@ -77,22 +77,21 @@ function render () {}
 // --- overview page ---
 
 function overviewPage () : string {
-  function dailyRows ( year: number, streamerId: string | null = null ) : { label: string; value: number }[] {
-  const values = new Map( periods
-    .filter( row => row.period === 'day' && row.streamerId === streamerId && row.periodKey.startsWith( `${ year }-` ) )
-    .map( row => [ row.periodKey, row.watchTime ] ) );
+  const dailyRows = ( year: number, streamerId: string | null = null ) : { label: string; value: number }[] => {
+    const values = new Map( periods
+      .filter( row => row.period === 'day' && row.streamerId === streamerId && row.periodKey.startsWith( `${ year }-` ) )
+      .map( ( { periodKey, watchTime } ) => [ periodKey, watchTime ] ) );
 
-  const today = new Date();
-  const end = year === today.getFullYear() ? today : new Date( year, 11, 31 );
-  const result = [];
+    const today = new Date(), end = year === today.getFullYear() ? today : new Date( year, 11, 31 );
+    const result = [];
 
-  for ( let day = new Date( year, 0, 1 ); day <= end; day.setDate( day.getDate() + 1 ) ) {
-    const key = `${ day.getFullYear() }-${ String( day.getMonth() + 1 ).padStart( 2, '0' ) }-${ String( day.getDate() ).padStart( 2, '0' ) }`;
-    result.push( { label: key, value: values.get( key ) ?? 0 } );
+    for ( let day = new Date( year, 0, 1 ); day <= end; day.setDate( day.getDate() + 1 ) ) {
+      const key = `${ day.getFullYear() }-${ String( day.getMonth() + 1 ).padStart( 2, '0' ) }-${ String( day.getDate() ).padStart( 2, '0' ) }`;
+      result.push( { label: key, value: values.get( key ) ?? 0 } );
+    }
+
+    return result;
   }
-
-  return result;
-}
 
 
 function yearOptions ( selected: number ) : string {
