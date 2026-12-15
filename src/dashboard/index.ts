@@ -332,4 +332,19 @@ function bindPage () : void {
       alert( `Import failed: ${ String( err ) }` );
     }
   } );
+
+  app.querySelector< HTMLButtonElement >( '#aggregate' )?.addEventListener( 'click', async btn => {
+    const target = btn.currentTarget as HTMLButtonElement;
+    target.disabled = true;
+
+    try {
+      await aggregateStats();
+      await load();
+
+      alert( 'Statistics rebuilt.' );
+    } catch ( err ) {
+      alert( `Aggregation failed: ${ String( err ) }` );
+      target.disabled = false;
+    }
+  } );
 }
