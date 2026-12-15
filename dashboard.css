@@ -295,7 +295,7 @@ h1 {
 
 .chart .bars rect {
   fill: var( --accent );
-  rx: 2px;
+  rx: 1px;
 }
 
 .chart .bars rect:hover {
