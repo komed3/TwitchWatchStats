@@ -164,23 +164,23 @@ function streamersPage () : string {
 
 
 function periodsPage () : string {
-  const rows = periods.filter( row => row.period === period && row.streamerId === null )
-    .filter( row => {
-      const timestamp = periodDate( row.periodKey, period );
-      const from = ( document.querySelector< HTMLInputElement >( '#period-from' )?.value ?? '' );
-      const to = ( document.querySelector< HTMLInputElement >( '#period-to' )?.value ?? '' );
-      return ( ! from || timestamp >= new Date( `${ from }T00:00:00` ).getTime() ) &&
-        ( ! to || timestamp <= new Date( `${ to }T23:59:59` ).getTime() );
-    } )
-    .map( row => ( {
-      id: row.id, periodKey: row.periodKey, watchTime: row.watchTime,
-      sessionCount: row.sessionCount, activeDays: row.activeDays,
-      averageWatchTime: row.averageWatchTime
-    } ) );
+  const rows = periods.filter( row => row.period === period && row.streamerId === null ).filter( row => {
+    const from = ( document.querySelector< HTMLInputElement >( '#period-from' )?.value ?? '' );
+    const to = ( document.querySelector< HTMLInputElement >( '#period-to' )?.value ?? '' );
+    const ts = periodDate( row.periodKey, period );
+
+    return ( ! from || ts >= new Date( `${ from }T00:00:00` ).getTime() ) && ( ! to || ts <= new Date( `${ to }T23:59:59` ).getTime() );
+  } ).map( row => ( {
+    id: row.id, periodKey: row.periodKey, watchTime: row.watchTime, sessionCount: row.sessionCount,
+    activeDays: row.activeDays, averageWatchTime: row.averageWatchTime
+  } ) );
 
   return `<section class="panel">
-    <div class="panel-heading"><div><h2>Periods</h2><p>Aggregated watch time by time range</p></div>
-      <select id="period-type">${ ( [ 'day', 'week', 'month', 'year' ] as StatsPeriod[] ).map( value => `<option value="${ value }" ${ value === period ? 'selected' : '' }>${ value }</option>` ).join( '' ) }</select>
+    <div class="panel-heading">
+      <div><h2>Periods</h2><p>Aggregated watch time by time range</p></div>
+      <select id="period-type">${ ( [ 'day', 'week', 'month', 'year' ] as StatsPeriod[] ).map(
+        v => `<option value="${ v }" ${ v === period ? 'selected' : '' }>${ v }</option>`
+      ).join( '' ) }</select>
     </div>
     <div class="filters"><label>From <input id="period-from" type="date"></label><label>To <input id="period-to" type="date"></label></div>
     ${ table( rows, [
