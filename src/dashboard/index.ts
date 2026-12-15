@@ -285,4 +285,27 @@ function bindPage () : void {
     setChartType( ( e.target as HTMLSelectElement ).value as ChartType );
     render();
   } );
+
+  app.querySelectorAll< HTMLInputElement >( '#period-from, #period-to' ).forEach( input => {
+    input.addEventListener( 'change', () => {
+      const body = app.querySelector( 'tbody' );
+      const from = app.querySelector< HTMLInputElement >( '#period-from' )?.value ?? '';
+      const to = app.querySelector< HTMLInputElement >( '#period-to' )?.value ?? '';
+
+      const rows = periods.filter( row => row.period === period && row.streamerId === null ).filter( row => {
+        const value = periodDate( row.periodKey, period );
+
+        return ( ! from || value >= new Date( `${ from }T00:00:00` ).getTime() ) &&
+          ( ! to || value <= new Date( `${ to }T23:59:59` ).getTime() );
+      } );
+
+      if ( body ) body.innerHTML = rows.sort( ( a, b ) => b.watchTime - a.watchTime ).map( row =>
+        `<tr>
+          <td>${ escape( row.periodKey ) }</td><td>${ duration( row.watchTime ) }</td>
+          <td>${ number( row.sessionCount ) }</td><td>${ number( row.activeDays ) }</td>
+          <td>${ duration( row.averageWatchTime ) }</td>
+        </tr>`
+      ).join( '' );
+    } );
+  } );
 }
