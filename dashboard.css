@@ -173,6 +173,11 @@ h1 {
   color: var( --muted );
 }
 
+.page-content {
+  display: grid;
+  gap: 18px;
+}
+
 
 /** kpis */
 
@@ -209,4 +214,42 @@ h1 {
 
 .kpis strong {
   color: #f5f2fb;
+}
+
+
+/** panel */
+
+.panel {
+  min-width: 0;
+  padding: 20px;
+  background: var( --surface );
+  border: 1px solid var( --border );
+  border-radius: 10px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.panel-heading h2, .settings h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.panel-heading select, .filters input, .filters select, .table-tools input {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: var( --surface-raised );
+  border: 1px solid var( --border );
+  border-radius: 7px;
+  outline: none;
+}
+
+.panel-heading select:focus, .filters input:focus, .filters select:focus, .table-tools input:focus {
+  border-color: var( --accent );
 }
