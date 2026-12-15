@@ -7,13 +7,15 @@ import { copyFile, mkdir, rm } from 'node:fs/promises';
 const root = process.cwd();
 const dist = `${ root }/dist`;
 
+
 await rm( dist, { recursive: true, force: true } );
-await mkdir( dist, { recursive: true } );
+await mkdir( `${ dist }/assets`, { recursive: true } );
 
 await build( {
   entryPoints: {
     background: 'src/background/index.ts',
-    content: 'src/content/index.ts'
+    content: 'src/content/index.ts',
+    dashboard: 'src/dashboard/index.ts'
   },
   outdir: dist,
   bundle: true,
@@ -24,5 +26,8 @@ await build( {
   minify: true
 } );
 
-await copyFile( `${ root }/manifest.json`, `${ dist }/manifest.json` );
+
+for ( const file of [ 'manifest.json', 'dashboard.html', 'dashboard.css', 'assets/tws.svg' ] )
+  await copyFile( `${ root }/${ file }`, `${ dist }/${ file }` );
+
 console.log( 'Build completed.' );
