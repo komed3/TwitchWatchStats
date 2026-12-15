@@ -1,9 +1,9 @@
 import { aggregateStats } from '../aggregation';
 import { db, exportDatabase, importDatabase } from '../database';
+import type { ChartType, Page } from '../types/dashboard';
 import type { DatabaseExport, PeriodStats, StatsPeriod, Streamer, StreamerStats } from '../types/database';
-import type { ChartType, Column, Page } from '../types/dashboard';
-import { number, duration, numberFormat, escape, periodDate } from './formatter';
 import { chart, chartType, setChartType } from './chart';
+import { duration, escape, number, periodDate } from './formatter';
 import { table } from './table';
 
 
