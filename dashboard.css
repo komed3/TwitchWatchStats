@@ -20,7 +20,7 @@
   --green-4: #39d353;
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
