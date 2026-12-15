@@ -308,4 +308,13 @@ function bindPage () : void {
       ).join( '' );
     } );
   } );
+
+  app.querySelector< HTMLButtonElement >( '#export' )?.addEventListener( 'click', async () => {
+    const data = await exportDatabase(), link = document.createElement( 'a' );
+    const url = URL.createObjectURL( new Blob( [ JSON.stringify( data, null, 2 ) ], { type: 'application/json' } ) );
+    link.href = url;
+    link.download = `twitch-watch-stats-${ new Date().toISOString().slice( 0, 10 ) }.json`;
+    link.click();
+    URL.revokeObjectURL( url );
+  } );
 }
