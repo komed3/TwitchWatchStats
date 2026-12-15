@@ -215,3 +215,54 @@ function settingsPage () : string {
     </div>
   </section>`;
 }
+
+
+// --- handlers ---
+
+
+function bindTableFilters () : void {
+  app.querySelectorAll< HTMLInputElement >( '.table-tools input' ).forEach( input => {
+    input.addEventListener( 'input', () => {
+      const query = input.value.toLocaleLowerCase();
+      const body = input.parentElement?.nextElementSibling?.querySelector( 'tbody' );
+
+      body?.querySelectorAll( 'tr' ).forEach( ( { classList, textContent } ) => {
+        classList.toggle( 'hidden', ! textContent?.toLocaleLowerCase().includes( query ) );
+      } );
+    } );
+  } );
+
+  app.querySelectorAll< HTMLTableCellElement >( 'th.sortable' ).forEach( header => {
+    header.addEventListener( 'click', () => {
+      const table = header.closest( 'table' ), body = table?.querySelector( 'tbody' );
+      if ( ! table || ! body ) return;
+
+      const col = Number( header.dataset.column ), prev = Number( table.dataset.sortColumn );
+      const dir = prev === col && table.dataset.sortDirection === 'desc' ? 'asc' : 'desc';
+      table.dataset.sortColumn = String( col );
+      table.dataset.sortDirection = dir;
+
+      const headers = [ ...table.querySelectorAll< HTMLTableCellElement >( 'th.sortable' ) ];
+
+      headers.forEach( item => {
+        const active = item === header;
+        item.classList.toggle( 'sorted', active );
+        item.setAttribute( 'aria-sort', active ? dir === 'asc' ? 'ascending' : 'descending' : 'none' );
+        item.querySelector( '.sort-arrow' )!.textContent = active ? dir === 'asc' ? '↑' : '↓' : '↕';
+      } );
+
+      const rows = [ ...body.querySelectorAll( 'tr' ) ];
+
+      rows.sort( ( a, b ) => {
+        const first = a.children[ col ]?.getAttribute( 'data-value' ) ?? '';
+        const second = b.children[ col ]?.getAttribute( 'data-value' ) ?? '';
+        const numeric = first !== '' && second !== '' && Number.isFinite( Number( first ) ) && Number.isFinite( Number( second ) );
+        const result = numeric ? Number( first ) - Number( second ) : first.localeCompare( second );
+
+        return dir === 'asc' ? result : -result;
+      } );
+
+      rows.forEach( row => body.append( row ) );
+    } );
+  } );
+}
