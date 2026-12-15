@@ -3,6 +3,10 @@
   "name": "Twitch Watch Stats",
   "version": "0.1.0",
   "description": "Track Twitch livestream watch time across multiple tabs and explore detailed statistics.",
+  "icons": {
+    "48": "assets/tws.svg",
+    "96": "assets/tws.svg"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "twitch-watch-stats@komed3",
@@ -13,6 +17,13 @@
     }
   },
   "permissions": [ "webNavigation", "alarms" ],
+  "action": {
+    "default_title": "Twitch Watch Stats",
+    "default_icon": {
+      "16": "assets/tws.svg",
+      "32": "assets/tws.svg"
+    }
+  },
   "background": {
     "scripts": [ "background.js" ]
   },
