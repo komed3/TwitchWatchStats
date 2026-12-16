@@ -59,11 +59,7 @@ export class Tracker {
   public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
     const ts = Date.now(), online = this.isOnline( state );
 
-    return this.transaction( ( { streamers, intervals, tabs }, tx, done ) => {
-      const streamerStore = tx.objectStore( 'streamers' );
-      const intervalStore = tx.objectStore( 'intervals' );
-      const tabStore = tx.objectStore( 'activeTabs' );
-
+    return this.transaction( ( { streamers, intervals, tabs, streamerStore, intervalStore, tabStore }, done ) => {
       const apply = ( streamerId?: number ) => {
         const c = tabs.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
         if ( c && ( ! online || c.streamerId !== streamerId ) ) tabStore.delete( tabId ), closeIds.add( c.streamerId );
