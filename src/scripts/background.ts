@@ -2,7 +2,7 @@ import { aggregate } from '../core/Aggregator';
 import { CLEANUP_INTERVAL } from '../core/const';
 import { exportDb, importDb } from '../core/Database';
 import { cleanup, Tracker } from '../core/Tracker';
-import { TwitchPageState } from '../types/twitch';
+import type { TwitchPageState } from '../types/twitch';
 
 
 const CLEANUP_ALARM = 'tws-cleanup';
