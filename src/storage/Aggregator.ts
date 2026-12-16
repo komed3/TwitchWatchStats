@@ -1,8 +1,5 @@
+import type { DailyStats } from '../types/database';
 import { useDb } from './Database';
-
-
-const TIME_ZONE_KEY = 'aggregationTimeZone';
-const LAST_RUN_KEY = 'aggregationLastRun';
 
 
 export class Aggregator {
@@ -15,64 +12,39 @@ export class Aggregator {
     ].join( '-' );
   }
 
-  private static getDates ( start: number, end: number ) : string[] {
-    const dates = [];
-    let cursor = new Date( start );
-
-    while ( cursor.getTime() < end ) {
-      dates.push( this.getDateKey( cursor.getTime() ) );
-      cursor = new Date( cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1 );
-    }
-
-    return dates;
-  }
-
-  public static async aggregate ( rebuild: boolean = false ) : Promise< void > {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, now = Date.now();
+  public static async aggregate () : Promise< void > {
     const db = await useDb();
 
-    return db.tx( [ 'intervals', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
-      const stats = tx.objectStore( 'dailyStats' ), meta = tx.objectStore( 'meta' ).getAll();
+    return db.tx( [ 'intervals', 'dailyStats' ], 'readwrite', ( tx, done ) => {
       const intervals = tx.objectStore( 'intervals' ).getAll();
-      let count = 0;
+      const stats = tx.objectStore( 'dailyStats' );
 
-      const finish = () => {
-        if ( ++count !== 2 ) return;
+      intervals.onsuccess = () => {
+        const totals = new Map< string, DailyStats >();
 
-        const metadata = meta.result, lastRun = Number( metadata.find( ( { key } ) => key === LAST_RUN_KEY )?.value );
-        rebuild = rebuild || ! Number.isFinite( lastRun ) || metadata.find( ( { key } ) => key === TIME_ZONE_KEY )?.value !== tz;
-        const affected = new Set< string >(), totals = new Map();
+        intervals.result.forEach( ( { streamerId, start, end, checkpoint } ) => {
+          const stop = end ?? checkpoint;
 
-        intervals.result.forEach( ( { start, end, checkpoint } ) => {
-          if ( rebuild || ( end ?? checkpoint ) > lastRun )
-            this.getDates( start, end ?? checkpoint ).forEach( d => affected.add( d ) );
-        } );
+          while ( start < stop ) {
+            const d = new Date( start ), date = this.getDateKey( start ), key = `${ date }:${ streamerId }`;
+            d.setHours( 24, 0, 0, 0 );
 
-        [ ...affected ].sort().forEach( date => {
-          const [ year, month, day ] = date.split( '-' ).map( Number );
-          const s = new Date( year, month - 1, day ).getTime();
-          const e = new Date( year, month - 1, day + 1 ).getTime();
+            const next = Math.min( stop, d.getTime() );
+            const stat = totals.get( key ) ?? { date, streamerId, watchTime: 0, intervalCount: 0 };
+            stat.watchTime += next - start, stat.intervalCount++;
 
-          intervals.result.forEach( ( { streamerId, start, end, checkpoint } ) => {
-            const from = Math.max( start, s );
-            const to = Math.min( end ?? checkpoint, e );
-            if ( to <= from ) return;
-
-            const key = `${ date }:${ streamerId }`;
-            const stat = totals.get( key ) ?? { date, streamerId: streamerId, watchTime: 0, intervalCount: 0 };
-            stat.watchTime += to - from, stat.intervalCount++;
             totals.set( key, stat );
-          } );
+            start = next;
+          }
         } );
 
+        stats.clear();
+        totals.forEach( stat => stats.put( stat ) );
         done( undefined );
       };
-
-      intervals.onsuccess = finish;
-      meta.onsuccess = finish;
     } );
   }
 }
 
 
-export const aggregate = async ( rebuild?: boolean ) => Aggregator.aggregate( rebuild );
+export const aggregate = () => Aggregator.aggregate();
