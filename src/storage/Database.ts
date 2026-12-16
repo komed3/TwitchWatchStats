@@ -195,6 +195,10 @@ export class Database implements IDatabase {
       done( undefined );
     } );
   }
+
+  public async clearDailyStats () : Promise< void > {
+    return this.request( 'dailyStats', 'readwrite', store => store.clear() );
+  }
 }
 
 
