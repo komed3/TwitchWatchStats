@@ -59,3 +59,6 @@ export class Database implements IDatabase {
     return Promise.resolve();
   }
 }
+
+
+export const db: IDatabase = new Database();
