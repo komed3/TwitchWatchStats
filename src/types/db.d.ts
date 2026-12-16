@@ -69,16 +69,15 @@ export interface IDatabase {
   getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined >;
   addStreamer ( streamer: NewStreamer ) : Promise< number >;
   updateStreamer ( streamer: Streamer ) : Promise< void >;
-  deleteStreamer ( id: number ) : Promise< void >;
 
   // Intervals
   getIntervals () : Promise< WatchInterval[] >;
   getIntervalsByStreamer ( streamerId: number ) : Promise< WatchInterval[] >;
   getOpenIntervals () : Promise< WatchInterval[] >;
   getInterval ( id: number ) : Promise< WatchInterval | undefined >;
+  findResumableInterval ( streamerId: number, now: number ) : Promise< WatchInterval | undefined >;
   addInterval ( interval: NewWatchInterval ) : Promise< number >;
   updateInterval ( interval: WatchInterval ) : Promise< void >;
-  deleteInterval ( id: number ) : Promise< void >;
 
   // Active Tabs
   getActiveTabs () : Promise< ActiveTab[] >;
