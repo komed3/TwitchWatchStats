@@ -32,3 +32,11 @@ export interface DatabaseMeta {
   key: string;
   value: string;
 }
+
+export interface DatabaseStores {
+  streamers: Streamer;
+  intervals: WatchInterval;
+  activeTabs: ActiveTab;
+  dailyStats: DailyStats;
+  meta: DatabaseMeta;
+}
