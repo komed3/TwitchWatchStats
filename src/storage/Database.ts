@@ -15,7 +15,23 @@ export class Database implements IDatabase {
     return this.open();
   }
 
-  public open () : Promise< void > {}
+  public open () : Promise< void > {
+    if ( this.db ) return Promise.resolve();
+
+    return new Promise( ( resolve, reject ) => {
+      const request = indexedDB.open( DB_NAME, DB_VERSION );
+
+      request.onsuccess = () => {
+        this.db = request.result;
+        this.db.onversionchange = () => this.close();
+        resolve();
+      };
+
+      request.onerror = () => reject( request.error );
+      request.onblocked = () => reject( new Error( 'Database upgrade blocked' ) );
+      request.onupgradeneeded = () => this.createStores( request.result );
+    } );
+  }
 
   public close () : Promise< void > {
     this.db?.close();
