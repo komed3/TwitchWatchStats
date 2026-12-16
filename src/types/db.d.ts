@@ -86,4 +86,16 @@ export interface IDatabase {
   setActiveTab ( tab: ActiveTab ) : Promise< void >;
   removeActiveTab ( tabId: number ) : Promise< void >;
   clearActiveTabs () : Promise< void >;
+
+  // Daily Stats
+  getDailyStats () : Promise< DailyStats[] >;
+  getDailyStatsByDate ( date: string ) : Promise< DailyStats[] >;
+  getDailyStatsByStreamer ( streamerId: number ) : Promise< DailyStats[] >;
+  getDailyStatsByRange ( from: string, to: string ) : Promise< DailyStats[] >;
+  putDailyStats ( stats: DailyStats[] ) : Promise< void >;
+  clearDailyStats () : Promise< void >;
+
+  // Metadata
+  getMeta ( key: string ) : Promise< string | undefined >;
+  setMeta ( key: string, value: string ) : Promise< void >;
 }
