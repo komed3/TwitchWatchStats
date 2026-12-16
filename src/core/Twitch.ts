@@ -6,3 +6,6 @@ export class Twitch {
     return () => undefined;
   }
 }
+
+
+export const observe = ( action: TwitchPageStateListener ) => Twitch.observe( action );
