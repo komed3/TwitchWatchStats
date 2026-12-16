@@ -58,4 +58,8 @@ export interface IDatabase {
   init () : Promise< void >;
   open () : Promise< void >;
   close () : Promise< void >;
+
+  // Import / Export
+  import ( data: DatabaseExport ) : Promise< void >;
+  export () : Promise< DatabaseExport >;
 }
