@@ -2,10 +2,5 @@ import type { TwitchPageStateListener } from '../types/twitch';
 
 
 export class Twitch {
-  public static observe ( action: TwitchPageStateListener ) : () => void {
-    return () => undefined;
-  }
+  public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
-
-
-export const observe = ( action: TwitchPageStateListener ) => Twitch.observe( action );
