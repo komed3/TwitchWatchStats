@@ -80,7 +80,6 @@ export interface IDatabase {
   // Intervals
   getIntervals () : Promise< WatchInterval[] >;
   getIntervalsByStreamer ( streamerId: number ) : Promise< WatchInterval[] >;
-  getOpenIntervals () : Promise< WatchInterval[] >;
   getInterval ( id: number ) : Promise< WatchInterval | undefined >;
   addInterval ( interval: NewWatchInterval ) : Promise< number >;
   updateInterval ( interval: WatchInterval ) : Promise< void >;
