@@ -221,7 +221,7 @@ export class Database implements IDatabase {
   }
 
 
-  // Import / Export
+  // --- Import / Export ---
 
   public async import ( data: DatabaseExport ) : Promise< void > {
     if ( data.schemaVersion !== DB_VERSION ) return Promise.reject( new Error( 'Unsupported database schema version' ) );
@@ -245,6 +245,28 @@ export class Database implements IDatabase {
       data.meta.forEach( item => meta.put( item ) );
 
       done( undefined );
+    } );
+  }
+
+  public async export () : Promise< DatabaseExport > {
+    return this.tx( [ 'streamers', 'intervals', 'dailyStats', 'meta' ], 'readonly', ( tx, done ) => {
+      const data: DatabaseExport = {
+        schemaVersion: DB_VERSION, exportedAt: Date.now(),
+        streamers: [], intervals: [], dailyStats: [], meta: []
+      };
+
+      let count = 0;
+      const finish = () => { if ( ++count === 4 ) done( data ) };
+
+      const streamers = tx.objectStore( 'streamers' ).getAll();
+      const intervals = tx.objectStore( 'intervals' ).getAll();
+      const stats = tx.objectStore( 'dailyStats' ).getAll();
+      const meta = tx.objectStore( 'meta' ).getAll();
+
+      streamers.onsuccess = () => { data.streamers = streamers.result; finish() };
+      intervals.onsuccess = () => { data.intervals = intervals.result; finish() };
+      stats.onsuccess = () => { data.dailyStats = stats.result; finish() };
+      meta.onsuccess = () => { data.meta = meta.result; finish() };
     } );
   }
 }
