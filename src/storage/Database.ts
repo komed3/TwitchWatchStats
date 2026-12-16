@@ -70,6 +70,25 @@ export class Database implements IDatabase {
 
     return Promise.resolve();
   }
+
+  public tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
+    return new Promise( ( resolve, reject ) => {
+      if ( ! this.db ) { reject( new Error( 'Database is not open' ) ); return }
+
+      const tx = this.db.transaction( stores, mode );
+      let result: { value: T } | undefined;
+
+      tx.oncomplete = () => {
+        if ( result ) resolve( result.value );
+        else reject( new Error( 'Transaction completed without result' ) );
+      };
+
+      tx.onabort = () => reject( tx.error ?? new Error( 'Transaction aborted' ) );
+
+      try { action( tx, value => result = { value } ) }
+      catch ( err ) { tx.abort(); reject( err ) }
+    } );
+  }
 }
 
 
