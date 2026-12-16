@@ -15,6 +15,13 @@ export class Tracker {
     interval.end = end, interval.checkpoint = end;
   }
 
+  public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
+    const ts = Date.now(), online = this.isOnline( state );
+    const db = await useDb();
+
+    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {} );
+  }
+
   public static async cleanup () : Promise< void > {
     const ts = Date.now(), db = await useDb();
     const browserTabs = await browser.tabs.query( {} );
