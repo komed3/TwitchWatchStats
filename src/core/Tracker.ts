@@ -55,3 +55,6 @@ export class Tracker {
     } );
   }
 }
+
+
+export const cleanup = async () => Tracker.cleanup();
