@@ -2,3 +2,7 @@ import type {
   ActiveTab, DatabaseExport, DatabaseMeta, DatabaseStores, DailyStats, IDatabase,
   NewStreamer, NewWatchInterval, StoreName, Streamer, WatchInterval
 } from '../types/database';
+
+
+const DB_NAME = 'twitch-watch-stats@komed3';
+const DB_VERSION = 1;
