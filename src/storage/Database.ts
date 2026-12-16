@@ -168,6 +168,33 @@ export class Database implements IDatabase {
   public async clearActiveTabs () : Promise< void > {
     return this.request( 'activeTabs', 'readwrite', store => store.clear() );
   }
+
+
+  // --- Daily Stats ---
+
+  public async getDailyStats () : Promise< DailyStats[] > {
+    return this.getAll( 'dailyStats' );
+  }
+
+  public async getDailyStatsByDate ( date: string ) : Promise< DailyStats[] > {
+    return this.getAll( 'dailyStats', 'date', date );
+  }
+
+  public async getDailyStatsByStreamer ( streamerId: number ) : Promise< DailyStats[] > {
+    return this.getAll( 'dailyStats', 'streamerId', streamerId );
+  }
+
+  public async getDailyStatsByRange ( from: string, to: string ) : Promise< DailyStats[] > {
+    return this.getAll( 'dailyStats', 'date', IDBKeyRange.bound( from, to ) );
+  }
+
+  public async putDailyStats ( stats: DailyStats[] ) : Promise< void > {
+    return this.tx( [ 'dailyStats' ], 'readwrite', ( tx, done ) => {
+      const store = tx.objectStore( 'dailyStats' );
+      stats.forEach( stat => store.put( stat ) );
+      done( undefined );
+    } );
+  }
 }
 
 
