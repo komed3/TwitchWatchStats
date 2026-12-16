@@ -10,6 +10,7 @@ const DB_VERSION = 1;
 
 
 export class Database implements IDatabase {
+  private opening?: Promise< void >;
   private db?: IDBDatabase;
 
   private createStores ( db: IDBDatabase ) : void {
@@ -54,28 +55,29 @@ export class Database implements IDatabase {
     return this.open();
   }
 
-  public async open () : Promise< void > {
+  public open () : Promise< void > {
     if ( this.db ) return Promise.resolve();
+    if ( this.opening ) return this.opening;
 
-    return new Promise( ( resolve, reject ) => {
+    this.opening = new Promise( ( resolve, reject ) => {
       const request = indexedDB.open( DB_NAME, DB_VERSION );
 
       request.onsuccess = () => {
         this.db = request.result;
         this.db.onversionchange = () => this.close();
+        this.opening = undefined;
         resolve();
       };
 
-      request.onerror = () => reject( request.error );
-      request.onblocked = () => reject( new Error( 'Database upgrade blocked' ) );
+      request.onerror = () => { this.opening = undefined; reject( request.error ) };
       request.onupgradeneeded = () => this.createStores( request.result );
     } );
+
+    return this.opening;
   }
 
   public async close () : Promise< void > {
-    this.db?.close();
-    this.db = undefined;
-
+    this.db?.close(), this.db = undefined;
     return Promise.resolve();
   }
 
@@ -136,10 +138,6 @@ export class Database implements IDatabase {
 
   public async getIntervalsByStreamer ( streamerId: number ) : Promise< WatchInterval[] > {
     return this.getAll( 'intervals', 'streamerId', streamerId );
-  }
-
-  public async getOpenIntervals () : Promise< WatchInterval[] > {
-    return this.getAll( 'intervals' ).then( intervals => intervals.filter( ( { end } ) => end === undefined ) );
   }
 
   public async getInterval ( id: number ) : Promise< WatchInterval | undefined > {
@@ -228,13 +226,14 @@ export class Database implements IDatabase {
     if ( data.schemaVersion !== DB_VERSION ) throw new Error( 'Unsupported database schema version' );
 
     return this.tx( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
-      const stores = [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ].map( s => tx.objectStore( s ) );
+      const stores = Object.fromEntries( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ]
+        .map( s => [ s, tx.objectStore( s ) ] ) ) as Record< StoreName, IDBObjectStore >;
 
-      stores.forEach( store => store.clear() );
-      data.streamers.forEach( item => stores[ 0 ].put( item ) );
-      data.intervals.forEach( item => stores[ 1 ].put( item ) );
-      data.dailyStats.forEach( item => stores[ 3 ].put( item ) );
-      data.meta.forEach( item => stores[ 4 ].put( item ) );
+      Object.values( stores ).forEach( store => store.clear() );
+      data.streamers.forEach( item => stores.streamers.put( item ) );
+      data.intervals.forEach( item => stores.intervals.put( item ) );
+      data.dailyStats.forEach( item => stores.dailyStats.put( item ) );
+      data.meta.forEach( item => stores.meta.put( item ) );
 
       done( undefined );
     } );
