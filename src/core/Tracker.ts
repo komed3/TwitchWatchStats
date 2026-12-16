@@ -29,6 +29,31 @@ export class Tracker {
 
       const finish = () => {
         if ( ++count !== 3 ) return;
+
+        const identity = state?.type === 'channel' ? state.streamer : null;
+        const streamer = identity ? streamers.result.find( ( { twitchId } ) => twitchId === identity.twitchId ) : undefined;
+        if ( ! identity ) { apply(); return }
+
+        if ( streamer ) {
+          const updated = { ...streamer, login: identity.login, displayName: identity.displayName, lastSeen: ts };
+
+          if ( streamer.login !== identity.login ) updated.aliases = [
+            ...new Set( [ ...( streamer.aliases ?? [] ), streamer.login ] )
+          ].filter( login => login !== identity.login );
+
+          streamerStore.put( updated );
+          apply( streamer.id );
+          return;
+        }
+
+        if ( ! online ) { apply(); return }
+
+        const request = streamerStore.add( {
+          twitchId: identity.twitchId, login: identity.login, displayName: identity.displayName,
+          createdAt: ts, lastSeen: ts
+        } );
+
+        request.onsuccess = () => apply( request.result as number );
       };
 
       streamers.onsuccess = finish;
