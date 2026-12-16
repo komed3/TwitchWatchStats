@@ -37,15 +37,13 @@ export class Tracker {
       ts - item.end <= INTERVAL_REUSE_WINDOW ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
   }
 
-  private static async t (
+  private static async transaction (
     action: (
       data: { streamers: Streamer[]; intervals: WatchInterval[]; tabs: ActiveTab[] },
       tx: DatabaseTransaction, done: () => void
     ) => void
   ) : Promise< void > {
-    const db = await useDb();
-
-    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
+    return ( await useDb() ).tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
       const streamers = tx.objectStore( 'streamers' ).getAll();
       const intervals = tx.objectStore( 'intervals' ).getAll();
       const tabs = tx.objectStore( 'activeTabs' ).getAll();
@@ -53,12 +51,7 @@ export class Tracker {
 
       const finish = () => {
         if ( ++count !== 3 ) return;
-
-        action( {
-          streamers: streamers.result,
-          intervals: intervals.result,
-          tabs: tabs.result
-        }, tx, () => done( undefined ) );
+        action( { streamers: streamers.result, intervals: intervals.result, tabs: tabs.result }, tx, () => done( undefined ) );
       };
 
       streamers.onsuccess = finish;
@@ -70,7 +63,7 @@ export class Tracker {
   public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
     const ts = Date.now(), online = this.isOnline( state );
 
-    return this.t( ( { streamers, intervals, tabs }, tx, done ) => {
+    return this.transaction( ( { streamers, intervals, tabs }, tx, done ) => {
       const streamerStore = tx.objectStore( 'streamers' );
       const intervalStore = tx.objectStore( 'intervals' );
       const tabStore = tx.objectStore( 'activeTabs' );
@@ -162,7 +155,7 @@ export class Tracker {
       if ( login ) tabLogins.set( id, login );
     } );
 
-    return this.t( ( { streamers, intervals, tabs }, tx, done ) => {
+    return this.transaction( ( { streamers, intervals, tabs }, tx, done ) => {
       const intervalStore = tx.objectStore( 'intervals' );
       const tabStore = tx.objectStore( 'activeTabs' );
 
