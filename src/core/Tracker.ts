@@ -1,4 +1,4 @@
-import type { WatchInterval } from '../types/database';
+import type { ActiveTab, DatabaseTransaction, Streamer, WatchInterval } from '../types/database';
 import type { TwitchPageState } from '../types/twitch';
 import { CHECKPOINT_MAX_AGE, INTERVAL_REUSE_WINDOW } from './const';
 import { useDb } from './Database';
@@ -27,27 +27,70 @@ export class Tracker {
     interval.end = end, interval.checkpoint = end;
   }
 
-  public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
-    const ts = Date.now(), online = this.isOnline( state );
+  private static getOpenInterval ( intervals: WatchInterval[], streamerId: number ) : WatchInterval | undefined {
+    return intervals.filter( item => item.streamerId === streamerId && item.end === undefined )
+      .sort( ( a, b ) => b.start - a.start )[ 0 ];
+  }
+
+  private static getRecentInterval (
+    intervals: WatchInterval[], streamerId: number, ts: number
+  ) : WatchInterval | undefined {
+    return intervals.filter( item =>
+      item.streamerId === streamerId && item.end !== undefined &&
+      ts >= item.end && ts - item.end <= INTERVAL_REUSE_WINDOW
+    ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
+  }
+
+  private static async t (
+    action: (
+      data: { streamers: Streamer[]; intervals: WatchInterval[]; tabs: ActiveTab[] },
+      tx: DatabaseTransaction, done: () => void
+    ) => void
+  ) : Promise< void > {
     const db = await useDb();
 
     return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
-      const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
-      const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
-      const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
+      const streamers = tx.objectStore( 'streamers' ).getAll();
+      const intervals = tx.objectStore( 'intervals' ).getAll();
+      const tabs = tx.objectStore( 'activeTabs' ).getAll();
       let count = 0;
 
+      const finish = () => {
+        if ( ++count !== 3 ) return;
+
+        action( {
+          streamers: streamers.result,
+          intervals: intervals.result,
+          tabs: tabs.result
+        }, tx, () => done( undefined ) );
+      };
+
+      streamers.onsuccess = finish;
+      intervals.onsuccess = finish;
+      tabs.onsuccess = finish;
+    } );
+  }
+
+  public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
+    const ts = Date.now(), online = this.isOnline( state );
+
+    return this.t( ( { streamers, intervals, tabs }, tx, done ) => {
+      const streamerStore = tx.objectStore( 'streamers' );
+      const intervalStore = tx.objectStore( 'intervals' );
+      const tabStore = tx.objectStore( 'activeTabs' );
+
       const apply = ( streamerId?: number ) => {
-        const c = tabs.result.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
-        if ( c && ( ! online || c.streamerId !== streamerId ) ) tabStore.delete( tabId ), closeIds.add( c.streamerId );
+        const current = tabs.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
+
+        if ( current && ( ! online || current.streamerId !== streamerId ) )
+          tabStore.delete( tabId ), closeIds.add( current.streamerId );
+
         if ( ! online && streamerId !== undefined ) closeIds.add( streamerId );
 
         closeIds.forEach( id => {
-          if ( tabs.result.some( tab => tab.tabId !== tabId && tab.streamerId === id ) ) return;
+          if ( tabs.some( tab => tab.tabId !== tabId && tab.streamerId === id ) ) return;
 
-          const interval = intervals.result
-            .filter( item => item.streamerId === id && item.end === undefined )
-            .sort( ( a, b ) => b.start - a.start )[ 0 ];
+          const interval = this.getOpenInterval( intervals, id );
 
           if ( interval ) {
             this.closeInterval( interval, ts );
@@ -55,12 +98,11 @@ export class Tracker {
           }
         } );
 
-        if ( ! online || streamerId === undefined ) { done( undefined ); return }
+        if ( ! online || streamerId === undefined ) { done(); return }
+
         tabStore.put( { tabId, streamerId } );
 
-        let interval = intervals.result
-          .filter( item => item.streamerId === streamerId && item.end === undefined )
-          .sort( ( a, b ) => b.start - a.start )[ 0 ];
+        let interval = this.getOpenInterval( intervals, streamerId );
 
         if ( interval && ts - interval.checkpoint > CHECKPOINT_MAX_AGE ) {
           this.closeInterval( interval, ts );
@@ -71,61 +113,50 @@ export class Tracker {
         if ( interval ) {
           interval.checkpoint = ts;
           intervalStore.put( interval );
-          done( undefined );
+          done();
 
           return;
         }
 
-        const recent = intervals.result.filter( item =>
-          item.streamerId === streamerId && item.end !== undefined &&
-          ts >= item.end && ts - item.end <= INTERVAL_REUSE_WINDOW
-        ).sort( ( a, b ) => b.end! - a.end! )[ 0 ];
+        const recent = this.getRecentInterval( intervals, streamerId, ts );
 
         if ( recent ) recent.end = undefined, recent.checkpoint = ts, intervalStore.put( recent );
         else intervalStore.add( { streamerId, start: ts, checkpoint: ts } );
 
-        done( undefined );
+        done();
       };
 
-      const finish = () => {
-        if ( ++count !== 3 ) return;
+      const identity = state?.type === 'channel' ? state.streamer : null;
+      const streamer = identity ? streamers.find( ( { twitchId } ) => twitchId === identity.twitchId ) : undefined;
 
-        const identity = state?.type === 'channel' ? state.streamer : null;
-        const streamer = identity ? streamers.result.find( ( { twitchId } ) => twitchId === identity.twitchId ) : undefined;
-        if ( ! identity ) { apply(); return }
+      if ( ! identity ) { apply(); return }
 
-        if ( streamer ) {
-          const updated = { ...streamer, login: identity.login, displayName: identity.displayName, lastSeen: ts };
+      if ( streamer ) {
+        const updated = { ...streamer, login: identity.login, displayName: identity.displayName, lastSeen: ts };
 
-          if ( streamer.login !== identity.login ) updated.aliases = [
-            ...new Set( [ ...( streamer.aliases ?? [] ), streamer.login ] )
-          ].filter( login => login !== identity.login );
+        if ( streamer.login !== identity.login ) updated.aliases = [
+          ...new Set( [ ...( streamer.aliases ?? [] ), streamer.login ] )
+        ].filter( login => login !== identity.login );
 
-          streamerStore.put( updated );
-          apply( streamer.id );
+        streamerStore.put( updated );
+        apply( streamer.id );
 
-          return;
-        }
+        return;
+      }
 
-        if ( ! online ) { apply(); return }
+      if ( ! online ) { apply(); return }
 
-        const request = streamerStore.add( {
-          twitchId: identity.twitchId, login: identity.login, displayName: identity.displayName,
-          createdAt: ts, lastSeen: ts
-        } );
+      const request = streamerStore.add( {
+        twitchId: identity.twitchId, login: identity.login, displayName: identity.displayName,
+        createdAt: ts, lastSeen: ts
+      } );
 
-        request.onsuccess = () => apply( request.result as number );
-      };
-
-      streamers.onsuccess = finish;
-      intervals.onsuccess = finish;
-      tabs.onsuccess = finish;
+      request.onsuccess = () => apply( Number( request.result ) );
     } );
   }
 
   public static async cleanup () : Promise< void > {
-    const ts = Date.now(), db = await useDb();
-    const browserTabs = await browser.tabs.query( {} );
+    const ts = Date.now(), browserTabs = await browser.tabs.query( {} );
     const tabLogins = new Map< number, string >();
 
     browserTabs.forEach( ( { id, url } ) => {
@@ -135,41 +166,35 @@ export class Tracker {
       if ( login ) tabLogins.set( id, login );
     } );
 
-    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
-      const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
-      const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
-      const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
-      let count = 0;
+    return this.t( ( { streamers, intervals, tabs }, tx, done ) => {
+      const intervalStore = tx.objectStore( 'intervals' );
+      const tabStore = tx.objectStore( 'activeTabs' );
 
-      const finish = () => {
-        if ( ++count !== 3 ) return;
+      const streamerLogins = new Map< number, string[] >();
 
-        const streamerLogins = new Map< number, string[] >();
-        streamers.result.forEach( ( { id, login, aliases } ) =>
-          streamerLogins.set( id, [ login, ...( aliases ?? [] ) ].map( login => login.toLowerCase() ) ) );
+      streamers.forEach( ( { id, login, aliases } ) =>
+        streamerLogins.set( id, [ login, ...( aliases ?? [] ) ].map( login => login.toLowerCase() ) ) );
 
-        const activeTabs = tabs.result.filter( ( { tabId, streamerId } ) => {
-          const login = tabLogins.get( tabId );
-          return login !== undefined && streamerLogins.get( streamerId )?.includes( login ) === true;
-        } );
+      const activeTabs = tabs.filter( ( { tabId, streamerId } ) => {
+        const login = tabLogins.get( tabId );
+        return login !== undefined && streamerLogins.get( streamerId )?.includes( login ) === true;
+      } );
 
-        const activeTabIds = new Set( activeTabs.map( ( { tabId } ) => tabId ) );
-        const activeStreamers = new Set( activeTabs.map( ( { streamerId } ) => streamerId ) );
-        tabs.result.forEach( ( { tabId } ) => { if ( ! activeTabIds.has( tabId ) ) tabStore.delete( tabId ) } );
+      const activeTabIds = new Set( activeTabs.map( ( { tabId } ) => tabId ) );
+      const activeStreamers = new Set( activeTabs.map( ( { streamerId } ) => streamerId ) );
 
-        intervals.result.forEach( interval => {
-          if ( interval.end !== undefined ) return;
+      tabs.forEach( ( { tabId } ) => {
+        if ( ! activeTabIds.has( tabId ) ) tabStore.delete( tabId );
+      } );
 
-          if ( ts - interval.checkpoint > CHECKPOINT_MAX_AGE || ! activeStreamers.has( interval.streamerId ) )
-            intervalStore.put( { ...interval, end: interval.checkpoint } );
-        } );
+      intervals.forEach( interval => {
+        if ( interval.end !== undefined ) return;
 
-        done( undefined );
-      };
+        if ( ts - interval.checkpoint > CHECKPOINT_MAX_AGE || ! activeStreamers.has( interval.streamerId ) )
+          intervalStore.put( { ...interval, end: interval.checkpoint } );
+      } );
 
-      streamers.onsuccess = finish;
-      intervals.onsuccess = finish;
-      tabs.onsuccess = finish;
+      done();
     } );
   }
 }
