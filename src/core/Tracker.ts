@@ -103,6 +103,7 @@ export class Tracker {
 
           streamerStore.put( updated );
           apply( streamer.id );
+
           return;
         }
 
