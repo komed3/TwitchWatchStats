@@ -30,6 +30,12 @@ export class Aggregator {
   public static async aggregate ( rebuild: boolean = false ) : Promise< void > {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, now = Date.now();
     const db = await useDb();
+
+    return db.tx( [ 'intervals', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
+      const intervals = tx.objectStore( 'intervals' ).getAll();
+      const stats = tx.objectStore( 'dailyStats' );
+      const meta = tx.objectStore( 'meta' ).getAll();
+    } );
   }
 }
 
