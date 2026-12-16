@@ -27,3 +27,8 @@ export interface DailyStats {
   watchTime: number;
   intervalCount: number;
 }
+
+export interface DatabaseMeta {
+  key: string;
+  value: string;
+}
