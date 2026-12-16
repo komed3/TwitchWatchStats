@@ -43,6 +43,11 @@ export class Aggregator {
         rebuild = rebuild || ! Number.isFinite( lastRun ) || metadata.find( ( { key } ) => key === TIME_ZONE_KEY )?.value !== tz;
         const affected = new Set< string >();
 
+        intervals.result.forEach( ( { start, end, checkpoint } ) => {
+          if ( rebuild || ( end ?? checkpoint ) > lastRun )
+            this.getDates( start, end ?? checkpoint ).forEach( d => affected.add( d ) );
+        } );
+
         done( undefined );
       };
 
