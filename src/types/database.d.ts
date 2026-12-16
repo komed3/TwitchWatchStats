@@ -44,6 +44,8 @@ export interface DatabaseStores {
   meta: DatabaseMeta;
 }
 
+export type StoreName = keyof DatabaseStores;
+
 export interface DatabaseExport {
   schemaVersion: number;
   exportedAt: number;
@@ -59,15 +61,12 @@ export interface IDatabase {
   open () : Promise< void >;
   close () : Promise< void >;
 
-  // Import / Export
-  import ( data: DatabaseExport ) : Promise< void >;
-  export () : Promise< DatabaseExport >;
-
   // Streamers
   getStreamers () : Promise< Streamer[] >;
   getStreamer ( id: number ) : Promise< Streamer | undefined >;
   getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined >;
-  saveStreamer ( streamer: NewStreamer ) : Promise< number >;
+  addStreamer ( streamer: NewStreamer ) : Promise< number >;
+  updateStreamer ( streamer: Streamer ) : Promise< void >;
 
   // Intervals
   getIntervals () : Promise< WatchInterval[] >;
@@ -76,8 +75,6 @@ export interface IDatabase {
   getInterval ( id: number ) : Promise< WatchInterval | undefined >;
   addInterval ( interval: NewWatchInterval ) : Promise< number >;
   updateInterval ( interval: WatchInterval ) : Promise< void >;
-  openInterval ( streamerId: number, now: number ) : Promise< WatchInterval >;
-  closeInterval ( streamerId: number, now: number ) : Promise< void >;
 
   // Active Tabs
   getActiveTabs () : Promise< ActiveTab[] >;
@@ -97,4 +94,8 @@ export interface IDatabase {
   // Metadata
   getMeta ( key: string ) : Promise< string | undefined >;
   setMeta ( key: string, value: string ) : Promise< void >;
+
+  // Import / Export
+  import ( data: DatabaseExport ) : Promise< void >;
+  export () : Promise< DatabaseExport >;
 }
