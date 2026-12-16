@@ -40,3 +40,6 @@ export interface DatabaseStores {
   dailyStats: DailyStats;
   meta: DatabaseMeta;
 }
+
+export type NewStreamer = Omit< Streamer, 'id' >;
+export type NewWatchInterval = Omit< WatchInterval, 'id' >;
