@@ -27,7 +27,10 @@ export class Aggregator {
     return dates;
   }
 
-  public static async aggregate ( rebuild: boolean = false ) : Promise< void > {}
+  public static async aggregate ( rebuild: boolean = false ) : Promise< void > {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, now = Date.now();
+    const db = await useDb();
+  }
 }
 
 
