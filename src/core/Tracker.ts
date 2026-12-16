@@ -9,4 +9,9 @@ export class Tracker {
     return !! state && state.type === 'channel' && !! state.streamer?.twitchId && state.channelStatus === 'live' &&
       [ 'playing', 'waiting', 'seeking' ].includes( state.playerStatus );
   }
+
+  private static closeInterval ( interval: WatchInterval, ts: number ) : void {
+    const end = ts - interval.checkpoint > CHECKPOINT_MAX_AGE ? interval.checkpoint : ts;
+    interval.end = end, interval.checkpoint = end;
+  }
 }
