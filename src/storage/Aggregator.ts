@@ -15,6 +15,18 @@ export class Aggregator {
     ].join( '-' );
   }
 
+  private static getDates ( start: number, end: number ) : string[] {
+    const dates = [];
+    let cursor = new Date( start );
+
+    while ( cursor.getTime() < end ) {
+      dates.push( this.getDateKey( cursor.getTime() ) );
+      cursor = new Date( cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1 );
+    }
+
+    return dates;
+  }
+
   public static async aggregate ( rebuild: boolean = false ) : Promise< void > {}
 }
 
