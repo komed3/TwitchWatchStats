@@ -1,6 +1,7 @@
 import type {
-  ActiveTab, DatabaseExport, DatabaseMeta, DatabaseRequest, DatabaseStores, DatabaseTransactionAction,
-  DailyStats, IDatabase, NewStreamer, NewWatchInterval, StoreName, Streamer, WatchInterval
+  ActiveTab, DailyStats, DatabaseExport, DatabaseMeta, DatabaseRequest,
+  DatabaseStores, DatabaseTransactionAction, IDatabase, NewStreamer,
+  NewWatchInterval, StoreName, Streamer, WatchInterval
 } from '../types/database';
 
 
@@ -224,25 +225,16 @@ export class Database implements IDatabase {
   // --- Import / Export ---
 
   public async import ( data: DatabaseExport ) : Promise< void > {
-    if ( data.schemaVersion !== DB_VERSION ) return Promise.reject( new Error( 'Unsupported database schema version' ) );
+    if ( data.schemaVersion !== DB_VERSION ) throw new Error( 'Unsupported database schema version' );
 
     return this.tx( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
-      const streamers = tx.objectStore( 'streamers' );
-      const intervals = tx.objectStore( 'intervals' );
-      const tabs = tx.objectStore( 'activeTabs' );
-      const stats = tx.objectStore( 'dailyStats' );
-      const meta = tx.objectStore( 'meta' );
+      const stores = [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ].map( s => tx.objectStore( s ) );
 
-      streamers.clear();
-      intervals.clear();
-      tabs.clear();
-      stats.clear();
-      meta.clear();
-
-      data.streamers.forEach( item => streamers.put( item ) );
-      data.intervals.forEach( item => intervals.put( item ) );
-      data.dailyStats.forEach( item => stats.put( item ) );
-      data.meta.forEach( item => meta.put( item ) );
+      stores.forEach( store => store.clear() );
+      data.streamers.forEach( item => stores[ 0 ].put( item ) );
+      data.intervals.forEach( item => stores[ 1 ].put( item ) );
+      data.dailyStats.forEach( item => stores[ 3 ].put( item ) );
+      data.meta.forEach( item => stores[ 4 ].put( item ) );
 
       done( undefined );
     } );
