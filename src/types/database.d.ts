@@ -46,8 +46,14 @@ export interface DatabaseStores {
 
 export type StoreName = keyof DatabaseStores;
 
+export type DatabaseTransaction = Omit< IDBTransaction, 'objectStore' > & {
+  objectStore < K extends StoreName > ( name: K ) : Omit< IDBObjectStore, 'getAll' > & {
+    getAll () : IDBRequest< DatabaseStores[ K ][] >;
+  };
+};
+
 export type DatabaseRequest< T > = ( store: IDBObjectStore ) => IDBRequest< T >;
-export type DatabaseTransactionAction< T > = ( tx: IDBTransaction, done: ( value: T ) => void ) => void;
+export type DatabaseTransactionAction< T > = ( tx: DatabaseTransaction, done: ( value: T ) => void ) => void;
 
 export interface DatabaseExport {
   schemaVersion: number;
