@@ -32,13 +32,9 @@ export class Tracker {
       .sort( ( a, b ) => b.start - a.start )[ 0 ];
   }
 
-  private static getRecentInterval (
-    intervals: WatchInterval[], streamerId: number, ts: number
-  ) : WatchInterval | undefined {
-    return intervals.filter( item =>
-      item.streamerId === streamerId && item.end !== undefined &&
-      ts >= item.end && ts - item.end <= INTERVAL_REUSE_WINDOW
-    ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
+  private static getRecentInterval ( intervals: WatchInterval[], streamerId: number, ts: number ) : WatchInterval | undefined {
+    return intervals.filter( item => item.streamerId === streamerId && item.end !== undefined && ts >= item.end &&
+      ts - item.end <= INTERVAL_REUSE_WINDOW ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
   }
 
   private static async t (
