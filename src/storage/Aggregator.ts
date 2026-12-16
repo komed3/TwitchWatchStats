@@ -38,6 +38,11 @@ export class Aggregator {
 
       const finish = () => {
         if ( ++count !== 2 ) return;
+
+        const metadata = meta.result, lastRun = Number( metadata.find( ( { key } ) => key === LAST_RUN_KEY )?.value );
+        rebuild = rebuild || ! Number.isFinite( lastRun ) || metadata.find( ( { key } ) => key === TIME_ZONE_KEY )?.value !== tz;
+        const affected = new Set< string >();
+
         done( undefined );
       };
 
