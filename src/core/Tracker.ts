@@ -69,28 +69,19 @@ export class Tracker {
       const tabStore = tx.objectStore( 'activeTabs' );
 
       const apply = ( streamerId?: number ) => {
-        const current = tabs.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
-
-        if ( current && ( ! online || current.streamerId !== streamerId ) )
-          tabStore.delete( tabId ), closeIds.add( current.streamerId );
-
+        const c = tabs.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
+        if ( c && ( ! online || c.streamerId !== streamerId ) ) tabStore.delete( tabId ), closeIds.add( c.streamerId );
         if ( ! online && streamerId !== undefined ) closeIds.add( streamerId );
 
         closeIds.forEach( id => {
           if ( tabs.some( tab => tab.tabId !== tabId && tab.streamerId === id ) ) return;
 
           const interval = this.getOpenInterval( intervals, id );
-
-          if ( interval ) {
-            this.closeInterval( interval, ts );
-            intervalStore.put( interval );
-          }
+          if ( interval ) this.closeInterval( interval, ts ), intervalStore.put( interval );
         } );
 
         if ( ! online || streamerId === undefined ) { done(); return }
-
         tabStore.put( { tabId, streamerId } );
-
         let interval = this.getOpenInterval( intervals, streamerId );
 
         if ( interval && ts - interval.checkpoint > CHECKPOINT_MAX_AGE ) {
@@ -108,7 +99,6 @@ export class Tracker {
         }
 
         const recent = this.getRecentInterval( intervals, streamerId, ts );
-
         if ( recent ) recent.end = undefined, recent.checkpoint = ts, intervalStore.put( recent );
         else intervalStore.add( { streamerId, start: ts, checkpoint: ts } );
 
@@ -117,11 +107,10 @@ export class Tracker {
 
       const identity = state?.type === 'channel' ? state.streamer : null;
       const streamer = identity ? streamers.find( ( { twitchId } ) => twitchId === identity.twitchId ) : undefined;
-
       if ( ! identity ) { apply(); return }
 
       if ( streamer ) {
-        const updated = { ...streamer, login: identity.login, displayName: identity.displayName, lastSeen: ts };
+        const updated = { ...streamer, ...identity, lastSeen: ts };
 
         if ( streamer.login !== identity.login ) updated.aliases = [
           ...new Set( [ ...( streamer.aliases ?? [] ), streamer.login ] )
@@ -135,11 +124,7 @@ export class Tracker {
 
       if ( ! online ) { apply(); return }
 
-      const request = streamerStore.add( {
-        twitchId: identity.twitchId, login: identity.login, displayName: identity.displayName,
-        createdAt: ts, lastSeen: ts
-      } );
-
+      const request = streamerStore.add( { ...identity, createdAt: ts, lastSeen: ts } );
       request.onsuccess = () => apply( Number( request.result ) );
     } );
   }
