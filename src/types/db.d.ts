@@ -1,9 +1,17 @@
 export interface Streamer {
-  readonly id: number;
-  readonly twitchId: string;
-  readonly login: string;
-  readonly displayName: string;
-  readonly aliases?: readonly string[];
-  readonly createdAt: number;
-  readonly lastSeen: number;
+  id: number;
+  twitchId: string;
+  login: string;
+  displayName: string;
+  aliases?: string[];
+  createdAt: number;
+  lastSeen: number;
+}
+
+export interface WatchInterval {
+  id: number;
+  streamerId: number;
+  start: number;
+  end?: number;
+  checkpoint: number;
 }
