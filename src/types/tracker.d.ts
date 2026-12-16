@@ -7,6 +7,6 @@ export type TrackerAction = (
     intervalStore: IDBObjectStore;
     tabStore: IDBObjectStore;
   },
-  tx: DatabaseTransaction,
-  done: () => void
+  done: () => void,
+  tx: DatabaseTransaction
 ) => void;
