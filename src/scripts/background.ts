@@ -6,7 +6,6 @@ import type { TwitchPageState } from '../types/twitch';
 
 
 const CLEANUP_ALARM = 'tws-cleanup';
-void cleanup();
 
 
 browser.runtime.onMessage.addListener( ( message: unknown, { tab, frameId } ) => {
@@ -24,3 +23,6 @@ browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: CLEANUP_INTERVAL / 6000
 browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
 
 Object.assign( globalThis, { aggregate, cleanup, exportDb, importDb } );
+
+
+void cleanup();
