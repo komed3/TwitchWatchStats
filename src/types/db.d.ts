@@ -62,4 +62,12 @@ export interface IDatabase {
   // Import / Export
   import ( data: DatabaseExport ) : Promise< void >;
   export () : Promise< DatabaseExport >;
+
+  // Streamers
+  getStreamer ( id: number ) : Promise< Streamer | undefined >;
+  getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined >;
+  getStreamers () : Promise< Streamer[] >;
+  addStreamer ( streamer: NewStreamer ) : Promise< number >;
+  updateStreamer ( streamer: Streamer ) : Promise< void >;
+  deleteStreamer ( id: number ) : Promise< void >;
 }
