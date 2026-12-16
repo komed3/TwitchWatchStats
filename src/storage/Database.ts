@@ -219,6 +219,34 @@ export class Database implements IDatabase {
   public async setMeta ( key: string, value: string ) : Promise< void > {
     return this.request( 'meta', 'readwrite', store => store.put( { key, value } ) ).then( () => undefined );
   }
+
+
+  // Import / Export
+
+  public async import ( data: DatabaseExport ) : Promise< void > {
+    if ( data.schemaVersion !== DB_VERSION ) return Promise.reject( new Error( 'Unsupported database schema version' ) );
+
+    return this.tx( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
+      const streamers = tx.objectStore( 'streamers' );
+      const intervals = tx.objectStore( 'intervals' );
+      const tabs = tx.objectStore( 'activeTabs' );
+      const stats = tx.objectStore( 'dailyStats' );
+      const meta = tx.objectStore( 'meta' );
+
+      streamers.clear();
+      intervals.clear();
+      tabs.clear();
+      stats.clear();
+      meta.clear();
+
+      data.streamers.forEach( item => streamers.put( item ) );
+      data.intervals.forEach( item => intervals.put( item ) );
+      data.dailyStats.forEach( item => stats.put( item ) );
+      data.meta.forEach( item => meta.put( item ) );
+
+      done( undefined );
+    } );
+  }
 }
 
 
