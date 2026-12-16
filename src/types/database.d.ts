@@ -46,6 +46,9 @@ export interface DatabaseStores {
 
 export type StoreName = keyof DatabaseStores;
 
+export type DatabaseRequest< T > = ( store: IDBObjectStore ) => IDBRequest< T >;
+export type DatabaseTransactionAction< T > = ( tx: IDBTransaction, done: ( value: T ) => void ) => void;
+
 export interface DatabaseExport {
   schemaVersion: number;
   exportedAt: number;
@@ -60,6 +63,9 @@ export interface IDatabase {
   init () : Promise< void >;
   open () : Promise< void >;
   close () : Promise< void >;
+
+  // Transactions
+  tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T >;
 
   // Streamers
   getStreamers () : Promise< Streamer[] >;
