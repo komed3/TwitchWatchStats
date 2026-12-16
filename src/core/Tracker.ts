@@ -1,4 +1,4 @@
-import type { ActiveTab, Streamer, WatchInterval } from '../types/database';
+import type { WatchInterval } from '../types/database';
 import type { TwitchPageState } from '../types/twitch';
 import { CHECKPOINT_MAX_AGE, INTERVAL_REUSE_WINDOW } from './const';
 import { useDb } from './Database';
@@ -25,7 +25,55 @@ export class Tracker {
       const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
       let count = 0;
 
-      const apply = ( streamerId?: number ) => {};
+      const apply = ( streamerId?: number ) => {
+        const c = tabs.result.find( tab => tab.tabId === tabId ), closeIds = new Set< number >();
+        if ( c && ( ! online || c.streamerId !== streamerId ) ) tabStore.delete( tabId ), closeIds.add( c.streamerId );
+        if ( ! online && streamerId !== undefined ) closeIds.add( streamerId );
+
+        closeIds.forEach( id => {
+          if ( tabs.result.some( tab => tab.tabId !== tabId && tab.streamerId === id ) ) return;
+
+          const interval = intervals.result
+            .filter( item => item.streamerId === id && item.end === undefined )
+            .sort( ( a, b ) => b.start - a.start )[ 0 ];
+
+          if ( interval ) {
+            this.closeInterval( interval, ts );
+            intervalStore.put( interval );
+          }
+        } );
+
+        if ( ! online || streamerId === undefined ) { done( undefined ); return }
+        tabStore.put( { tabId, streamerId } );
+
+        let interval = intervals.result
+          .filter( item => item.streamerId === streamerId && item.end === undefined )
+          .sort( ( a, b ) => b.start - a.start )[ 0 ];
+
+        if ( interval && ts - interval.checkpoint > CHECKPOINT_MAX_AGE ) {
+          this.closeInterval( interval, ts );
+          intervalStore.put( interval );
+          interval = undefined;
+        }
+
+        if ( interval ) {
+          interval.checkpoint = ts;
+          intervalStore.put( interval );
+          done( undefined );
+
+          return;
+        }
+
+        const recent = intervals.result.filter( item =>
+          item.streamerId === streamerId && item.end !== undefined &&
+          ts >= item.end && ts - item.end <= INTERVAL_REUSE_WINDOW
+        ).sort( ( a, b ) => b.end! - a.end! )[ 0 ];
+
+        if ( recent ) recent.end = undefined, recent.checkpoint = ts, intervalStore.put( recent );
+        else intervalStore.add( { streamerId, start: ts, checkpoint: ts } );
+
+        done( undefined );
+      };
 
       const finish = () => {
         if ( ++count !== 3 ) return;
