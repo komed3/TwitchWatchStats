@@ -6,3 +6,8 @@ import type {
 
 const DB_NAME = 'twitch-watch-stats@komed3';
 const DB_VERSION = 1;
+
+
+export class Database implements IDatabase {
+  private db?: IDBDatabase;
+}
