@@ -10,6 +10,18 @@ export class Tracker {
       [ 'playing', 'waiting', 'seeking' ].includes( state.playerStatus );
   }
 
+  private static getChannelLogin ( url?: string ) : string | undefined {
+    if ( ! url ) return;
+
+    try {
+      const { hostname, pathname } = new URL( url );
+      if ( hostname !== 'twitch.tv' && ! hostname.endsWith( '.twitch.tv' ) ) return;
+
+      const login = pathname.split( '/' ).filter( Boolean )[ 0 ]?.toLowerCase();
+      return login && /^[a-z0-9_]+$/.test( login ) ? login : undefined;
+    } catch { return }
+  }
+
   private static closeInterval ( interval: WatchInterval, ts: number ) : void {
     const end = ts - interval.checkpoint > CHECKPOINT_MAX_AGE ? interval.checkpoint : ts;
     interval.end = end, interval.checkpoint = end;
