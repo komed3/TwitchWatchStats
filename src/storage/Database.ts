@@ -11,6 +11,25 @@ const DB_VERSION = 1;
 export class Database implements IDatabase {
   private db?: IDBDatabase;
 
+  private createStores ( db: IDBDatabase ) : void {
+    const streamers = db.createObjectStore( 'streamers', { keyPath: 'id', autoIncrement: true } );
+    streamers.createIndex( 'twitchId', 'twitchId', { unique: true } );
+
+    const intervals = db.createObjectStore( 'intervals', { keyPath: 'id', autoIncrement: true } );
+    intervals.createIndex( 'streamerId', 'streamerId' );
+    intervals.createIndex( 'start', 'start' );
+    intervals.createIndex( 'end', 'end' );
+
+    const tabs = db.createObjectStore( 'activeTabs', { keyPath: 'tabId' } );
+    tabs.createIndex( 'streamerId', 'streamerId' );
+
+    const stats = db.createObjectStore( 'dailyStats', { keyPath: [ 'date', 'streamerId' ] } );
+    stats.createIndex( 'date', 'date' );
+    stats.createIndex( 'streamerId', 'streamerId' );
+
+    db.createObjectStore( 'meta', { keyPath: 'key' } );
+  }
+
   public init () : Promise< void > {
     return this.open();
   }
