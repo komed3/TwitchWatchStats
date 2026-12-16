@@ -33,6 +33,9 @@ export interface DatabaseMeta {
   value: string;
 }
 
+export type NewStreamer = Omit< Streamer, 'id' >;
+export type NewWatchInterval = Omit< WatchInterval, 'id' >;
+
 export interface DatabaseStores {
   streamers: Streamer;
   intervals: WatchInterval;
@@ -41,5 +44,11 @@ export interface DatabaseStores {
   meta: DatabaseMeta;
 }
 
-export type NewStreamer = Omit< Streamer, 'id' >;
-export type NewWatchInterval = Omit< WatchInterval, 'id' >;
+export interface DatabaseExport {
+  schemaVersion: number;
+  exportedAt: number;
+  streamers: Streamer[];
+  intervals: WatchInterval[];
+  dailyStats: DailyStats[];
+  meta: DatabaseMeta[];
+}
