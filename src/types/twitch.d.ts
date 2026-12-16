@@ -24,4 +24,16 @@ export interface StreamerIdentity {
   displayName: string;
 }
 
+export interface TwitchUserState {
+  identity: StreamerIdentity;
+  channelStatus: ChannelStatus;
+  streamId: string | null;
+}
+
+export interface TwitchChannelState {
+  streamer: StreamerIdentity | null;
+  channelStatus: ChannelStatus;
+  streamId: string | null;
+}
+
 export type TwitchPageStateListener = ( state: TwitchPageState ) => void;
