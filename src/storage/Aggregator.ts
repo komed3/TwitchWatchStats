@@ -1,3 +1,3 @@
 export class Aggregator {
-  public async aggregate () : Promise< void > {}
+  public static async aggregate ( rebuild: boolean = false ) : Promise< void > {}
 }
