@@ -37,6 +37,11 @@ export class Database implements IDatabase {
     } );
   }
 
+  private getAll < K extends StoreName > ( store: K, index?: string, query?: IDBValidKey | IDBKeyRange ) : Promise< DatabaseStores[ K ][] > {
+    return this.request< DatabaseStores[ K ][] >( store, 'readonly', objectStore =>
+      ( index ? objectStore.index( index ) : objectStore ).getAll( query ) );
+  }
+
   public init () : Promise< void > {
     return this.open();
   }
