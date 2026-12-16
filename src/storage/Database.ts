@@ -17,5 +17,10 @@ export class Database implements IDatabase {
 
   public open () : Promise< void > {}
 
-  public close () : Promise< void > {}
+  public close () : Promise< void > {
+    this.db?.close();
+    this.db = undefined;
+
+    return Promise.resolve();
+  }
 }
