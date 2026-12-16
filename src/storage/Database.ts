@@ -30,23 +30,23 @@ export class Database implements IDatabase {
     db.createObjectStore( 'meta', { keyPath: 'key' } );
   }
 
-  private request < T > ( store: StoreName, mode: IDBTransactionMode, action: DatabaseRequest< T > ) : Promise< T > {
+  private async request < T > ( store: StoreName, mode: IDBTransactionMode, action: DatabaseRequest< T > ) : Promise< T > {
     return this.tx( [ store ], mode, ( tx, done ) => {
       const request = action( tx.objectStore( store ) );
       request.onsuccess = () => done( request.result );
     } );
   }
 
-  private getAll < K extends StoreName > ( store: K, index?: string, query?: IDBValidKey | IDBKeyRange ) : Promise< DatabaseStores[ K ][] > {
+  private async getAll < K extends StoreName > ( store: K, index?: string, query?: IDBValidKey | IDBKeyRange ) : Promise< DatabaseStores[ K ][] > {
     return this.request< DatabaseStores[ K ][] >( store, 'readonly', objectStore =>
       ( index ? objectStore.index( index ) : objectStore ).getAll( query ) );
   }
 
-  public init () : Promise< void > {
+  public async init () : Promise< void > {
     return this.open();
   }
 
-  public open () : Promise< void > {
+  public async open () : Promise< void > {
     if ( this.db ) return Promise.resolve();
 
     return new Promise( ( resolve, reject ) => {
@@ -64,14 +64,14 @@ export class Database implements IDatabase {
     } );
   }
 
-  public close () : Promise< void > {
+  public async close () : Promise< void > {
     this.db?.close();
     this.db = undefined;
 
     return Promise.resolve();
   }
 
-  public tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
+  public async tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
     return new Promise( ( resolve, reject ) => {
       if ( ! this.db ) { reject( new Error( 'Database is not open' ) ); return }
 
@@ -88,6 +88,29 @@ export class Database implements IDatabase {
       try { action( tx, value => result = { value } ) }
       catch ( err ) { tx.abort(); reject( err ) }
     } );
+  }
+
+
+  // --- streamers ---
+
+  public async getStreamers () : Promise< Streamer[] > {
+    return this.getAll( 'streamers' );
+  }
+
+  public async getStreamer ( id: number ) : Promise< Streamer | undefined > {
+    return this.request( 'streamers', 'readonly', store => store.get( id ) );
+  }
+
+  public async getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined > {
+    return this.request( 'streamers', 'readonly', s => s.index( 'twitchId' ).get( twitchId ) );
+  }
+
+  public async addStreamer ( streamer: NewStreamer ) : Promise< number > {
+    return this.request< IDBValidKey >( 'streamers', 'readwrite', s => s.add( streamer ) ).then( id => id as number );
+  }
+
+  public async updateStreamer ( streamer: Streamer ) : Promise< void > {
+    return this.request( 'streamers', 'readwrite', s => s.put( streamer ) ).then( () => undefined );
   }
 }
 
