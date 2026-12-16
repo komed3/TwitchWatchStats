@@ -52,3 +52,10 @@ export interface DatabaseExport {
   dailyStats: DailyStats[];
   meta: DatabaseMeta[];
 }
+
+export interface IDatabase {
+  // Lifecycle
+  init () : Promise< void >;
+  open () : Promise< void >;
+  close () : Promise< void >;
+}
