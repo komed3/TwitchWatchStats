@@ -264,3 +264,4 @@ export class Database implements IDatabase {
 
 
 export const db: IDatabase = new Database();
+export const useDb = async () => { await db.open(); return db }
