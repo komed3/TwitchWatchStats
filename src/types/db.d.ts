@@ -70,4 +70,13 @@ export interface IDatabase {
   addStreamer ( streamer: NewStreamer ) : Promise< number >;
   updateStreamer ( streamer: Streamer ) : Promise< void >;
   deleteStreamer ( id: number ) : Promise< void >;
+
+  // Intervals
+  getInterval ( id: number ) : Promise< WatchInterval | undefined >;
+  getIntervals () : Promise< WatchInterval[] >;
+  getIntervalsByStreamer ( streamerId: number ) : Promise< WatchInterval[] >;
+  getOpenIntervals () : Promise< WatchInterval[] >;
+  addInterval ( interval: NewWatchInterval ) : Promise< number >;
+  updateInterval ( interval: WatchInterval ) : Promise< void >;
+  deleteInterval ( id: number ) : Promise< void >;
 }
