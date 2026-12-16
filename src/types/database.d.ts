@@ -65,7 +65,10 @@ export interface IDatabase {
   close () : Promise< void >;
 
   // Transactions
-  tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T >;
+  tx < T > (
+    stores: StoreName[], mode: IDBTransactionMode,
+    action: DatabaseTransactionAction< T >
+  ) : Promise< T >;
 
   // Streamers
   getStreamers () : Promise< Streamer[] >;
