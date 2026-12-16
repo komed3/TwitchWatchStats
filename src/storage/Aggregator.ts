@@ -41,11 +41,28 @@ export class Aggregator {
 
         const metadata = meta.result, lastRun = Number( metadata.find( ( { key } ) => key === LAST_RUN_KEY )?.value );
         rebuild = rebuild || ! Number.isFinite( lastRun ) || metadata.find( ( { key } ) => key === TIME_ZONE_KEY )?.value !== tz;
-        const affected = new Set< string >();
+        const affected = new Set< string >(), totals = new Map();
 
         intervals.result.forEach( ( { start, end, checkpoint } ) => {
           if ( rebuild || ( end ?? checkpoint ) > lastRun )
             this.getDates( start, end ?? checkpoint ).forEach( d => affected.add( d ) );
+        } );
+
+        [ ...affected ].sort().forEach( date => {
+          const [ year, month, day ] = date.split( '-' ).map( Number );
+          const s = new Date( year, month - 1, day ).getTime();
+          const e = new Date( year, month - 1, day + 1 ).getTime();
+
+          intervals.result.forEach( ( { streamerId, start, end, checkpoint } ) => {
+            const from = Math.max( start, s );
+            const to = Math.min( end ?? checkpoint, e );
+            if ( to <= from ) return;
+
+            const key = `${ date }:${ streamerId }`;
+            const stat = totals.get( key ) ?? { date, streamerId: streamerId, watchTime: 0, intervalCount: 0 };
+            stat.watchTime += to - from, stat.intervalCount++;
+            totals.set( key, stat );
+          } );
         } );
 
         done( undefined );
