@@ -2,11 +2,21 @@ import { aggregate } from '../core/Aggregator';
 import { CLEANUP_INTERVAL } from '../core/const';
 import { exportDb, importDb } from '../core/Database';
 import { cleanup, Tracker } from '../core/Tracker';
+import { TwitchPageState } from '../types/twitch';
 
 
 const CLEANUP_ALARM = 'tws-cleanup';
 void cleanup();
 
+
+browser.runtime.onMessage.addListener( ( message: unknown, { tab, frameId } ) => {
+  if ( tab?.id === undefined || ( frameId !== undefined && frameId !== 0 ) ) return;
+  if ( ! message || typeof message !== 'object' ) return;
+
+  const state = message as TwitchPageState;
+  if ( ! [ 'channel', 'vod', 'other' ].includes( state.type ) ) return;
+  return Tracker.update( tab.id, state );
+} );
 
 browser.tabs.onRemoved.addListener( tabId => void Tracker.update( tabId, null ) );
 browser.webNavigation.onCommitted.addListener( ( { frameId, tabId } ) => frameId === 0 && tabId >= 0 && void Tracker.update( tabId, null ) );
