@@ -141,32 +141,22 @@ export class Tracker {
     } );
 
     return this.transaction( ( { streamers, intervals, tabs }, tx, done ) => {
-      const intervalStore = tx.objectStore( 'intervals' );
-      const tabStore = tx.objectStore( 'activeTabs' );
-
+      const intervalStore = tx.objectStore( 'intervals' ), tabStore = tx.objectStore( 'activeTabs' );
       const streamerLogins = new Map< number, string[] >();
+      let login: string | undefined;
 
-      streamers.forEach( ( { id, login, aliases } ) =>
-        streamerLogins.set( id, [ login, ...( aliases ?? [] ) ].map( login => login.toLowerCase() ) ) );
+      streamers.forEach( ( { id, login, aliases } ) => streamerLogins.set( id, [ login, ...( aliases ?? [] ) ]
+        .map( login => login.toLowerCase() ) ) );
 
-      const activeTabs = tabs.filter( ( { tabId, streamerId } ) => {
-        const login = tabLogins.get( tabId );
-        return login !== undefined && streamerLogins.get( streamerId )?.includes( login ) === true;
-      } );
+      const activeTabs = tabs.filter( ( { tabId, streamerId } ) => ( login = tabLogins.get( tabId ) ) !== undefined &&
+        streamerLogins.get( streamerId )?.includes( login ) === true );
 
       const activeTabIds = new Set( activeTabs.map( ( { tabId } ) => tabId ) );
       const activeStreamers = new Set( activeTabs.map( ( { streamerId } ) => streamerId ) );
 
-      tabs.forEach( ( { tabId } ) => {
-        if ( ! activeTabIds.has( tabId ) ) tabStore.delete( tabId );
-      } );
-
-      intervals.forEach( interval => {
-        if ( interval.end !== undefined ) return;
-
-        if ( ts - interval.checkpoint > CHECKPOINT_MAX_AGE || ! activeStreamers.has( interval.streamerId ) )
-          intervalStore.put( { ...interval, end: interval.checkpoint } );
-      } );
+      tabs.forEach( ( { tabId } ) => ! activeTabIds.has( tabId ) && tabStore.delete( tabId ) );
+      intervals.forEach( i => i.end === undefined && ( ts - i.checkpoint > CHECKPOINT_MAX_AGE ||
+        ! activeStreamers.has( i.streamerId ) ) && intervalStore.put( { ...i, end: i.checkpoint } ) );
 
       done();
     } );
