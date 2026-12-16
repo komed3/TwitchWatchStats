@@ -1,13 +1,3 @@
-export interface TwitchElement extends HTMLElement {
-  wrappedJSObject?: HTMLElement;
-}
-
-export interface ReactFiber {
-  return?: ReactFiber | null;
-  pendingProps?: unknown;
-  memoizedProps?: unknown;
-}
-
 export type TwitchPageType = 'channel' | 'vod' | 'other';
 export type ChannelStatus = 'live' | 'offline' | 'unknown';
 export type PlayerStatus = 'playing' | 'waiting' | 'seeking' | 'paused' | 'ended' | 'absent' | 'unknown';
@@ -36,4 +26,25 @@ export interface TwitchChannelState {
   streamId: string | null;
 }
 
+export interface TwitchPageState {
+  type: TwitchPageType;
+  login: string | null;
+  streamer: StreamerIdentity | null;
+  channelStatus: ChannelStatus;
+  streamId: string | null;
+  playerStatus: PlayerStatus;
+  connectionStatus: ConnectionStatus;
+  hasPlayer: boolean;
+}
+
 export type TwitchPageStateListener = ( state: TwitchPageState ) => void;
+
+export interface TwitchElement extends HTMLElement {
+  wrappedJSObject?: HTMLElement;
+}
+
+export interface ReactFiber {
+  return?: ReactFiber | null;
+  pendingProps?: unknown;
+  memoizedProps?: unknown;
+}
