@@ -38,22 +38,17 @@ export class Tracker {
       ts - item.end <= INTERVAL_REUSE_WINDOW ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
   }
 
-  private static async transaction (
-    action: (
-      data: { streamers: Streamer[]; intervals: WatchInterval[]; tabs: ActiveTab[] },
-      tx: DatabaseTransaction, done: () => void
-    ) => void
-  ) : Promise< void > {
+  private static async transaction ( action: TrackerAction ) : Promise< void > {
     return ( await useDb() ).tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
-      const streamers = tx.objectStore( 'streamers' ).getAll();
-      const intervals = tx.objectStore( 'intervals' ).getAll();
-      const tabs = tx.objectStore( 'activeTabs' ).getAll();
+      const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
+      const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
+      const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
       let count = 0;
 
-      const finish = () => {
-        if ( ++count !== 3 ) return;
-        action( { streamers: streamers.result, intervals: intervals.result, tabs: tabs.result }, tx, () => done( undefined ) );
-      };
+      const finish = () => ++count === 3 && action( {
+        streamers: streamers.result, intervals: intervals.result,
+        tabs: tabs.result, streamerStore, intervalStore, tabStore
+      }, () => done( undefined ), tx );
 
       streamers.onsuccess = finish;
       intervals.onsuccess = finish;
