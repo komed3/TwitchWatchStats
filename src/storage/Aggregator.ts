@@ -32,9 +32,17 @@ export class Aggregator {
     const db = await useDb();
 
     return db.tx( [ 'intervals', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
+      const stats = tx.objectStore( 'dailyStats' ), meta = tx.objectStore( 'meta' ).getAll();
       const intervals = tx.objectStore( 'intervals' ).getAll();
-      const stats = tx.objectStore( 'dailyStats' );
-      const meta = tx.objectStore( 'meta' ).getAll();
+      let count = 0;
+
+      const finish = () => {
+        if ( ++count !== 2 ) return;
+        done( undefined );
+      };
+
+      intervals.onsuccess = finish;
+      meta.onsuccess = finish;
     } );
   }
 }
