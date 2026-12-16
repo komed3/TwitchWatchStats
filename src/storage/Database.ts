@@ -30,14 +30,18 @@ export class Database implements IDatabase {
     db.createObjectStore( 'meta', { keyPath: 'key' } );
   }
 
-  private async request < T > ( store: StoreName, mode: IDBTransactionMode, action: DatabaseRequest< T > ) : Promise< T > {
+  private async request < T > (
+    store: StoreName, mode: IDBTransactionMode, action: DatabaseRequest< T >
+  ) : Promise< T > {
     return this.tx( [ store ], mode, ( tx, done ) => {
       const request = action( tx.objectStore( store ) );
       request.onsuccess = () => done( request.result );
     } );
   }
 
-  private async getAll < K extends StoreName > ( store: K, index?: string, query?: IDBValidKey | IDBKeyRange ) : Promise< DatabaseStores[ K ][] > {
+  private async getAll < K extends StoreName > (
+    store: K, index?: string, query?: IDBValidKey | IDBKeyRange
+  ) : Promise< DatabaseStores[ K ][] > {
     return this.request< DatabaseStores[ K ][] >( store, 'readonly', objectStore =>
       ( index ? objectStore.index( index ) : objectStore ).getAll( query ) );
   }
@@ -77,7 +81,9 @@ export class Database implements IDatabase {
 
   // --- Transactions ---
 
-  public async tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
+  public async tx < T > (
+    stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T >
+  ) : Promise< T > {
     return new Promise( ( resolve, reject ) => {
       if ( ! this.db ) { reject( new Error( 'Database is not open' ) ); return }
 
@@ -112,7 +118,8 @@ export class Database implements IDatabase {
   }
 
   public async addStreamer ( streamer: NewStreamer ) : Promise< number > {
-    return this.request< IDBValidKey >( 'streamers', 'readwrite', store => store.add( streamer ) ).then( id => id as number );
+    return this.request< IDBValidKey >( 'streamers', 'readwrite', store => store.add( streamer ) )
+      .then( id => id as number );
   }
 
   public async updateStreamer ( streamer: Streamer ) : Promise< void > {
@@ -139,7 +146,8 @@ export class Database implements IDatabase {
   }
 
   public async addInterval ( interval: NewWatchInterval ) : Promise< number > {
-    return this.request< IDBValidKey >( 'intervals', 'readwrite', store => store.add( interval ) ).then( id => id as number );
+    return this.request< IDBValidKey >( 'intervals', 'readwrite', store => store.add( interval ) )
+      .then( id => id as number );
   }
 
   public async updateInterval ( interval: WatchInterval ) : Promise< void > {
@@ -198,6 +206,18 @@ export class Database implements IDatabase {
 
   public async clearDailyStats () : Promise< void > {
     return this.request( 'dailyStats', 'readwrite', store => store.clear() );
+  }
+
+
+  // --- Metadata ---
+
+  public async getMeta ( key: string ) : Promise< string | undefined > {
+    return this.request< DatabaseMeta | undefined >( 'meta', 'readonly', store => store.get( key ) )
+      .then( meta => meta?.value );
+  }
+
+  public async setMeta ( key: string, value: string ) : Promise< void > {
+    return this.request( 'meta', 'readwrite', store => store.put( { key, value } ) ).then( () => undefined );
   }
 }
 
