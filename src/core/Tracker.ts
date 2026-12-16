@@ -126,20 +126,36 @@ export class Tracker {
   public static async cleanup () : Promise< void > {
     const ts = Date.now(), db = await useDb();
     const browserTabs = await browser.tabs.query( {} );
-    const tabIds = new Set( browserTabs.map( ( { id } ) => id ) );
+    const tabLogins = new Map< number, string >();
 
-    return db.tx( [ 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
+    browserTabs.forEach( ( { id, url } ) => {
+      if ( id === undefined ) return;
+
+      const login = this.getChannelLogin( url );
+      if ( login ) tabLogins.set( id, login );
+    } );
+
+    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
+      const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
       const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
       const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
       let count = 0;
 
       const finish = () => {
-        if ( ++count !== 2 ) return;
+        if ( ++count !== 3 ) return;
 
-        const activeTabs = tabs.result.filter( ( { tabId } ) => tabIds.has( tabId ) );
+        const streamerLogins = new Map< number, string[] >();
+        streamers.result.forEach( ( { id, login, aliases } ) =>
+          streamerLogins.set( id, [ login, ...( aliases ?? [] ) ].map( login => login.toLowerCase() ) ) );
+
+        const activeTabs = tabs.result.filter( ( { tabId, streamerId } ) => {
+          const login = tabLogins.get( tabId );
+          return login !== undefined && streamerLogins.get( streamerId )?.includes( login ) === true;
+        } );
+
+        const activeTabIds = new Set( activeTabs.map( ( { tabId } ) => tabId ) );
         const activeStreamers = new Set( activeTabs.map( ( { streamerId } ) => streamerId ) );
-
-        tabs.result.forEach( ( { tabId } ) => { if ( ! tabIds.has( tabId ) ) tabStore.delete( tabId ) } );
+        tabs.result.forEach( ( { tabId } ) => { if ( ! activeTabIds.has( tabId ) ) tabStore.delete( tabId ) } );
 
         intervals.result.forEach( interval => {
           if ( interval.end !== undefined ) return;
@@ -151,6 +167,7 @@ export class Tracker {
         done( undefined );
       };
 
+      streamers.onsuccess = finish;
       intervals.onsuccess = finish;
       tabs.onsuccess = finish;
     } );
