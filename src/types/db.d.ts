@@ -15,3 +15,15 @@ export interface WatchInterval {
   end?: number;
   checkpoint: number;
 }
+
+export interface ActiveTab {
+  tabId: number;
+  streamerId: number;
+}
+
+export interface DailyStats {
+  date: string;
+  streamerId: number;
+  watchTime: number;
+  intervalCount: number;
+}
