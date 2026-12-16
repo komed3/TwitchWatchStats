@@ -42,6 +42,9 @@ export class Database implements IDatabase {
       ( index ? objectStore.index( index ) : objectStore ).getAll( query ) );
   }
 
+
+  // --- Lifecycle ---
+
   public async init () : Promise< void > {
     return this.open();
   }
@@ -71,6 +74,9 @@ export class Database implements IDatabase {
     return Promise.resolve();
   }
 
+
+  // --- Transactions ---
+
   public async tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
     return new Promise( ( resolve, reject ) => {
       if ( ! this.db ) { reject( new Error( 'Database is not open' ) ); return }
@@ -91,7 +97,7 @@ export class Database implements IDatabase {
   }
 
 
-  // --- streamers ---
+  // --- Streamers ---
 
   public async getStreamers () : Promise< Streamer[] > {
     return this.getAll( 'streamers' );
@@ -102,15 +108,42 @@ export class Database implements IDatabase {
   }
 
   public async getStreamerByTwitchId ( twitchId: string ) : Promise< Streamer | undefined > {
-    return this.request( 'streamers', 'readonly', s => s.index( 'twitchId' ).get( twitchId ) );
+    return this.request( 'streamers', 'readonly', store => store.index( 'twitchId' ).get( twitchId ) );
   }
 
   public async addStreamer ( streamer: NewStreamer ) : Promise< number > {
-    return this.request< IDBValidKey >( 'streamers', 'readwrite', s => s.add( streamer ) ).then( id => id as number );
+    return this.request< IDBValidKey >( 'streamers', 'readwrite', store => store.add( streamer ) ).then( id => id as number );
   }
 
   public async updateStreamer ( streamer: Streamer ) : Promise< void > {
-    return this.request( 'streamers', 'readwrite', s => s.put( streamer ) ).then( () => undefined );
+    return this.request( 'streamers', 'readwrite', store => store.put( streamer ) ).then( () => undefined );
+  }
+
+
+  // --- Intervals ---
+
+  public async getIntervals () : Promise< WatchInterval[] > {
+    return this.getAll( 'intervals' );
+  }
+
+  public async getIntervalsByStreamer ( streamerId: number ) : Promise< WatchInterval[] > {
+    return this.getAll( 'intervals', 'streamerId', streamerId );
+  }
+
+  public async getOpenIntervals () : Promise< WatchInterval[] > {
+    return this.getAll( 'intervals' ).then( intervals => intervals.filter( ( { end } ) => end === undefined ) );
+  }
+
+  public async getInterval ( id: number ) : Promise< WatchInterval | undefined > {
+    return this.request( 'intervals', 'readonly', store => store.get( id ) );
+  }
+
+  public async addInterval ( interval: NewWatchInterval ) : Promise< number > {
+    return this.request< IDBValidKey >( 'intervals', 'readwrite', store => store.add( interval ) ).then( id => id as number );
+  }
+
+  public async updateInterval ( interval: WatchInterval ) : Promise< void > {
+    return this.request( 'intervals', 'readwrite', store => store.put( interval ) ).then( () => undefined );
   }
 }
 
