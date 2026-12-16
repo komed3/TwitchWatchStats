@@ -145,6 +145,29 @@ export class Database implements IDatabase {
   public async updateInterval ( interval: WatchInterval ) : Promise< void > {
     return this.request( 'intervals', 'readwrite', store => store.put( interval ) ).then( () => undefined );
   }
+
+
+  // --- Active Tabs ---
+
+  public async getActiveTabs () : Promise< ActiveTab[] > {
+    return this.getAll( 'activeTabs' );
+  }
+
+  public async getActiveTabsByStreamer ( streamerId: number ) : Promise< ActiveTab[] > {
+    return this.getAll( 'activeTabs', 'streamerId', streamerId );
+  }
+
+  public async setActiveTab ( tab: ActiveTab ) : Promise< void > {
+    return this.request( 'activeTabs', 'readwrite', store => store.put( tab ) ).then( () => undefined );
+  }
+
+  public async removeActiveTab ( tabId: number ) : Promise< void > {
+    return this.request( 'activeTabs', 'readwrite', store => store.delete( tabId ) );
+  }
+
+  public async clearActiveTabs () : Promise< void > {
+    return this.request( 'activeTabs', 'readwrite', store => store.clear() );
+  }
 }
 
 
