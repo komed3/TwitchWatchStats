@@ -1,6 +1,6 @@
 import type {
-  ActiveTab, DatabaseExport, DatabaseMeta, DatabaseStores, DailyStats, IDatabase,
-  NewStreamer, NewWatchInterval, StoreName, Streamer, WatchInterval
+  ActiveTab, DatabaseExport, DatabaseMeta, DatabaseRequest, DatabaseStores, DatabaseTransactionAction,
+  DailyStats, IDatabase, NewStreamer, NewWatchInterval, StoreName, Streamer, WatchInterval
 } from '../types/database';
 
 
@@ -28,6 +28,13 @@ export class Database implements IDatabase {
     stats.createIndex( 'streamerId', 'streamerId' );
 
     db.createObjectStore( 'meta', { keyPath: 'key' } );
+  }
+
+  private request < T > ( store: StoreName, mode: IDBTransactionMode, action: DatabaseRequest< T > ) : Promise< T > {
+    return this.tx( [ store ], mode, ( tx, done ) => {
+      const request = action( tx.objectStore( store ) );
+      request.onsuccess = () => done( request.result );
+    } );
   }
 
   public init () : Promise< void > {
