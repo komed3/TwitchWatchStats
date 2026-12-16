@@ -19,7 +19,22 @@ export class Tracker {
     const ts = Date.now(), online = this.isOnline( state );
     const db = await useDb();
 
-    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {} );
+    return db.tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
+      const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
+      const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
+      const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
+      let count = 0;
+
+      const apply = ( streamerId?: number ) => {};
+
+      const finish = () => {
+        if ( ++count !== 3 ) return;
+      };
+
+      streamers.onsuccess = finish;
+      intervals.onsuccess = finish;
+      tabs.onsuccess = finish;
+    } );
   }
 
   public static async cleanup () : Promise< void > {
