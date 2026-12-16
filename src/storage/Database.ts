@@ -10,4 +10,12 @@ const DB_VERSION = 1;
 
 export class Database implements IDatabase {
   private db?: IDBDatabase;
+
+  public init () : Promise< void > {
+    return this.open();
+  }
+
+  public open () : Promise< void > {}
+
+  public close () : Promise< void > {}
 }
