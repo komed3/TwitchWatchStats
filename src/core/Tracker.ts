@@ -132,8 +132,7 @@ export class Tracker {
       if ( login ) tabLogins.set( id, login );
     } );
 
-    return this.transaction( ( { streamers, intervals, tabs }, tx, done ) => {
-      const intervalStore = tx.objectStore( 'intervals' ), tabStore = tx.objectStore( 'activeTabs' );
+    return this.transaction( ( { streamers, intervals, tabs, intervalStore, tabStore }, done ) => {
       const streamerLogins = new Map< number, string[] >();
       let login: string | undefined;
 
