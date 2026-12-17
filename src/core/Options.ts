@@ -56,5 +56,5 @@ export class Options {
 }
 
 
-export const getOptions = async () => Options.get();
-export const setOptions = async ( updates: TrackerOptionUpdates ) => Options.set( updates );
+export const getOptions = () => Options.get();
+export const setOptions = ( updates: TrackerOptionUpdates ) => Options.set( updates );

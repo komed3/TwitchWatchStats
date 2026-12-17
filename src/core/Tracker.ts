@@ -155,4 +155,4 @@ export class Tracker {
 }
 
 
-export const cleanup = async () => Tracker.cleanup();
+export const cleanup = () => Tracker.cleanup();
