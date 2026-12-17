@@ -33,5 +33,9 @@ export class Twitch {
   private playerObserver: MutationObserver | null = null;
   private parentObserver: MutationObserver | null = null;
 
+  private findPlayer () : HTMLElement | null {
+    return document.querySelector< HTMLElement >( PLAYER_SELECTOR );
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
