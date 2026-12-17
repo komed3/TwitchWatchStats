@@ -19,12 +19,12 @@ if ( ! app ) throw new Error( 'Dashboard app container not found.' );
 
 app.innerHTML = `
   <aside class="fixed inset-y-0 left-0 z-10 flex flex-col w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
-    <a href="#overview" class="flex items-center gap-3 px-2">
-      <img src="assets/tws.svg" alt="" class="size-10 shrink-0" />
-      <span class="text-sm font-semibold leading-tight">Twitch Watch Stats</span>
-    </a>
+    <div class="flex items-center gap-4 px-2">
+      <img src="assets/tws.svg" class="shrink-0 size-10" alt="" />
+      <span class="text-lg font-bold leading-tight tracking-tighter">TWS</span>
+    </div>
 
-    <nav class="mt-10 flex flex-col gap-1" aria-label="${ t( 'sidebarNavigation' ) }">
+    <nav class="flex flex-col gap-1 mt-10">
       ${ pages.map( ( { id, label, icon } ) => `
         <a
           href="#${ id }"
