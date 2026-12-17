@@ -1,5 +1,5 @@
 import type { DailyStats } from '../types/database';
-import { useDb } from './Database';
+import { tx } from './Database';
 
 
 export class Aggregator {
@@ -13,9 +13,7 @@ export class Aggregator {
   }
 
   public static async aggregate () : Promise< void > {
-    const db = await useDb();
-
-    return db.tx( [ 'intervals', 'dailyStats' ], 'readwrite', ( tx, done ) => {
+    return tx( [ 'intervals', 'dailyStats' ], 'readwrite', ( tx, done ) => {
       const intervals = tx.objectStore( 'intervals' ).getAll();
       const stats = tx.objectStore( 'dailyStats' );
 
