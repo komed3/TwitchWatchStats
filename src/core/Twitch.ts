@@ -146,5 +146,22 @@ export class Twitch {
     return { streamer, channelStatus, streamId };
   }
 
+  private getDomChannelStatus ( player: HTMLElement, channelStatus: ChannelStatus ) : ChannelStatus {
+    const isOffline = !! player.querySelector( OFFLINE_SELECTOR ), isLive = !! player.querySelector( LIVE_SELECTOR );
+    const container = player.closest( '.persistent-player' ), statuses = container ? new Set(
+      [ ...container.querySelectorAll( '*' ) ].filter( ( { children } ) => children.length === 0 )
+      .map( ( { textContent } ) => textContent?.trim().toUpperCase() )
+      .filter( ( value ): value is string => value === 'OFFLINE' || value === 'LIVE' ) ) : new Set< string >();
+
+    const hasOfflineText = statuses.has( 'OFFLINE' );
+    const hasLiveText = statuses.has( 'LIVE' );
+
+    if ( ( isOffline || hasOfflineText ) && ( isLive || hasLiveText ) ) return 'unknown';
+    if ( isOffline || hasOfflineText ) return 'offline';
+    if ( isLive || hasLiveText ) return channelStatus === 'offline' ? 'unknown' : 'live';
+
+    return channelStatus;
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
