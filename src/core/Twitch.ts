@@ -272,4 +272,17 @@ export class Twitch {
 
     this.timer = window.setInterval( () => this.refresh( true ), CHECKPOINT_INTERVAL );
   }
+
+  public stop () : void {
+    if ( this.stopped ) return;
+
+    this.stopped = true;
+    if ( this.timer ) window.clearInterval( this.timer );
+    if ( this.frame ) cancelAnimationFrame( this.frame );
+
+    this.timer = this.frame = 0;
+    this.playerObserver?.disconnect();
+    this.parentObserver?.disconnect();
+    this.bindVideo( null );
+  }
 }
