@@ -198,5 +198,31 @@ export class Twitch {
       a.streamer?.login === b.streamer?.login && a.streamer?.displayName === b.streamer?.displayName;
   }
 
+  private refresh ( force: boolean = false ) : void {
+    if ( this.stopped ) return;
+
+    const nextPlayer = this.findPlayer();
+
+    if ( this.player !== nextPlayer ) {
+      this.player = nextPlayer;
+      this.bindVideo( this.player?.querySelector< HTMLVideoElement >( 'video' ) ?? null );
+      this.bindObservers();
+    }
+
+    this.bindVideo( this.player?.querySelector< HTMLVideoElement >( 'video' ) ?? null );
+
+    const next = this.getPageState();
+    if ( this.state && this.sameState( this.state, next ) && ! force ) return;
+
+    this.state = next;
+    try { this.action( next ) }
+    catch ( err ) { console.error( 'Twitch Watch Stats: Observer action failed', err ) }
+  }
+
+  private scheduleRefresh = () : void => {
+    if ( this.stopped || this.frame ) return;
+    this.frame = requestAnimationFrame( () => { this.frame = 0; this.refresh() } );
+  };
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
