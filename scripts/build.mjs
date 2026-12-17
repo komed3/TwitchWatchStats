@@ -28,7 +28,7 @@ await build( {
 
 
 await copyFile( `${ root }/manifest.json`, `${ dist }/manifest.json` );
-await copyFile( `${ root }/src/dashboard/index.html`, `${ dist }/index.html` );
+await copyFile( `${ root }/src/dashboard/index.html`, `${ dist }/dashboard.html` );
 await copyFile( `${ root }/src/dashboard/index.css`, `${ dist }/dashboard.css` );
 await copyFile( `${ root }/assets/tws.svg`, `${ dist }/assets/tws.svg` );
 await copyFile( `${ root }/assets/tws.png`, `${ dist }/assets/tws.png` );
