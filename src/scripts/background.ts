@@ -1,6 +1,7 @@
 import { aggregate } from '../core/Aggregator';
 import { CLEANUP_INTERVAL } from '../core/const';
 import { exportDb, importDb } from '../core/Database';
+import { getOptions, setOptions } from '../core/Options';
 import { cleanup, Tracker } from '../core/Tracker';
 import type { TwitchPageState } from '../types/twitch';
 
@@ -23,7 +24,7 @@ browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: CLEANUP_INTERVAL / 6000
 browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
 browser.action.onClicked.addListener( () => browser.tabs.create( { url: browser.runtime.getURL( 'dashboard.html' ) } ) );
 
-Object.assign( globalThis, { aggregate, cleanup, exportDb, importDb } );
+Object.assign( globalThis, { aggregate, cleanup, exportDb, importDb, getOptions, setOptions } );
 
 
 void cleanup();
