@@ -1,7 +1,6 @@
 import type {
-  ActiveTab, DailyStats, DatabaseExport, DatabaseMeta, DatabaseRequest,
-  DatabaseStores, DatabaseTransaction, DatabaseTransactionAction, IDatabase, NewStreamer,
-  NewWatchInterval, StoreName, Streamer, WatchInterval
+  DatabaseExport, DatabaseRequest, DatabaseStores, DatabaseTransaction,
+  DatabaseTransactionAction, IDatabase, StoreName
 } from '../types/database';
 
 
@@ -44,9 +43,6 @@ export class Database implements IDatabase {
       ( index ? objectStore.index( index ) : objectStore ).getAll( query ) );
   }
 
-
-  // --- Lifecycle ---
-
   public open () : Promise< void > {
     if ( this.db ) return Promise.resolve();
     if ( this.opening ) return this.opening;
@@ -73,9 +69,6 @@ export class Database implements IDatabase {
     return Promise.resolve();
   }
 
-
-  // --- Transactions ---
-
   public async tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T > {
     return new Promise( ( resolve, reject ) => {
       if ( ! this.db ) { reject( new Error( 'Database is not open' ) ); return }
@@ -94,9 +87,6 @@ export class Database implements IDatabase {
       catch ( err ) { tx.abort(); reject( err ) }
     } );
   }
-
-
-  // --- Import / Export ---
 
   public async import ( data: DatabaseExport ) : Promise< void > {
     if ( data.schemaVersion !== DB_VERSION ) throw new Error( 'Unsupported database schema version' );
