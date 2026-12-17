@@ -1,4 +1,5 @@
-import type { TrackerOptions } from '../types/options';
+import type { TrackerOptions, TrackerOptionUpdates } from '../types/options';
+import { useDb } from './Database';
 
 
 export const DEFAULT_OPTIONS = {
