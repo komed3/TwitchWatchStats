@@ -18,7 +18,7 @@ const app = document.querySelector( '#app' );
 if ( ! app ) throw new Error( 'Dashboard app container not found.' );
 
 app.innerHTML = `
-  <div class="flex size-screen overflow-hidden">
+  <div class="flex w-full h-screen overflow-hidden">
     <aside class="shrink-0 flex flex-col gap-8 w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
       <div class="p-3">
         <img src="assets/tws.svg" class="shrink-0 h-10" alt="" />
