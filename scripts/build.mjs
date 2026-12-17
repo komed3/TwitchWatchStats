@@ -31,7 +31,8 @@ await build( {
   minify: true,
   platform: 'browser',
   target: 'firefox140',
-  format: 'iife'
+  format: 'iife',
+  legalComments: 'none'
 } );
 
 
