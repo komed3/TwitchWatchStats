@@ -32,7 +32,7 @@ await build( {
   platform: 'browser',
   target: 'firefox140',
   format: 'iife',
-  legalComments: 'none'
+  legalComments: 'external'
 } );
 
 
