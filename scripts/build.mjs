@@ -1,16 +1,23 @@
 // scripts/build.mjs
 
+import tailwindcss from '@tailwindcss/postcss';
 import { build } from 'esbuild';
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { transform } from 'lightningcss';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import postcss from 'postcss';
 
 
 const root = process.cwd();
 const dist = `${ root }/dist`;
 
 
+console.log( '[TWS::Build] clean' );
+
 await rm( dist, { recursive: true, force: true } );
 await mkdir( `${ dist }/assets`, { recursive: true } );
 
+
+console.log( '[TWS::Build] run esbuild' );
 
 await build( {
   entryPoints: {
@@ -21,20 +28,38 @@ await build( {
   outdir: dist,
   bundle: true,
   treeShaking: true,
-  format: 'iife',
+  minify: true,
   platform: 'browser',
   target: 'firefox140',
-  minify: true
+  format: 'iife'
 } );
 
 
+console.log( '[TWS::Build] run postcss' );
+
+const cssPath = `${ root }/src/dashboard/index.css`;
+const css = await readFile( cssPath, 'utf8' );
+const result = await postcss( [ tailwindcss() ] ).process( css, { from: cssPath, to: `${ dist }/dashboard.css` } );
+
+const minified = transform( {
+  filename: 'dashboard.css',
+  code: Buffer.from( result.css ),
+  minify: true,
+  targets: { firefox: 140 << 16 }
+} );
+
+await writeFile( `${ dist }/dashboard.css`, minified.code );
+
+
+console.log( '[TWS::Build] copy static files' );
+
 await copyFile( `${ root }/manifest.json`, `${ dist }/manifest.json` );
 await copyFile( `${ root }/src/dashboard/index.html`, `${ dist }/dashboard.html` );
-await copyFile( `${ root }/src/dashboard/index.css`, `${ dist }/dashboard.css` );
-
 await copyFile( `${ root }/assets/tws.svg`, `${ dist }/assets/tws.svg` );
 await copyFile( `${ root }/assets/tws.png`, `${ dist }/assets/tws.png` );
 
+
+console.log( '[TWS::Build] copy locales' );
 
 for ( const locale of [ 'en', 'de' ] ) {
   await mkdir( `${ dist }/_locales/${ locale }`, { recursive: true } );
@@ -42,4 +67,4 @@ for ( const locale of [ 'en', 'de' ] ) {
 }
 
 
-console.log( 'Build completed.' );
+console.log( '[TWS::Build] done' );
