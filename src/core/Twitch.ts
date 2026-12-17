@@ -25,7 +25,6 @@ export class Twitch {
   private player: HTMLElement | null = null;
   private video: HTMLVideoElement | null = null;
   private root: HTMLElement | null = null;
-  private rootParent: HTMLElement | null = null;
   private state: TwitchPageState | null = null;
   private frame: number = 0;
   private timer: number = 0;
@@ -239,25 +238,26 @@ export class Twitch {
 
   private bindObservers () : void {
     const nextRoot = this.getObserverRoot( this.player );
-    if ( this.root === nextRoot ) return;
+    if ( this.root === nextRoot && this.parentObserver ) return;
 
     this.playerObserver?.disconnect();
     this.parentObserver?.disconnect();
     this.root = nextRoot;
-    this.rootParent = this.root?.parentElement ?? null;
+    this.parentObserver = new MutationObserver( this.scheduleRefresh );
 
-    if ( this.root ) {
-      this.playerObserver = new MutationObserver( () => this.scheduleRefresh() );
-      this.playerObserver.observe( this.root, {
-        childList: true, subtree: true, attributes: true, characterData: true,
-        attributeFilter: [ 'data-a-target', 'class' ]
-      } );
-
-      if ( this.rootParent ) {
-        this.parentObserver = new MutationObserver( () => this.scheduleRefresh() );
-        this.parentObserver.observe( this.rootParent, { childList: true } );
-      }
+    if ( ! this.root ) {
+      this.parentObserver.observe( document.body ?? document.documentElement, { childList: true, subtree: true } );
+      return;
     }
+
+    this.playerObserver = new MutationObserver( this.scheduleRefresh );
+    this.playerObserver.observe( this.root, {
+      childList: true, subtree: true, attributes: true, characterData: true,
+      attributeFilter: [ 'data-a-target', 'class' ]
+    } );
+
+    for ( let element = this.root.parentElement; element; element = element.parentElement )
+      this.parentObserver.observe( element, { childList: true } );
   }
 
   public constructor ( private readonly action: TwitchPageStateListener ) {}
