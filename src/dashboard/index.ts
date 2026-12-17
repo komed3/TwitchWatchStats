@@ -1,8 +1,5 @@
-import { ChartPie, createIcons, Database, LayoutGrid, Settings, Users } from 'lucide';
+import { ChartPie, Database, LayoutGrid, Settings, Users } from 'lucide';
 import { t } from './utils';
-
-
-createIcons( { icons: { ChartPie, Database, LayoutGrid, Settings, Users } } );
 
 const pages = [
   { id: 'overview', label: t( 'navOverview' ), icon: LayoutGrid },
