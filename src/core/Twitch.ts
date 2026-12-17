@@ -22,5 +22,16 @@ const RESERVED_ROUTES = new Set( [
 
 
 export class Twitch {
+  private player: HTMLElement | null = null;
+  private video: HTMLVideoElement | null = null;
+  private root: HTMLElement | null = null;
+  private rootParent: HTMLElement | null = null;
+  private state: TwitchPageState | null = null;
+  private frame = 0;
+  private timer = 0;
+  private stopped = false;
+  private playerObserver: MutationObserver | null = null;
+  private parentObserver: MutationObserver | null = null;
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
