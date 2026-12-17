@@ -54,3 +54,7 @@ export class Options {
     } );
   }
 }
+
+
+export const getOptions = async () => Options.get();
+export const setOptions = async ( updates: TrackerOptionUpdates ) => Options.set( updates );
