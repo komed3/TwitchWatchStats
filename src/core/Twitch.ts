@@ -172,5 +172,24 @@ export class Twitch {
     return video ? video.error ? 'disrupted' : playerStatus === 'playing' ? 'stable' : 'unknown' : 'unknown';
   }
 
+  private getPageState () : TwitchPageState {
+    const { type, login } = this.getPageInfo();
+    const playerStatus = this.getPlayerStatus( this.video );
+
+    const channel = type === 'channel' && login && this.player
+      ? this.getChannelState( this.player, login )
+      : { streamer: null, channelStatus: 'unknown' as ChannelStatus, streamId: null };
+
+    const channelStatus = type === 'channel' && this.player
+      ? this.getDomChannelStatus( this.player, channel.channelStatus )
+      : channel.channelStatus;
+
+    return {
+      type, login, streamer: channel.streamer, channelStatus, hasPlayer: !! this.player,
+      streamId: channelStatus === 'live' ? channel.streamId : null,
+      playerStatus, connectionStatus: this.getConnectionStatus( this.video, playerStatus )
+    };
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
