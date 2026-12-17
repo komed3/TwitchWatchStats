@@ -5,4 +5,5 @@ export interface TrackerOptions {
   cleanupInterval: number;
 }
 
+export type TrackerOptionEntries = Array< [ keyof TrackerOptions, number ] >;
 export type TrackerOptionUpdates = Partial< TrackerOptions >;
