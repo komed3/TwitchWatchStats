@@ -1,8 +1,8 @@
-import { CHECKPOINT_INTERVAL } from './const';
 import type {
   ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState,
   TwitchElement, TwitchPageInfo, TwitchPageState, TwitchPageStateListener, TwitchUserState
 } from '../types/twitch';
+import { CHECKPOINT_INTERVAL } from './const';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -286,3 +286,11 @@ export class Twitch {
     this.bindVideo( null );
   }
 }
+
+
+export const observe = ( action: TwitchPageStateListener ) => {
+  const twitch = new Twitch( action );
+  twitch.start();
+
+  return () => twitch.stop();
+};
