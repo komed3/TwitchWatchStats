@@ -65,17 +65,9 @@ export interface DatabaseExport {
 }
 
 export interface IDatabase {
-  // Lifecycle
   open () : Promise< void >;
   close () : Promise< void >;
-
-  // Transactions
-  tx < T > (
-    stores: StoreName[], mode: IDBTransactionMode,
-    action: DatabaseTransactionAction< T >
-  ) : Promise< T >;
-
-  // Import / Export
+  tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T >;
   import ( data: DatabaseExport ) : Promise< void >;
   export () : Promise< DatabaseExport >;
 }
