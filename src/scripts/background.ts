@@ -12,6 +12,8 @@ browser.runtime.onMessage.addListener( ( message: unknown, { tab, frameId } ) =>
   if ( tab?.id === undefined || ( frameId !== undefined && frameId !== 0 ) ) return;
   if ( ! message || typeof message !== 'object' ) return;
 
+  if ( ( message as { action?: string } ).action === 'get-options' ) return getOptions();
+
   const state = message as TwitchPageState;
   if ( ! [ 'channel', 'vod', 'other' ].includes( state.type ) ) return;
   return Tracker.update( tab.id, state );
