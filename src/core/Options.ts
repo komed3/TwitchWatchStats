@@ -29,4 +29,9 @@ export class Options {
       }
     ) ) as unknown as TrackerOptions;
   }
+
+  private static parse ( value?: string ) : Partial< TrackerOptions > {
+    try { return value ? JSON.parse( value ) : {} }
+    catch { return {} }
+  }
 }
