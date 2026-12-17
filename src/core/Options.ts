@@ -36,11 +36,21 @@ export class Options {
   }
 
   public static async get () : Promise< TrackerOptions > {
-    const db = await useDb();
-
-    return db.tx( [ 'meta' ], 'readonly', ( tx, done ) => {
+    return ( await useDb() ).tx( [ 'meta' ], 'readonly', ( tx, done ) => {
       const request = tx.objectStore( 'meta' ).get( 'options' );
       request.onsuccess = () => done( this.normalize( this.parse( request.result?.value ) ) );
+    } );
+  }
+
+  public static async set ( updates: TrackerOptionUpdates ) : Promise< TrackerOptions > {
+    return ( await useDb() ).tx( [ 'meta' ], 'readwrite', ( tx, done ) => {
+      const store = tx.objectStore( 'meta' ), request = store.get( 'options' );
+
+      request.onsuccess = () => {
+        const options = this.normalize( { ...this.parse( request.result?.value ), ...updates } );
+        const write = store.put( { key: 'options', value: JSON.stringify( options ) } );
+        write.onsuccess = () => done( options );
+      };
     } );
   }
 }
