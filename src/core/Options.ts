@@ -31,9 +31,11 @@ export class Options {
   }
 
   private static parse ( value?: string ) : Partial< TrackerOptions > {
-    try { return value ? JSON.parse( value ) : {} }
-    catch { return {} }
-  }
+  try {
+    const parsed: unknown = value ? JSON.parse( value ) : {};
+    return parsed && typeof parsed === 'object' && ! Array.isArray( parsed ) ? parsed as Partial< TrackerOptions > : {};
+  } catch { return {} }
+}
 
   public static async get () : Promise< TrackerOptions > {
     return tx( [ 'meta' ], 'readonly', ( tx, done ) => {
