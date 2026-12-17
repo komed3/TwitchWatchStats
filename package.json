@@ -11,6 +11,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/firefox-webext-browser": "^143.0.1",
     "esbuild": "^0.28.2",
+    "lightningcss": "^1.33.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
