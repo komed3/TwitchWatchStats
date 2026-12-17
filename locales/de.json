@@ -1,17 +1,17 @@
 {
-  "navImportExport": {
+  "importExport": {
     "message": "Import / Export"
   },
-  "navOverview": {
+  "overview": {
     "message": "Übersicht"
   },
-  "navPeriods": {
+  "periods": {
     "message": "Zeiträume"
   },
-  "navSettings": {
+  "settings": {
     "message": "Einstellungen"
   },
-  "navStreamers": {
+  "streamers": {
     "message": "Streamer"
   },
   "version": {
