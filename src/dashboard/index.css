@@ -1,2 +1,20 @@
 @import 'tailwindcss' source(none);
 @source './';
+
+
+
+@theme {
+  --font-sans: 'Inter', system-ui, 'Arial', sans-serif;
+  --font-mono: 'Fira Code', 'Consolas', monospace;
+  --color-accent: #6441a5;
+}
+
+@layer base {
+  html, body {
+    @apply font-sans text-zinc-900 dark:text-zinc-100;
+  }
+
+  a, button, select {
+    @apply cursor-pointer;
+  }
+}
