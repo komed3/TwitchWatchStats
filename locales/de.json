@@ -13,8 +13,5 @@
   },
   "streamers": {
     "message": "Streamer"
-  },
-  "version": {
-    "message": "Version"
   }
 }
