@@ -52,5 +52,38 @@ export class Twitch {
     return { type: 'channel', login };
   }
 
+  private readUserState ( value: unknown, login: string ) : TwitchUserState | null {
+    try {
+      if ( ! value || typeof value !== 'object' ) return null;
+
+      const props = value as Record< string, unknown >;
+      const data = ( props.value as Record< string, unknown > | undefined )?.data as Record< string, unknown > | undefined;
+      const user = data?.user as Record< string, unknown > | undefined;
+      if ( ! user || typeof user !== 'object' ) return null;
+
+      const { login: userLogin, id, displayName } = user;
+      if ( typeof userLogin !== 'string' || userLogin.toLowerCase() !== login ) return null;
+      if ( id == null || ! /^\d+$/.test( String( id ) ) ) return null;
+      if ( typeof displayName !== 'string' || ! displayName.trim() ) return null;
+
+      const identity: StreamerIdentity = { twitchId: String( id ), login: userLogin, displayName };
+      let channelStatus: ChannelStatus = 'unknown', streamId: string | null = null;
+
+      if ( Object.prototype.hasOwnProperty.call( user, 'stream' ) ) {
+        const stream = user.stream;
+
+        if ( stream === null ) channelStatus = 'offline';
+        else if ( stream && typeof stream === 'object' ) {
+          const id = ( stream as Record< string, unknown > ).id;
+          if ( id != null && /^\d+$/.test( String( id ) ) ) channelStatus = 'live', streamId = String( id );
+        }
+      }
+
+      return { identity, channelStatus, streamId };
+    } catch {
+      return null;
+    }
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
