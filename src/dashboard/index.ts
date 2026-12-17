@@ -1,4 +1,4 @@
-import { createElement, icons } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, Settings, Users } from 'lucide';
 import { t } from './utils';
 
 
@@ -8,11 +8,11 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 // --- const ---
 
 const pages = [
-  { id: 'overview', label: 'overview', icon: icons.LayoutDashboard },
-  { id: 'periods', label: 'periods', icon: icons.ChartPie },
-  { id: 'streamers', label: 'streamers', icon: icons.Users },
-  { id: 'import-export', label: 'importExport', icon: icons.Database },
-  { id: 'settings', label: 'settings', icon: icons.Settings }
+  { id: 'overview', label: 'overview', icon: LayoutDashboard },
+  { id: 'periods', label: 'periods', icon: ChartPie },
+  { id: 'streamers', label: 'streamers', icon: Users },
+  { id: 'import-export', label: 'importExport', icon: Database },
+  { id: 'settings', label: 'settings', icon: Settings }
 ];
 
 
