@@ -163,5 +163,10 @@ export class Twitch {
     return channelStatus;
   }
 
+  private getPlayerStatus ( video: HTMLVideoElement | null ) : PlayerStatus {
+    return video ? video.ended ? 'ended' : video.paused ? 'paused' : video.seeking ? 'seeking' :
+      video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA ? 'waiting' : 'playing' : 'absent';
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
