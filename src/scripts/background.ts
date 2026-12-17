@@ -21,6 +21,7 @@ browser.tabs.onRemoved.addListener( tabId => void Tracker.update( tabId, null ) 
 browser.webNavigation.onCommitted.addListener( ( { frameId, tabId } ) => frameId === 0 && tabId >= 0 && void Tracker.update( tabId, null ) );
 browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: CLEANUP_INTERVAL / 60000 } );
 browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
+browser.action.onClicked.addListener( () => browser.tabs.create( { url: browser.runtime.getURL( 'dashboard.html' ) } ) );
 
 Object.assign( globalThis, { aggregate, cleanup, exportDb, importDb } );
 
