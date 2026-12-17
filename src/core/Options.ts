@@ -34,4 +34,13 @@ export class Options {
     try { return value ? JSON.parse( value ) : {} }
     catch { return {} }
   }
+
+  public static async get () : Promise< TrackerOptions > {
+    const db = await useDb();
+
+    return db.tx( [ 'meta' ], 'readonly', ( tx, done ) => {
+      const request = tx.objectStore( 'meta' ).get( 'options' );
+      request.onsuccess = () => done( this.normalize( this.parse( request.result?.value ) ) );
+    } );
+  }
 }
