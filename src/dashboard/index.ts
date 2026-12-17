@@ -5,7 +5,7 @@ import { t } from './utils';
 document.documentElement.lang = browser.i18n.getUILanguage();
 
 
-// --- pages ---
+// --- const ---
 
 const pages = [
   { id: 'overview', label: 'overview', icon: icons.LayoutDashboard },
@@ -14,8 +14,6 @@ const pages = [
   { id: 'import-export', label: 'importExport', icon: icons.Database },
   { id: 'settings', label: 'settings', icon: icons.Settings }
 ];
-
-const getPage = () => pages.find( ( { id } ) => id === location.hash.slice( 1 ) )?.id || 'overview';
 
 
 // --- app ---
@@ -30,10 +28,7 @@ app.innerHTML = `
 
       <nav class="flex-1 flex flex-col gap-1">
         ${ pages.map( ( { id, label, icon } ) => `
-          <a href="#${ id }" data-page="${ id }" class="
-            ${ id === getPage() ? 'text-white bg-accent/50' : '' } flex items-center gap-3 px-3 py-2.5
-            text-sm font-medium rounded-lg transition-colors hover:bg-accent/30
-          ">
+          <a href="#${ id }" data-page="${ id }" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors hover:bg-accent/30">
             ${ createElement( icon, { size: 20 } ).outerHTML }
             <span>${ t( label ) }</span>
           </a>
@@ -52,9 +47,12 @@ app.innerHTML = `
 // --- event listener ---
 
 window.addEventListener( 'hashchange', () => {
-  const page = getPage();
+  const page = location.hash.slice( 1 ) || 'overview';
 
-  app.querySelectorAll( '[data-page]' ).forEach( link => link.classList.toggle(
-    'bg-accent/10', ( link as HTMLAnchorElement ).dataset.page === page
-  ) );
+  app.querySelectorAll( '[data-page]' ).forEach( link => {
+    const active = ( link as HTMLAnchorElement ).dataset.page === page;
+
+    link.classList.toggle( 'bg-accent', active );
+    link.classList.toggle( 'text-white', active );
+  } );
 } );
