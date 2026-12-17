@@ -1,5 +1,5 @@
 import type { TrackerOptionEntries, TrackerOptions, TrackerOptionUpdates } from '../types/options';
-import { useDb } from './Database';
+import { tx } from './Database';
 
 
 export const DEFAULT_OPTIONS = {
@@ -36,18 +36,18 @@ export class Options {
   }
 
   public static async get () : Promise< TrackerOptions > {
-    return ( await useDb() ).tx( [ 'meta' ], 'readonly', ( tx, done ) => {
+    return tx( [ 'meta' ], 'readonly', ( tx, done ) => {
       const request = tx.objectStore( 'meta' ).get( 'options' );
-      request.onsuccess = () => done( this.normalize( this.parse( request.result?.value ) ) );
+      request.onsuccess = () => done( Options.normalize( Options.parse( request.result?.value ) ) );
     } );
   }
 
   public static async set ( updates: TrackerOptionUpdates ) : Promise< TrackerOptions > {
-    return ( await useDb() ).tx( [ 'meta' ], 'readwrite', ( tx, done ) => {
+    return tx( [ 'meta' ], 'readwrite', ( tx, done ) => {
       const store = tx.objectStore( 'meta' ), request = store.get( 'options' );
 
       request.onsuccess = () => {
-        const options = this.normalize( { ...this.parse( request.result?.value ), ...updates } );
+        const options = Options.normalize( { ...Options.parse( request.result?.value ), ...updates } );
         const write = store.put( { key: 'options', value: JSON.stringify( options ) } );
         write.onsuccess = () => done( options );
       };
