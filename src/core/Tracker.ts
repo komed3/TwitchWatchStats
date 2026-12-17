@@ -2,7 +2,7 @@ import type { WatchInterval } from '../types/database';
 import type { TrackerAction } from '../types/tracker';
 import type { TwitchPageState } from '../types/twitch';
 import { CHECKPOINT_MAX_AGE, INTERVAL_REUSE_WINDOW } from './const';
-import { useDb } from './Database';
+import { tx } from './Database';
 
 
 export class Tracker {
@@ -39,7 +39,7 @@ export class Tracker {
   }
 
   private static async transaction ( action: TrackerAction ) : Promise< void > {
-    return ( await useDb() ).tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
+    return tx( [ 'streamers', 'intervals', 'activeTabs' ], 'readwrite', ( tx, done ) => {
       const streamerStore = tx.objectStore( 'streamers' ), streamers = streamerStore.getAll();
       const intervalStore = tx.objectStore( 'intervals' ), intervals = intervalStore.getAll();
       const tabStore = tx.objectStore( 'activeTabs' ), tabs = tabStore.getAll();
