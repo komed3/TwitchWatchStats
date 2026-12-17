@@ -20,6 +20,7 @@ await build( {
   },
   outdir: dist,
   bundle: true,
+  treeShaking: true,
   format: 'iife',
   platform: 'browser',
   target: 'firefox140',
