@@ -46,7 +46,7 @@ app.innerHTML = `
 
 // --- event listener ---
 
-window.addEventListener( 'hashchange', () => {
+const updatePage = () => {
   const page = location.hash.slice( 1 ) || 'overview';
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
@@ -55,4 +55,7 @@ window.addEventListener( 'hashchange', () => {
     link.classList.toggle( 'bg-accent', active );
     link.classList.toggle( 'text-white', active );
   } );
-} );
+};
+
+updatePage();
+window.addEventListener( 'hashchange', updatePage );
