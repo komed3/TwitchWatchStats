@@ -237,5 +237,28 @@ export class Twitch {
     return element;
   }
 
+  private bindObservers () : void {
+    const nextRoot = this.getObserverRoot( this.player );
+    if ( this.root === nextRoot ) return;
+
+    this.playerObserver?.disconnect();
+    this.parentObserver?.disconnect();
+    this.root = nextRoot;
+    this.rootParent = this.root?.parentElement ?? null;
+
+    if ( this.root ) {
+      this.playerObserver = new MutationObserver( () => this.scheduleRefresh() );
+      this.playerObserver.observe( this.root, {
+        childList: true, subtree: true, attributes: true, characterData: true,
+        attributeFilter: [ 'data-a-target', 'class' ]
+      } );
+
+      if ( this.rootParent ) {
+        this.parentObserver = new MutationObserver( () => this.scheduleRefresh() );
+        this.parentObserver.observe( this.rootParent, { childList: true } );
+      }
+    }
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
