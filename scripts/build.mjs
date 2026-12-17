@@ -10,8 +10,6 @@ const dist = `${ root }/dist`;
 
 await rm( dist, { recursive: true, force: true } );
 await mkdir( `${ dist }/assets`, { recursive: true } );
-await mkdir( `${ dist }/_locales/en`, { recursive: true } );
-await mkdir( `${ dist }/_locales/de`, { recursive: true } );
 
 
 await build( {
@@ -37,7 +35,11 @@ await copyFile( `${ root }/src/dashboard/index.css`, `${ dist }/dashboard.css` )
 await copyFile( `${ root }/assets/tws.svg`, `${ dist }/assets/tws.svg` );
 await copyFile( `${ root }/assets/tws.png`, `${ dist }/assets/tws.png` );
 
-await copyFile( `${ root }/locales/en.json`, `${ dist }/_locales/en/messages.json` );
-await copyFile( `${ root }/locales/de.json`, `${ dist }/_locales/de/messages.json` );
+
+for ( const locale of [ 'en', 'de' ] ) {
+  await mkdir( `${ dist }/_locales/${ locale }`, { recursive: true } );
+  await copyFile( `${ root }/locales/${ locale }.json`, `${ dist }/_locales/${ locale }/messages.json` );
+}
+
 
 console.log( 'Build completed.' );
