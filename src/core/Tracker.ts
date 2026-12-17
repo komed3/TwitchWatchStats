@@ -1,8 +1,8 @@
 import type { WatchInterval } from '../types/database';
 import type { TrackerAction } from '../types/tracker';
 import type { TwitchPageState } from '../types/twitch';
-import { CHECKPOINT_MAX_AGE, INTERVAL_REUSE_WINDOW } from './const';
 import { tx } from './Database';
+import { getOptions } from './Options';
 
 
 export class Tracker {
@@ -23,8 +23,8 @@ export class Tracker {
     } catch { return }
   }
 
-  private static closeInterval ( interval: WatchInterval, ts: number ) : void {
-    const end = ts - interval.checkpoint > CHECKPOINT_MAX_AGE ? interval.checkpoint : ts;
+  private static closeInterval ( interval: WatchInterval, ts: number, maxAge: number ) : void {
+    const end = ts - interval.checkpoint > maxAge ? interval.checkpoint : ts;
     interval.end = end, interval.checkpoint = end;
   }
 
@@ -33,9 +33,9 @@ export class Tracker {
       .sort( ( a, b ) => b.start - a.start )[ 0 ];
   }
 
-  private static getRecentInterval ( intervals: WatchInterval[], streamerId: number, ts: number ) : WatchInterval | undefined {
+  private static getRecentInterval ( intervals: WatchInterval[], streamerId: number, ts: number, reuseWindow: number ) : WatchInterval | undefined {
     return intervals.filter( item => item.streamerId === streamerId && item.end !== undefined && ts >= item.end &&
-      ts - item.end <= INTERVAL_REUSE_WINDOW ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
+      ts - item.end <= reuseWindow ).sort( ( a, b ) => ( b.end ?? 0 ) - ( a.end ?? 0 ) )[ 0 ];
   }
 
   private static async transaction ( action: TrackerAction ) : Promise< void > {
@@ -57,7 +57,8 @@ export class Tracker {
   }
 
   public static async update ( tabId: number, state: TwitchPageState | null ) : Promise< void > {
-    const ts = Date.now(), online = this.isOnline( state );
+    const { checkpointInterval, checkpointTolerance, intervalReuseWindow } = await getOptions();
+    const maxAge = checkpointInterval + checkpointTolerance, ts = Date.now(), online = this.isOnline( state );
 
     return this.transaction( ( { streamers, intervals, tabs, streamerStore, intervalStore, tabStore }, done ) => {
       const apply = ( streamerId?: number ) => {
@@ -69,15 +70,15 @@ export class Tracker {
           if ( tabs.some( tab => tab.tabId !== tabId && tab.streamerId === id ) ) return;
 
           const interval = this.getOpenInterval( intervals, id );
-          if ( interval ) this.closeInterval( interval, ts ), intervalStore.put( interval );
+          if ( interval ) this.closeInterval( interval, ts, maxAge ), intervalStore.put( interval );
         } );
 
         if ( ! online || streamerId === undefined ) { done(); return }
         tabStore.put( { tabId, streamerId } );
         let interval = this.getOpenInterval( intervals, streamerId );
 
-        if ( interval && ts - interval.checkpoint > CHECKPOINT_MAX_AGE ) {
-          this.closeInterval( interval, ts );
+        if ( interval && ts - interval.checkpoint > maxAge ) {
+          this.closeInterval( interval, ts, maxAge );
           intervalStore.put( interval );
           interval = undefined;
         }
@@ -90,7 +91,7 @@ export class Tracker {
           return;
         }
 
-        const recent = this.getRecentInterval( intervals, streamerId, ts );
+        const recent = this.getRecentInterval( intervals, streamerId, ts, intervalReuseWindow );
         if ( recent ) recent.end = undefined, recent.checkpoint = ts, intervalStore.put( recent );
         else intervalStore.add( { streamerId, start: ts, checkpoint: ts } );
 
@@ -122,7 +123,9 @@ export class Tracker {
   }
 
   public static async cleanup () : Promise< void > {
-    const ts = Date.now(), browserTabs = await browser.tabs.query( {} );
+    const { checkpointInterval, checkpointTolerance } = await getOptions();
+    const maxAge = checkpointInterval + checkpointTolerance, ts = Date.now();
+    const browserTabs = await browser.tabs.query( {} );
     const tabLogins = new Map< number, string >();
 
     browserTabs.forEach( ( { id, url } ) => {
@@ -146,7 +149,7 @@ export class Tracker {
       const activeStreamers = new Set( activeTabs.map( ( { streamerId } ) => streamerId ) );
 
       tabs.forEach( ( { tabId } ) => ! activeTabIds.has( tabId ) && tabStore.delete( tabId ) );
-      intervals.forEach( i => i.end === undefined && ( ts - i.checkpoint > CHECKPOINT_MAX_AGE ||
+      intervals.forEach( i => i.end === undefined && ( ts - i.checkpoint > maxAge ||
         ! activeStreamers.has( i.streamerId ) ) && intervalStore.put( { ...i, end: i.checkpoint } ) );
 
       done();
