@@ -168,5 +168,9 @@ export class Twitch {
       video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA ? 'waiting' : 'playing' : 'absent';
   }
 
+  private getConnectionStatus ( video: HTMLVideoElement | null, playerStatus: PlayerStatus ) : ConnectionStatus {
+    return video ? video.error ? 'disrupted' : playerStatus === 'playing' ? 'stable' : 'unknown' : 'unknown';
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
