@@ -3,6 +3,12 @@
   "name": "Twitch Watch Stats",
   "version": "0.1.0",
   "description": "Track Twitch livestream watch time across multiple tabs and explore detailed statistics.",
+  "author": "komed3 (Paul Köhler)",
+  "developer": {
+    "name": "komed3 (Paul Köhler)",
+    "url": "https://komed3.de"
+  },
+  "homepage_url": "https://github.com/komed3/TwitchWatchStats",
   "icons": {
     "48": "assets/tws.svg",
     "96": "assets/tws.svg"
