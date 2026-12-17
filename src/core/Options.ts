@@ -19,7 +19,7 @@ const OPTION_LIMITS = {
 
 
 export class Options {
-   private static normalize ( values: Partial< TrackerOptions > ) : TrackerOptions {
+  private static normalize ( values: Partial< TrackerOptions > ) : TrackerOptions {
     return Object.fromEntries( ( Object.entries( DEFAULT_OPTIONS ) as TrackerOptionEntries ).map(
       ( [ key, fb ] ) => {
         const value = values[ key ], [ min, max ] = OPTION_LIMITS[ key ];
