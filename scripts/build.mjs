@@ -16,7 +16,7 @@ await build( {
   entryPoints: {
     background: 'src/scripts/background.ts',
     content: 'src/scripts/content.ts',
-    dashboard: 'src/dashboard/dashboard.ts'
+    dashboard: 'src/dashboard/index.ts'
   },
   outdir: dist,
   bundle: true,
