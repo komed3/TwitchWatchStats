@@ -19,9 +19,8 @@ if ( ! app ) throw new Error( 'Dashboard app container not found.' );
 
 app.innerHTML = `
   <aside class="fixed inset-y-0 left-0 z-10 flex flex-col w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
-    <div class="flex items-center gap-4 px-2">
-      <img src="assets/tws.svg" class="shrink-0 size-10" alt="" />
-      <span class="text-lg font-bold leading-tight tracking-tighter">TWS</span>
+    <div class="p-3">
+      <img src="assets/tws.svg" class="shrink-0 h-10" alt="" />
     </div>
 
     <nav class="flex flex-col gap-1 mt-10">
@@ -31,7 +30,7 @@ app.innerHTML = `
           data-page="${ id }"
           class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950 rounded-lg transition-colors"
         >
-          ${ createElement( icon, { size: 20, strokeWidth: 1.8 } ).outerHTML }
+          ${ createElement( icon, { size: 20 } ).outerHTML }
           <span>${ t( label ) }</span>
         </a>
       ` ).join( '' ) }
