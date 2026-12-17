@@ -85,5 +85,66 @@ export class Twitch {
     }
   }
 
+  private getChannelState ( player: HTMLElement, login: string ) : TwitchChannelState {
+    const candidates: TwitchUserState[] = [], visited = new WeakSet< object >();
+    let element: HTMLElement | null = player;
+
+    for ( let level = 0; element && level <= 10; level++, element = element.parentElement ) {
+      let pageElement: HTMLElement;
+      try { pageElement = ( element as TwitchElement ).wrappedJSObject ?? element }
+      catch { continue }
+
+      let keys: string[];
+      try { keys = Object.keys( pageElement ) }
+      catch { continue }
+
+      for ( const key of keys ) {
+        if ( ! key.startsWith( '__reactFiber$' ) && ! key.startsWith( '__reactProps$' ) ) continue;
+
+        let root: unknown;
+        try { root = ( pageElement as unknown as Record< string, unknown > )[ key ] }
+        catch { continue }
+
+        if ( ! root || typeof root !== 'object' ) continue;
+
+        if ( key.startsWith( '__reactProps$' ) ) {
+          const candidate = this.readUserState( root, login );
+          if ( candidate ) candidates.push( candidate );
+          continue;
+        }
+
+        let fiber = root as ReactFiber | null;
+
+        for ( let depth = 0; fiber && depth < 12; depth++, fiber = fiber.return ?? null ) {
+          if ( visited.has( fiber ) ) continue;
+          visited.add( fiber );
+
+          const pending = this.readUserState( fiber.pendingProps, login );
+          if ( pending ) candidates.push( pending );
+
+          const memoized = this.readUserState( fiber.memoizedProps, login );
+          if ( memoized ) candidates.push( memoized );
+        }
+      }
+    }
+
+    if ( ! candidates.length ) return { streamer: null, channelStatus: 'unknown', streamId: null };
+
+    const identities = new Set( candidates.map( ( { identity } ) =>
+      `${ identity.twitchId }\0${ identity.login.toLowerCase() }\0${ identity.displayName }`
+    ) );
+
+    if ( identities.size !== 1 ) return { streamer: null, channelStatus: 'unknown', streamId: null };
+
+    const streamer = candidates[ 0 ].identity, knownStates = new Set( candidates
+      .filter( ( { channelStatus } ) => channelStatus !== 'unknown' )
+      .map( ( { channelStatus, streamId } ) => `${ channelStatus }\0${ streamId ?? '' }` ) );
+
+    if ( knownStates.size !== 1 ) return { streamer, channelStatus: 'unknown', streamId: null };
+
+    const { channelStatus, streamId } = candidates.find( ( { channelStatus } ) => channelStatus !== 'unknown' )!;
+    return { streamer, channelStatus, streamId };
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
