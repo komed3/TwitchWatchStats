@@ -2,7 +2,6 @@ import type {
   ChannelStatus, ConnectionStatus, PlayerStatus, ReactFiber, StreamerIdentity, TwitchChannelState,
   TwitchElement, TwitchPageInfo, TwitchPageState, TwitchPageStateListener, TwitchUserState
 } from '../types/twitch';
-import { CHECKPOINT_INTERVAL } from './const';
 
 
 const PLAYER_SELECTOR = '[data-a-target="video-player"]';
@@ -260,7 +259,10 @@ export class Twitch {
       this.parentObserver.observe( element, { childList: true } );
   }
 
-  public constructor ( private readonly action: TwitchPageStateListener ) {}
+  public constructor (
+    private readonly action: TwitchPageStateListener,
+    private readonly checkpointInterval: number
+  ) {}
 
   public start () : void {
     if ( this.stopped || this.timer ) return;
@@ -270,7 +272,7 @@ export class Twitch {
     this.bindObservers();
     this.refresh();
 
-    this.timer = window.setInterval( () => this.refresh( true ), CHECKPOINT_INTERVAL );
+    this.timer = window.setInterval( () => this.refresh( true ), this.checkpointInterval );
   }
 
   public stop () : void {
@@ -288,8 +290,8 @@ export class Twitch {
 }
 
 
-export const observe = ( action: TwitchPageStateListener ) => {
-  const twitch = new Twitch( action );
+export const observe = ( action: TwitchPageStateListener, checkpointInterval: number ) => {
+  const twitch = new Twitch( action, checkpointInterval );
   twitch.start();
 
   return () => twitch.stop();
