@@ -26,7 +26,11 @@ void getOptions().then( ( { cleanupInterval } ) =>
   browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: cleanupInterval / 60000 } )
 );
 
-Object.assign( globalThis, { TWS: { aggregate, cleanup, exportDb, importDb, getOptions, setOptions } } );
-
-
 void cleanup();
+
+
+Object.assign( globalThis, { TWS: {
+  aggregate, cleanup, exportDb, importDb, getOptions, setOptions,
+  reload: () => browser.runtime.reload(),
+  info: () => browser.runtime.getManifest()
+} } );
