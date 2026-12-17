@@ -11,8 +11,8 @@
   },
   "homepage_url": "https://github.com/komed3/TwitchWatchStats",
   "icons": {
-    "48": "assets/logo.svg",
-    "96": "assets/logo.svg"
+    "48": "assets/tws.svg",
+    "96": "assets/tws.svg"
   },
   "browser_specific_settings": {
     "gecko": {
@@ -29,8 +29,8 @@
   "action": {
     "default_title": "Twitch Watch Stats",
     "default_icon": {
-      "16": "assets/logo.svg",
-      "32": "assets/logo.svg"
+      "16": "assets/tws.svg",
+      "32": "assets/tws.svg"
     }
   },
   "background": {
