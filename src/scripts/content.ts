@@ -1,4 +1,4 @@
-import { DEFAULT_OPTIONS } from '../core/Options';
+import { DEFAULT_OPTIONS } from '../core/const';
 import { observe } from '../core/Twitch';
 import type { TrackerOptions } from '../types/options';
 
