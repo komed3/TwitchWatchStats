@@ -19,13 +19,10 @@ browser.runtime.onMessage.addListener( ( message: unknown, { tab, frameId } ) =>
 
 browser.tabs.onRemoved.addListener( tabId => void Tracker.update( tabId, null ) );
 browser.webNavigation.onCommitted.addListener( ( { frameId, tabId } ) => frameId === 0 && tabId >= 0 && void Tracker.update( tabId, null ) );
-browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
 browser.action.onClicked.addListener( () => browser.tabs.create( { url: browser.runtime.getURL( 'dashboard.html' ) } ) );
+browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
 
-void getOptions().then( ( { cleanupInterval } ) =>
-  browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: cleanupInterval / 60000 } )
-);
-
+void getOptions().then( ( { cleanupInterval } ) => browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: cleanupInterval / 60000 } ) );
 void cleanup();
 
 
