@@ -66,7 +66,6 @@ export interface DatabaseExport {
 
 export interface IDatabase {
   // Lifecycle
-  init () : Promise< void >;
   open () : Promise< void >;
   close () : Promise< void >;
 

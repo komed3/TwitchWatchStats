@@ -47,10 +47,6 @@ export class Database implements IDatabase {
 
   // --- Lifecycle ---
 
-  public async init () : Promise< void > {
-    return this.open();
-  }
-
   public open () : Promise< void > {
     if ( this.db ) return Promise.resolve();
     if ( this.opening ) return this.opening;
