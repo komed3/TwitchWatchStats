@@ -1,4 +1,4 @@
-import type { TrackerOptions, TrackerOptionUpdates } from '../types/options';
+import type { TrackerOptionEntries, TrackerOptions, TrackerOptionUpdates } from '../types/options';
 import { useDb } from './Database';
 
 
@@ -18,4 +18,15 @@ const OPTION_LIMITS = {
 } as const;
 
 
-export class Options {}
+export class Options {
+   private static normalize ( values: Partial< TrackerOptions > ) : TrackerOptions {
+    return Object.fromEntries( ( Object.entries( DEFAULT_OPTIONS ) as TrackerOptionEntries ).map(
+      ( [ key, fb ] ) => {
+        const value = values[ key ], [ min, max ] = OPTION_LIMITS[ key ];
+
+        return [ key, typeof value === 'number' && Number.isFinite( value ) ?
+          Math.min( max, Math.max( min, Math.round( value ) ) ) : fb ];
+      }
+    ) ) as unknown as TrackerOptions;
+  }
+}
