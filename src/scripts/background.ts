@@ -24,7 +24,7 @@ browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: CLEANUP_INTERVAL / 6000
 browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && void cleanup() );
 browser.action.onClicked.addListener( () => browser.tabs.create( { url: browser.runtime.getURL( 'dashboard.html' ) } ) );
 
-Object.assign( globalThis, { aggregate, cleanup, exportDb, importDb, getOptions, setOptions } );
+Object.assign( globalThis, { TWS: { aggregate, cleanup, exportDb, importDb, getOptions, setOptions } } );
 
 
 void cleanup();
