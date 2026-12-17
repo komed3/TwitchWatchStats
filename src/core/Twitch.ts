@@ -224,5 +224,13 @@ export class Twitch {
     this.frame = requestAnimationFrame( () => { this.frame = 0; this.refresh() } );
   };
 
+  private onVideoChange = () : void => this.scheduleRefresh();
+
+  private bindVideo ( next: HTMLVideoElement | null ) : void {
+    if ( this.video === next ) return;
+    if ( this.video ) for ( const event of VIDEO_EVENTS ) this.video.removeEventListener( event, this.onVideoChange );
+    if ( this.video = next ) for ( const event of VIDEO_EVENTS ) this.video.addEventListener( event, this.onVideoChange );
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
