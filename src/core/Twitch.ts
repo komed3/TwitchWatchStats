@@ -232,5 +232,10 @@ export class Twitch {
     if ( this.video = next ) for ( const event of VIDEO_EVENTS ) this.video.addEventListener( event, this.onVideoChange );
   }
 
+  private getObserverRoot ( element: HTMLElement | null ) : HTMLElement | null {
+    for ( let level = 0; element?.parentElement && level < 5; level++ ) element = element.parentElement;
+    return element;
+  }
+
   public constructor ( private readonly action: TwitchPageStateListener ) {}
 }
