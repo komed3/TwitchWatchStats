@@ -1,1 +1,32 @@
-{}
+{
+  "dashboardEyebrow": {
+    "message": "Your Twitch activity"
+  },
+  "dashboardPlaceholder": {
+    "message": "Your watch statistics will appear here."
+  },
+  "extensionName": {
+    "message": "Twitch Watch Stats"
+  },
+  "navImportExport": {
+    "message": "Import / Export"
+  },
+  "navOverview": {
+    "message": "Overview"
+  },
+  "navPeriods": {
+    "message": "Time periods"
+  },
+  "navSettings": {
+    "message": "Settings"
+  },
+  "navStreamers": {
+    "message": "Streamers"
+  },
+  "sidebarNavigation": {
+    "message": "Main navigation"
+  },
+  "version": {
+    "message": "Version"
+  }
+}
