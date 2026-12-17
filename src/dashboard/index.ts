@@ -12,3 +12,7 @@ const pages = [
 
 const app = document.querySelector( '#app' );
 if ( ! app ) throw new Error( 'Dashboard app container not found.' );
+
+
+document.documentElement.lang = browser.i18n.getUILanguage();
+document.title = t( 'extensionName' );
