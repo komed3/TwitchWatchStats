@@ -1,3 +1,6 @@
+import type { ActiveTab, DatabaseTransaction, Streamer, WatchInterval } from './database';
+
+
 export type TrackerAction = (
   data: {
     streamers: Streamer[];
