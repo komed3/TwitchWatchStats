@@ -35,9 +35,9 @@ app.innerHTML = `
         ` ).join( '' ) }
       </nav>
 
-      <footer class="shrink-0 mt-auto px-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-        <span class="block text-xs text-zinc-500">Twitch Watch Stats</span>
-        <span class="block mt-1 text-xs font-medium">v${ browser.runtime.getManifest().version }</span>
+      <footer class="shrink-0 mt-auto px-2 pt-4 text-xs border-t border-zinc-200 dark:border-zinc-800">
+        <span class="block mb-0.5 text-zinc-500">Twitch Watch Stats</span>
+        <span class="block font-medium">v${ browser.runtime.getManifest().version }</span>
       </footer>
     </aside>
   </div>
