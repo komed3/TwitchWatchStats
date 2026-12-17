@@ -27,9 +27,9 @@ export class Twitch {
   private root: HTMLElement | null = null;
   private rootParent: HTMLElement | null = null;
   private state: TwitchPageState | null = null;
-  private frame = 0;
-  private timer = 0;
-  private stopped = false;
+  private frame: number = 0;
+  private timer: number = 0;
+  private stopped: boolean = false;
   private playerObserver: MutationObserver | null = null;
   private parentObserver: MutationObserver | null = null;
 
@@ -261,4 +261,15 @@ export class Twitch {
   }
 
   public constructor ( private readonly action: TwitchPageStateListener ) {}
+
+  public start () : void {
+    if ( this.stopped || this.timer ) return;
+
+    this.player = this.findPlayer();
+    this.bindVideo( this.player?.querySelector< HTMLVideoElement >( 'video' ) ?? null );
+    this.bindObservers();
+    this.refresh();
+
+    this.timer = window.setInterval( () => this.refresh( true ), CHECKPOINT_INTERVAL );
+  }
 }
