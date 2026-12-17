@@ -5,5 +5,5 @@ console.info( 'Twitch Watch Stats: Observer started.' );
 
 observe( state => {
   browser.runtime.sendMessage( state );
-  console.info( 'Twitch Watch Stats:', state );
+  console.debug( 'Twitch Watch Stats:', state );
 } );
