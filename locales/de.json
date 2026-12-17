@@ -1,13 +1,4 @@
 {
-  "dashboardEyebrow": {
-    "message": "Deine Twitch-Aktivität"
-  },
-  "dashboardPlaceholder": {
-    "message": "Deine Watchtime-Statistiken erscheinen hier."
-  },
-  "extensionName": {
-    "message": "Twitch Watch Stats"
-  },
   "navImportExport": {
     "message": "Import / Export"
   },
@@ -22,9 +13,6 @@
   },
   "navStreamers": {
     "message": "Streamer"
-  },
-  "sidebarNavigation": {
-    "message": "Hauptnavigation"
   },
   "version": {
     "message": "Version"
