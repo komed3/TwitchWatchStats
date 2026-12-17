@@ -7,9 +7,9 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 
 const pages = [
   { id: 'overview', label: 'navOverview', icon: icons.LayoutDashboard },
-  { id: 'periods', label: 'navPeriods', icon: icons.CalendarDays },
+  { id: 'periods', label: 'navPeriods', icon: icons.ChartPie },
   { id: 'streamers', label: 'navStreamers', icon: icons.Users },
-  { id: 'import-export', label: 'navImportExport', icon: icons.ArrowDownUp },
+  { id: 'import-export', label: 'navImportExport', icon: icons.Database },
   { id: 'settings', label: 'navSettings', icon: icons.Settings }
 ];
 
