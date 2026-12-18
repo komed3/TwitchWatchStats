@@ -53,4 +53,8 @@ export const useDashboard = ( site: HTMLElement ) => {
     listeners.add( callback );
     return () => listeners.delete( callback );
   };
+
+  const update = () => void refresh().catch( err => console.error( 'Twitch Watch Stats: Could not refresh dashboard.', err ) );
+  button.addEventListener( 'click', update );
+  window.setInterval( update, 30 * 60 * 1000 );
 };
