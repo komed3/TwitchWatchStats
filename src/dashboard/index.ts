@@ -29,7 +29,7 @@ if ( ! app ) throw new Error( 'Dashboard app container not found.' );
 
 app.innerHTML = `
   <div class="flex w-full h-screen overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-    <aside class="shrink-0 flex flex-col gap-8 w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
+    <aside class="shrink-0 flex flex-col gap-6 w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
       <div class="shrink-0 p-3"><img src="assets/tws.svg" class="h-10" alt="" /></div>
 
       <nav class="flex-1 flex flex-col gap-1">
@@ -47,18 +47,24 @@ app.innerHTML = `
       </footer>
     </aside>
 
-    <main id="#content" class="p-8 overflow-y-auto"></main>
+    <main id="content" class="p-8 overflow-y-auto"></main>
   </div>
 `;
+
+const content = app.querySelector< HTMLElement >( '#content' )!;
 
 
 // --- event listener ---
 
 const updatePage = () => {
-  const page = location.hash.slice( 1 ) || 'overview';
+  const hash = location.hash.slice( 1 ) || 'overview';
+  const page = pages.find( ( { id } ) => id === hash );
+  if ( ! page ) return;
+
+  content.innerHTML = page.view();
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
-    const active = ( link as HTMLAnchorElement ).dataset.page === page;
+    const active = ( link as HTMLAnchorElement ).dataset.page === hash;
 
     link.classList.toggle( 'bg-accent', active );
     link.classList.toggle( 'text-white', active );
@@ -66,5 +72,5 @@ const updatePage = () => {
   } );
 };
 
-updatePage();
 window.addEventListener( 'hashchange', updatePage );
+updatePage();
