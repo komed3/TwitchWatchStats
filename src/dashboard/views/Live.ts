@@ -2,6 +2,7 @@ import type { ActiveTab, Streamer, WatchInterval } from '../../types/database';
 import type { ViewContext } from '../../types/dashboard';
 import { Heading } from '../components/Heading';
 import { formatDuration, t } from '../utils';
+import { Panel } from '../components/Panel';
 
 
 export const Live = ( { dashboard, page }: ViewContext ) => {
@@ -25,7 +26,7 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
     <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       ${ streams.length ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
         const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
-      } ).join( '' ) : '' }
+      } ).join( '' ) : Panel( { content: `<p class="text-sm text-zinc-500">${ t( 'liveEmpty' ) }</p>` } ) }
     </div>
   `;
 };
