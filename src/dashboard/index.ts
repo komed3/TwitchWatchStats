@@ -14,6 +14,8 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 
 // --- const ---
 
+const manifest = browser.runtime.getManifest();
+
 const pages = [
   { id: 'overview', label: 'overview', icon: LayoutDashboard, view: overview },
   { id: 'periods', label: 'periods', icon: ChartPie, view: periods },
@@ -44,7 +46,7 @@ app.innerHTML = `
 
       <footer class="shrink-0 mt-auto px-2 pt-4 text-xs border-t border-zinc-200 dark:border-zinc-800">
         <span class="block mb-0.5 text-zinc-500">Twitch Watch Stats</span>
-        <span class="block font-medium">v${ browser.runtime.getManifest().version }</span>
+        <span class="block font-medium">v${ manifest.version }</span>
       </footer>
     </aside>
 
@@ -64,7 +66,7 @@ const updatePage = () => {
   const page = pages.find( ( { id } ) => id === hash );
   if ( ! page ) return;
 
-  content.innerHTML = page.view( { site, content, aside, hash } );
+  content.innerHTML = page.view( { manifest, site, content, aside, hash } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
     const active = ( link as HTMLAnchorElement ).dataset.page === hash;
