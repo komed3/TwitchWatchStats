@@ -15,5 +15,5 @@ export interface DashboardPage {
   id: string;
   label: string;
   icon: IconNode;
-  view: View;
+  view: DashboardView;
 }
