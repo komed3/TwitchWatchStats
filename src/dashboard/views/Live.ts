@@ -25,11 +25,14 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
     ${ Heading( page ) }
 
     <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-      ${ streams.length ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
-        const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
+      ${ streams.length
+        ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
+          const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
 
-        return Panel( { content: '' } );
-      } ).join( '' ) : Empty( { text: t( 'liveEmpty' ) } ) }
+          return Panel( { content: '' } );
+        } ).join( '' )
+        : `<div class="xl:col-span-2">${ Empty( { text: t( 'liveEmpty' ) } ) }</div>`
+      }
     </div>
   `;
 };
