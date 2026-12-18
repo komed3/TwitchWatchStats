@@ -5,6 +5,7 @@ import { t } from '../utils';
 
 
 export const settings = ( { manifest, content }: DashboardViewProps ) => {
+  const fields = Object.keys( DEFAULT_OPTIONS ) as ( keyof typeof DEFAULT_OPTIONS )[];
   const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
 
   content.onsubmit = async e => {
@@ -12,7 +13,7 @@ export const settings = ( { manifest, content }: DashboardViewProps ) => {
     e.preventDefault();
 
     const form = e.target;
-    const update = Object.fromEntries( Object.keys( DEFAULT_OPTIONS ).map( key => [
+    const update = Object.fromEntries( fields.map( key => [
       key, Number( ( form.elements.namedItem( key ) as HTMLInputElement ).value ) * 1000
     ] ) );
 
@@ -24,6 +25,12 @@ export const settings = ( { manifest, content }: DashboardViewProps ) => {
       status.textContent = t( 'settingsSaveError' );
     }
   };
+
+  void getOptions().then( options => fields.forEach( key => {
+    const input = content.querySelector< HTMLInputElement >( `[name="${ key }"]` );
+    if ( input ) input.value = String( options[ key ] / 1000 );
+  } ) ).catch( err => console.error( 'Twitch Watch Stats: Could not load settings.', err ) );
+
 
   return `
     <div class="flex flex-col gap-6">
