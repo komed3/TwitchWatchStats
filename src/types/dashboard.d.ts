@@ -1,20 +1,18 @@
 import type { IconNode } from 'lucide';
-import type { DailyStats, Streamer, WatchInterval } from './database';
+import type { ActiveTab, DailyStats, Streamer, WatchInterval } from './database';
 
 
 export interface DashboardData {
   streamers: Streamer[];
   intervals: WatchInterval[];
+  activeTabs: ActiveTab[];
   dailyStats: DailyStats[];
 }
 
-export interface Dashboard {
+export interface Dashboard extends DashboardData {
   refresh: () => Promise< void >;
   onUpdate: ( callback: () => void ) => () => void;
   getStreamer: ( id: number ) => Streamer | undefined;
-  streamers: Streamer[];
-  intervals: WatchInterval[];
-  dailyStats: DailyStats[];
 }
 
 export interface PageContext {
