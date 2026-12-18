@@ -71,7 +71,7 @@ const aside = app.querySelector< HTMLElement >( 'aside' )!;
 const dashboard = useDashboard( site );
 
 
-// --- event listener ---
+// --- run ---
 
 const updatePage = () => {
   const hash = location.hash.slice( 1 ) || 'overview';
