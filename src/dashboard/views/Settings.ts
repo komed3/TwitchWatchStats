@@ -6,7 +6,7 @@ import { Heading } from '../components/Heading';
 import { t } from '../utils';
 
 
-export const Settings = ( { manifest, content, page }: ViewContext ) => {
+export const Settings = ( { manifest, page, content }: ViewContext ) => {
   const fields = Object.keys( DEFAULT_OPTIONS ) as Array< keyof typeof DEFAULT_OPTIONS >;
 
   content.onsubmit = async e => {

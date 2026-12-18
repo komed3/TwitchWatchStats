@@ -77,7 +77,7 @@ const updatePage = () => {
   if ( ! target ) return;
 
   const { view, ...page } = target;
-  content.innerHTML = view( { manifest, site, content, aside, hash, dashboard, page } );
+  content.innerHTML = view( { hash, manifest, dashboard, page, site, content, aside } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
     const active = ( link as HTMLAnchorElement ).dataset.page === hash;

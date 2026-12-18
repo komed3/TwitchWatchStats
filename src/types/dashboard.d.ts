@@ -23,13 +23,13 @@ export interface PageContext {
 }
 
 export interface ViewContext {
+  hash: string;
   manifest: browser._manifest.WebExtensionManifest;
+  dashboard: Dashboard;
+  page: PageContext;
   site: HTMLElement;
   content: HTMLElement;
   aside: HTMLElement;
-  hash: string;
-  dashboard: Dashboard;
-  page: PageContext;
 }
 
 export type DashboardView = ( props: ViewContext ) => string;
