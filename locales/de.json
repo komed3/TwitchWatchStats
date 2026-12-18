@@ -56,6 +56,9 @@
   "settings": {
     "message": "Einstellungen"
   },
+  "settingsDescription": {
+    "message": "Einige Änderungen erfordern möglicherweise einen Neustart des Browsers, damit sie wirksam werden."
+  },
   "settingsOptions": {
     "message": "Tracking-Optionen"
   },
