@@ -2,6 +2,7 @@ import { ChartPie, ClockFading, createElement, Database, LayoutDashboard, Loader
 
 import type { DashboardPage } from '../types/dashboard';
 import { t } from './utils';
+import { useDashboard } from './hooks/useDashboard';
 import { ImportExport } from './views/ImportExport';
 import { Overview } from './views/Overview';
 import { Periods } from './views/Periods';
@@ -66,6 +67,7 @@ app.innerHTML = `
 const site = app.querySelector< HTMLElement >( '#site' )!;
 const content = app.querySelector< HTMLElement >( '#content' )!;
 const aside = app.querySelector< HTMLElement >( 'aside' )!;
+const dashboard = useDashboard( site );
 
 
 // --- event listener ---
