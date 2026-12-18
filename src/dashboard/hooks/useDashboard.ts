@@ -1,6 +1,6 @@
 import { aggregate } from '../../core/Aggregator';
 import { tx } from '../../core/Database';
-import { DashboardData } from '../../types/dashboard';
+import type { DashboardData } from '../../types/dashboard';
 import type { DailyStats, Streamer, WatchInterval } from '../../types/database';
 
 
