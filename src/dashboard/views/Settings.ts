@@ -5,7 +5,7 @@ import type { TrackerOptions } from '../../types/options';
 import { t } from '../utils';
 
 
-export const settings = ( { manifest, content }: DashboardViewProps ) => {
+export const Settings = ( { manifest, content }: DashboardViewProps ) => {
   const fields = Object.keys( DEFAULT_OPTIONS ) as ( keyof typeof DEFAULT_OPTIONS )[];
 
   content.onsubmit = async e => {
