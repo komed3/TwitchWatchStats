@@ -1,7 +1,6 @@
 import { Save } from 'lucide';
 
-import { DEFAULT_OPTIONS, OPTION_LIMITS } from '../../core/const';
-import { getOptions, setOptions } from '../../core/Options';
+import { OPTION_LIMITS } from '../../core/const';
 import type { ViewContext } from '../../types/dashboard';
 import type { TrackerOptions } from '../../types/options';
 import { Button } from '../components/Button';
@@ -10,8 +9,8 @@ import { Panel } from '../components/Panel';
 import { t } from '../utils';
 
 
-export const Settings = ( { manifest, page, content }: ViewContext ) => {
-  const fields = Object.keys( DEFAULT_OPTIONS ) as Array< keyof typeof DEFAULT_OPTIONS >;
+export const Settings = ( { manifest, dashboard, page, content }: ViewContext ) => {
+  const fields = Object.entries( OPTION_LIMITS ) as Array< [ keyof typeof OPTION_LIMITS, [ number, number ] ] >;
 
   content.onsubmit = async e => {
     if ( ! ( e.target instanceof HTMLFormElement ) ) return;
@@ -19,28 +18,22 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
 
     const form = e.target;
     const button = form.querySelector< HTMLButtonElement >( '[type="submit"]' )!;
-    const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
-    const update = Object.fromEntries( fields.map( key => [
+    const update = Object.fromEntries( fields.map( ( [ key ] ) => [
       key, Number( ( form.elements.namedItem( key ) as HTMLInputElement ).value ) * 1000
     ] ) ) as Partial< TrackerOptions >;
 
     button.disabled = true;
 
     try {
-      await setOptions( update );
-      status.textContent = t( 'settingsSaved' );
+      await dashboard.updateOptions( update );
+      content.querySelector< HTMLOutputElement >( '#settings-status' )!.textContent = t( 'settingsSaved' );
     } catch ( err ) {
       console.error( 'Twitch Watch Stats: Could not save settings.', err );
-      status.textContent = t( 'settingsSaveError' );
+      content.querySelector< HTMLOutputElement >( '#settings-status' )!.textContent = t( 'settingsSaveError' );
     } finally {
       button.disabled = false;
     }
   };
-
-  void getOptions().then( options => fields.forEach( key => {
-    const input = content.querySelector< HTMLInputElement >( `[name="${ key }"]` );
-    if ( input ) input.value = String( options[ key ] / 1000 );
-  } ) ).catch( err => console.error( 'Twitch Watch Stats: Could not load settings.', err ) );
 
 
   return `
@@ -48,19 +41,19 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
 
     ${ Panel( { tag: 'form', title: 'settingsOptions', content: `
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        ${ fields.map( key => `
+        ${ fields.map( ( [ key, [ min, max ] ] ) => `
           <label class="block space-y-2">
             <span class="block text-sm font-medium">${ t( key ) }</span>
             <span class="block text-xs text-zinc-500">${ t( `${ key }Info` ) }</span>
 
             <input
-              name="${ key }" type="number" step="1" required value="${ DEFAULT_OPTIONS[ key ] / 1000 }"
-              min="${ OPTION_LIMITS[ key ][ 0 ] / 1000 }" max="${ OPTION_LIMITS[ key ][ 1 ] / 1000 }"
+              name="${ key }" type="number" step="1" required value="${ dashboard.options[ key ] / 1000 }"
+              min="${ min / 1000 }" max="${ max / 1000 }"
               class="w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md"
             />
 
             <span class="block text-xs text-zinc-500">
-              ${ OPTION_LIMITS[ key ][ 0 ] / 1000 }…${ OPTION_LIMITS[ key ][ 1 ] / 1000 } ${ t( 'seconds' ) }
+              ${ min / 1000 }…${ max / 1000 } ${ t( 'seconds' ) }
             </span>
           </label>
         ` ).join( '' ) }
