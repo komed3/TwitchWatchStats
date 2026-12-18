@@ -1,6 +1,45 @@
 {
+  "addonAuthor": {
+    "message": "Author"
+  },
+  "addonDeveloper": {
+    "message": "Developer website"
+  },
+  "addonInfo": {
+    "message": "Add-on information"
+  },
+  "addonRepository": {
+    "message": "Repository"
+  },
+  "addonVersion": {
+    "message": "Version"
+  },
+  "checkpointInterval": {
+    "message": "Checkpoint interval"
+  },
+  "checkpointIntervalInfo": {
+    "message": "Time between two checkpoints."
+  },
+  "checkpointTolerance": {
+    "message": "Checkpoint tolerance"
+  },
+  "checkpointToleranceInfo": {
+    "message": "Additional time before a missed checkpoint is considered stale."
+  },
+  "cleanupInterval": {
+    "message": "Cleanup interval"
+  },
+  "cleanupIntervalInfo": {
+    "message": "Time between cleanup runs."
+  },
   "importExport": {
     "message": "Import / Export"
+  },
+  "intervalReuseWindow": {
+    "message": "Interval reuse window"
+  },
+  "intervalReuseWindowInfo": {
+    "message": "Maximum interruption that still belongs to the same interval."
   },
   "overview": {
     "message": "Overview"
@@ -8,8 +47,23 @@
   "periods": {
     "message": "Time periods"
   },
+  "seconds": {
+    "message": "Seconds"
+  },
   "settings": {
     "message": "Settings"
+  },
+  "settingsOptions": {
+    "message": "Tracking options"
+  },
+  "settingsSave": {
+    "message": "Save"
+  },
+  "settingsSaved": {
+    "message": "Settings saved."
+  },
+  "settingsSaveError": {
+    "message": "Could not save settings."
   },
   "streamers": {
     "message": "Streamers"

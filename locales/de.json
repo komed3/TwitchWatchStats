@@ -1,6 +1,45 @@
 {
+  "addonAuthor": {
+    "message": "Autor"
+  },
+  "addonDeveloper": {
+    "message": "Entwickler-Website"
+  },
+  "addonInfo": {
+    "message": "Add-on-Informationen"
+  },
+  "addonRepository": {
+    "message": "Repository"
+  },
+  "addonVersion": {
+    "message": "Version"
+  },
+  "checkpointInterval": {
+    "message": "Checkpoint-Intervall"
+  },
+  "checkpointIntervalInfo": {
+    "message": "Zeit zwischen zwei Checkpoints."
+  },
+  "checkpointTolerance": {
+    "message": "Checkpoint-Toleranz"
+  },
+  "checkpointToleranceInfo": {
+    "message": "Zusätzliche Zeit, bevor ein ausgebliebener Checkpoint als veraltet gilt."
+  },
+  "cleanupInterval": {
+    "message": "Bereinigungsintervall"
+  },
+  "cleanupIntervalInfo": {
+    "message": "Zeit zwischen zwei Bereinigungsläufen."
+  },
   "importExport": {
     "message": "Import / Export"
+  },
+  "intervalReuseWindow": {
+    "message": "Intervall-Wiederverwendung"
+  },
+  "intervalReuseWindowInfo": {
+    "message": "Maximale Unterbrechung, die noch zum selben Intervall gehört."
   },
   "overview": {
     "message": "Übersicht"
@@ -8,8 +47,23 @@
   "periods": {
     "message": "Zeiträume"
   },
+  "seconds": {
+    "message": "Sekunden"
+  },
   "settings": {
     "message": "Einstellungen"
+  },
+  "settingsOptions": {
+    "message": "Tracking-Optionen"
+  },
+  "settingsSave": {
+    "message": "Speichern"
+  },
+  "settingsSaved": {
+    "message": "Einstellungen gespeichert."
+  },
+  "settingsSaveError": {
+    "message": "Einstellungen konnten nicht gespeichert werden."
   },
   "streamers": {
     "message": "Streamer"
