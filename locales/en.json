@@ -1,77 +1,27 @@
 {
-  "addonAuthor": {
-    "message": "Author"
-  },
-  "addonDeveloper": {
-    "message": "Developer website"
-  },
-  "addonInfo": {
-    "message": "Add-on information"
-  },
-  "addonRepository": {
-    "message": "Repository"
-  },
-  "addonVersion": {
-    "message": "Version"
-  },
-  "checkpointInterval": {
-    "message": "Checkpoint interval"
-  },
-  "checkpointIntervalInfo": {
-    "message": "Time between two checkpoints."
-  },
-  "checkpointTolerance": {
-    "message": "Checkpoint tolerance"
-  },
-  "checkpointToleranceInfo": {
-    "message": "Additional time before a missed checkpoint is considered stale."
-  },
-  "cleanupInterval": {
-    "message": "Cleanup interval"
-  },
-  "cleanupIntervalInfo": {
-    "message": "Time between cleanup runs."
-  },
-  "importExport": {
-    "message": "Import / Export"
-  },
-  "intervalReuseWindow": {
-    "message": "Interval reuse window"
-  },
-  "intervalReuseWindowInfo": {
-    "message": "Maximum interruption that still belongs to the same interval."
-  },
-  "overview": {
-    "message": "Overview"
-  },
-  "periods": {
-    "message": "Time periods"
-  },
-  "refresh": {
-    "message": "Refresh data"
-  },
-  "seconds": {
-    "message": "Seconds"
-  },
-  "settings": {
-    "message": "Settings"
-  },
-  "settingsDescription": {
-    "message": "Some changes may require a restart of the browser to take effect."
-  },
-  "settingsOptions": {
-    "message": "Tracking options"
-  },
-  "settingsSave": {
-    "message": "Save"
-  },
-  "settingsSaved": {
-    "message": "Settings saved."
-  },
-  "settingsSaveError": {
-    "message": "Could not save settings."
-  },
-  "streamers": {
-    "message": "Streamers"
-  }
+  "addonAuthor": "Author",
+  "addonDeveloper": "Developer website",
+  "addonInfo": "Add-on information",
+  "addonRepository": "Repository",
+  "addonVersion": "Version",
+  "checkpointInterval": "Checkpoint interval",
+  "checkpointIntervalInfo": "Time between two checkpoints.",
+  "checkpointTolerance": "Checkpoint tolerance",
+  "checkpointToleranceInfo": "Additional time before a missed checkpoint is considered stale.",
+  "cleanupInterval": "Cleanup interval",
+  "cleanupIntervalInfo": "Time between cleanup runs.",
+  "importExport": "Import / Export",
+  "intervalReuseWindow": "Interval reuse window",
+  "intervalReuseWindowInfo": "Maximum interruption that still belongs to the same interval.",
+  "overview": "Overview",
+  "periods": "Time periods",
+  "refresh": "Refresh data",
+  "seconds": "Seconds",
+  "settings": "Settings",
+  "settingsDescription": "Some changes may require a restart of the browser to take effect.",
+  "settingsOptions": "Tracking options",
+  "settingsSave": "Save",
+  "settingsSaved": "Settings saved.",
+  "settingsSaveError": "Could not save settings.",
+  "streamers": "Streamers"
 }
