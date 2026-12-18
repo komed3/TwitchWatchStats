@@ -1,4 +1,4 @@
-import { ChartPie, createElement, Database, LayoutDashboard, LoaderCircle, RotateCcw, Settings as SettingsIcon, Users } from 'lucide';
+import { ChartPie, ClockFading, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { t } from './utils';
@@ -48,7 +48,7 @@ app.innerHTML = `
         group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-accent rounded-lg
         disabled:pointer-events-none disabled:opacity-60
       ">
-        ${ createElement( RotateCcw, { size: 20, class: 'group-disabled:hidden' } ).outerHTML }
+        ${ createElement( ClockFading, { size: 20, class: 'group-disabled:hidden' } ).outerHTML }
         ${ createElement( LoaderCircle, { size: 20, class: 'hidden group-disabled:block animate-spin' } ).outerHTML }
         <span>${ t( 'refresh' ) }</span>
       </button>
