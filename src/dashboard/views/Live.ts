@@ -29,7 +29,14 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
         ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
           const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
 
-          return Panel( { content: '' } );
+          return Panel( { content: `
+            <div class="flex justify-between gap-4">
+              <div class="min-w-0">
+                <h3 class="text-lg font-semibold">${ name }</h3>
+                <p class="text-sm text-zinc-500">@${ login }</p>
+              </div>
+            </div>
+          ` } );
         } ).join( '' )
         : `<div class="xl:col-span-2">${ Empty( { text: t( 'liveEmpty' ) } ) }</div>`
       }
