@@ -7,7 +7,7 @@ import { Panel } from '../components/Panel';
 import { t } from '../utils';
 
 
-export const ImportExport = ( { dashboard, content }: ViewContext ) => {
+export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
   content.onclick = async e => {
     if ( ! ( e.target instanceof Element ) ) return;
 
@@ -48,5 +48,7 @@ export const ImportExport = ( { dashboard, content }: ViewContext ) => {
     }
   };
 
-  return ``;
+  return `
+    ${ Heading( page ) }
+  `;
 };
