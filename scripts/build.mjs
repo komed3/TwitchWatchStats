@@ -59,11 +59,14 @@ await copyFile( `${ root }/src/dashboard/index.html`, `${ dist }/dashboard.html`
 await copyFile( `${ root }/assets/tws.svg`, `${ dist }/assets/tws.svg` );
 
 
-console.log( '[TWS::Build] copy locales' );
+console.log( '[TWS::Build] generate locales' );
 
 for ( const locale of [ 'en', 'de' ] ) {
+  const messages = JSON.parse( await readFile( `${ root }/locales/${ locale }.json`, 'utf8' ) );
+  const data = Object.fromEntries( Object.entries( messages ).map( ( [ key, message ] ) => [ key, { message } ] ) );
+
   await mkdir( `${ dist }/_locales/${ locale }`, { recursive: true } );
-  await copyFile( `${ root }/locales/${ locale }.json`, `${ dist }/_locales/${ locale }/messages.json` );
+  await writeFile( `${ dist }/_locales/${ locale }/messages.json`, JSON.stringify( data, null, 2 ) );
 }
 
 
