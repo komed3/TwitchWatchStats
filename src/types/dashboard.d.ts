@@ -10,10 +10,10 @@ export interface DashboardData {
 
 export interface Dashboard {
   refresh: () => Promise< void >;
-  streamers: () => Streamer[];
-  intervals: () => WatchInterval[];
-  dailyStats: () => DailyStats[];
   onUpdate: ( callback: () => void ) => () => void;
+  streamers: Streamer[];
+  intervals: WatchInterval[];
+  dailyStats: DailyStats[];
 }
 
 export interface DashboardViewProps {
