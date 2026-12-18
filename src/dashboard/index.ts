@@ -1,5 +1,6 @@
 import { ChartPie, createElement, Database, LayoutDashboard, Settings, Users } from 'lucide';
 
+import type { DashboardPage } from '../types/dashboard';
 import { t } from './utils';
 import { database } from './views/database';
 import { overview } from './views/overview';
@@ -19,7 +20,7 @@ const pages = [
   { id: 'streamers', label: 'streamers', icon: Users, view: streamers },
   { id: 'database', label: 'importExport', icon: Database, view: database },
   { id: 'settings', label: 'settings', icon: Settings, view: settings }
-];
+] as const satisfies DashboardPage[];
 
 
 // --- app ---
@@ -28,7 +29,7 @@ const app = document.querySelector( '#app' );
 if ( ! app ) throw new Error( 'Dashboard app container not found.' );
 
 app.innerHTML = `
-  <div class="flex w-full h-screen overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+  <div id="site" class="flex w-full h-screen overflow-hidden bg-zinc-100 dark:bg-zinc-900">
     <aside class="shrink-0 flex flex-col gap-6 w-64 px-4 py-6 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800">
       <div class="shrink-0 p-3"><img src="assets/tws.svg" class="h-10" alt="" /></div>
 
@@ -51,7 +52,9 @@ app.innerHTML = `
   </div>
 `;
 
+const site = app.querySelector< HTMLElement >( '#site' )!;
 const content = app.querySelector< HTMLElement >( '#content' )!;
+const aside = app.querySelector< HTMLElement >( 'aside' )!;
 
 
 // --- event listener ---
@@ -61,7 +64,7 @@ const updatePage = () => {
   const page = pages.find( ( { id } ) => id === hash );
   if ( ! page ) return;
 
-  content.innerHTML = page.view();
+  content.innerHTML = page.view( { site, content, aside, hash } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
     const active = ( link as HTMLAnchorElement ).dataset.page === hash;
