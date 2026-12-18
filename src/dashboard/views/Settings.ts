@@ -3,6 +3,7 @@ import { getOptions, setOptions } from '../../core/Options';
 import type { ViewContext } from '../../types/dashboard';
 import type { TrackerOptions } from '../../types/options';
 import { Heading } from '../components/Heading';
+import { Panel } from '../components/Panel';
 import { t } from '../utils';
 
 
@@ -37,9 +38,7 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
   return `
     ${ Heading( page ) }
 
-    <form class="panel">
-      <h2>${ t( 'settingsOptions' ) }</h2>
-
+    ${ Panel( { tag: 'form', title: 'settingsOptions', content: `
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         ${ fields.map( key => `
           <label class="block space-y-2">
@@ -65,11 +64,9 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
           ${ t( 'settingsSave' ) }
         </button>
       </div>
-    </form>
+    ` } ) }
 
-    <section class="panel">
-      <h2>${ t( 'addonInfo' ) }</h2>
-
+    ${ Panel( { title: 'addonInfo', content: `
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
         <dt class="text-zinc-500">${ t( 'addonAuthor' ) }</dt>
         <dd>${ manifest.author }</dd>
@@ -87,6 +84,6 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
         <dt class="text-zinc-500">${ t( 'addonVersion' ) }</dt>
         <dd>${ manifest.version }</dd>
       </dl>
-    </section>
+    ` } ) }
   `;
 };
