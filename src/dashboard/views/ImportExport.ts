@@ -1,7 +1,8 @@
-import { Download, Upload, createElement } from 'lucide';
+import { Download, Upload } from 'lucide';
 
 import { exportDb, importDb } from '../../core/Database';
 import type { ViewContext } from '../../types/dashboard';
+import { Button } from '../components/Button';
 import { Heading } from '../components/Heading';
 import { Panel } from '../components/Panel';
 import { t } from '../utils';
@@ -16,14 +17,19 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
 
     switch ( button.dataset.action ) {
       case 'export':
-        const blob = new Blob( [ JSON.stringify( await exportDb() ) ], { type: 'application/json' } );
-        const url = URL.createObjectURL( blob ), link = document.createElement( 'a' );
+        button.disabled = true;
 
-        link.href = url;
-        link.download = `twitch-watch-stats-${ new Date().toISOString().slice( 0, 10 ) }.json`;
-        link.click();
+        try {
+          const blob = new Blob( [ JSON.stringify( await exportDb() ) ], { type: 'application/json' } );
+          const url = URL.createObjectURL( blob ), link = document.createElement( 'a' );
 
-        URL.revokeObjectURL( url );
+          link.href = url;
+          link.download = `twitch-watch-stats-${ new Date().toISOString().slice( 0, 10 ) }.json`;
+          link.click();
+
+          URL.revokeObjectURL( url );
+        } finally { button.disabled = false }
+
         break;
 
       case 'import':
@@ -38,6 +44,9 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
     const file = e.target.files?.[ 0 ]; e.target.value = '';
     if ( ! file || ! confirm( t( 'importConfirm' ) ) ) return;
 
+    const button = content.querySelector< HTMLButtonElement >( '[data-action="import"]' )!;
+    button.disabled = true;
+
     try {
       await importDb( JSON.parse( await file.text() ) );
       await dashboard.refresh();
@@ -45,6 +54,8 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
     } catch ( err ) {
       console.error( 'Twitch Watch Stats: Could not import database.', err );
       alert( t( 'importError' ) );
+    } finally {
+      button.disabled = false;
     }
   };
 
@@ -53,19 +64,13 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
 
     ${ Panel( { title: 'exportTitle', content: `
       <p class="mt-2 mb-8">${ t( 'exportDescription' ) }</p>
-      <button data-action="export" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
-        ${ createElement( Download, { size: 18 } ).outerHTML }
-        ${ t( 'exportButton' ) }
-      </button>
+      ${ Button( { action: 'export', text: t( 'exportButton' ), icon: Download } ) }
     ` } ) }
 
     ${ Panel( { title: 'importTitle', content: `
       <p class="mt-2 mb-8">${ t( 'importDescription' ) }</p>
       <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
-      <button data-action="import" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
-        ${ createElement( Upload, { size: 18 } ).outerHTML }
-        ${ t( 'importButton' ) }
-      </button>
+      ${ Button( { action: 'import', text: t( 'importButton' ), icon: Upload } ) }
     ` } ) }
   `;
 };
