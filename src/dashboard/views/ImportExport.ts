@@ -50,5 +50,13 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
 
   return `
     ${ Heading( page ) }
+
+    ${ Panel( { title: 'exportTitle', content: `
+      <p class="mt-2 mb-8">${ t( 'exportDescription' ) }</p>
+      <button data-action="export" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
+        ${ createElement( Download, { size: 18 } ).outerHTML }
+        ${ t( 'exportButton' ) }
+      </button>
+    ` } ) }
   `;
 };
