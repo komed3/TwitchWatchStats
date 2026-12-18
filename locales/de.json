@@ -1,77 +1,27 @@
 {
-  "addonAuthor": {
-    "message": "Autor"
-  },
-  "addonDeveloper": {
-    "message": "Entwickler-Website"
-  },
-  "addonInfo": {
-    "message": "Add-on-Informationen"
-  },
-  "addonRepository": {
-    "message": "Repository"
-  },
-  "addonVersion": {
-    "message": "Version"
-  },
-  "checkpointInterval": {
-    "message": "Checkpoint-Intervall"
-  },
-  "checkpointIntervalInfo": {
-    "message": "Zeit zwischen zwei Checkpoints."
-  },
-  "checkpointTolerance": {
-    "message": "Checkpoint-Toleranz"
-  },
-  "checkpointToleranceInfo": {
-    "message": "Zusätzliche Zeit, bevor ein ausgebliebener Checkpoint als veraltet gilt."
-  },
-  "cleanupInterval": {
-    "message": "Bereinigungsintervall"
-  },
-  "cleanupIntervalInfo": {
-    "message": "Zeit zwischen zwei Bereinigungsläufen."
-  },
-  "importExport": {
-    "message": "Import / Export"
-  },
-  "intervalReuseWindow": {
-    "message": "Intervall-Wiederverwendung"
-  },
-  "intervalReuseWindowInfo": {
-    "message": "Maximale Unterbrechung, die noch zum selben Intervall gehört."
-  },
-  "overview": {
-    "message": "Übersicht"
-  },
-  "periods": {
-    "message": "Zeiträume"
-  },
-  "refresh": {
-    "message": "Daten aktualisieren"
-  },
-  "seconds": {
-    "message": "Sekunden"
-  },
-  "settings": {
-    "message": "Einstellungen"
-  },
-  "settingsDescription": {
-    "message": "Einige Änderungen erfordern möglicherweise einen Neustart des Browsers, damit sie wirksam werden."
-  },
-  "settingsOptions": {
-    "message": "Tracking-Optionen"
-  },
-  "settingsSave": {
-    "message": "Speichern"
-  },
-  "settingsSaved": {
-    "message": "Einstellungen gespeichert."
-  },
-  "settingsSaveError": {
-    "message": "Einstellungen konnten nicht gespeichert werden."
-  },
-  "streamers": {
-    "message": "Streamer"
-  }
+  "addonAuthor": "Autor",
+  "addonDeveloper": "Entwickler-Website",
+  "addonInfo": "Add-on-Informationen",
+  "addonRepository": "Repository",
+  "addonVersion": "Version",
+  "checkpointInterval": "Checkpoint-Intervall",
+  "checkpointIntervalInfo": "Zeit zwischen zwei Checkpoints.",
+  "checkpointTolerance": "Checkpoint-Toleranz",
+  "checkpointToleranceInfo": "Zusätzliche Zeit, bevor ein ausgebliebener Checkpoint als veraltet gilt.",
+  "cleanupInterval": "Bereinigungsintervall",
+  "cleanupIntervalInfo": "Zeit zwischen zwei Bereinigungsläufen.",
+  "importExport": "Import / Export",
+  "intervalReuseWindow": "Intervall-Wiederverwendung",
+  "intervalReuseWindowInfo": "Maximale Unterbrechung, die noch zum selben Intervall gehört.",
+  "overview": "Übersicht",
+  "periods": "Zeiträume",
+  "refresh": "Daten aktualisieren",
+  "seconds": "Sekunden",
+  "settings": "Einstellungen",
+  "settingsDescription": "Einige Änderungen erfordern möglicherweise einen Neustart des Browsers, damit sie wirksam werden.",
+  "settingsOptions": "Tracking-Optionen",
+  "settingsSave": "Speichern",
+  "settingsSaved": "Einstellungen gespeichert.",
+  "settingsSaveError": "Einstellungen konnten nicht gespeichert werden.",
+  "streamers": "Streamer"
 }
