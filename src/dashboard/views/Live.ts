@@ -5,6 +5,7 @@ import { formatDuration, t } from '../utils';
 
 
 export const Live = ( { dashboard }: ViewContext ) => {
+  const { checkpointInterval, checkpointTolerance } = dashboard.options, now = Date.now();
   const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], intervals: WatchInterval[] } >();
 
   const getGroup = ( streamerId: number ) => {
@@ -19,17 +20,11 @@ export const Live = ( { dashboard }: ViewContext ) => {
   };
 
   dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
-  dashboard.intervals.filter( interval => interval.end === undefined ).forEach(
-    interval => getGroup( interval.streamerId ).intervals.push( interval )
-  );
+  dashboard.intervals.filter( ( { end } ) => end === undefined ).forEach( i => getGroup( i.streamerId ).intervals.push( i ) );
 
   const streams = [ ...groups.entries() ].sort( ( [ , a ], [ , b ] ) =>
     ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
   );
-
-  const now = Date.now();
-  const { checkpointInterval, checkpointTolerance } = dashboard.options;
-
 
   return ``;
 };
