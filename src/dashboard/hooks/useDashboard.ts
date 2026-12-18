@@ -1,17 +1,25 @@
 import { aggregate } from '../../core/Aggregator';
 import { tx } from '../../core/Database';
-import type { DashboardData } from '../../types/dashboard';
-import type { DailyStats, Streamer, WatchInterval } from '../../types/database';
+import type { Dashboard, DashboardData } from '../../types/dashboard';
+import type { Streamer } from '../../types/database';
 
 
 export const useDashboard = ( site: HTMLElement ) => {
   const button = site.querySelector< HTMLButtonElement >( '[data-action="refresh"]' )!;
-  const listeners = new Set< () => void >();
-
-  let streamers: Streamer[] = [], intervals: WatchInterval[] = [], dailyStats: DailyStats[] = [];
+  const listeners = new Set< () => void >(), streamerMap = new Map< number, Streamer >();
   let refreshing: Promise< void > | undefined;
 
-  const refresh = () : Promise< void > => {
+  const onUpdate = ( callback: () => void ) => {
+    listeners.add( callback );
+    return () => listeners.delete( callback );
+  };
+
+  const dashboard: Dashboard = {
+    refresh, onUpdate, streamers: [], intervals: [], dailyStats: [],
+    getStreamer: id => streamerMap.get( id )
+  };
+
+  function refresh () : Promise< void > {
     if ( refreshing ) return refreshing;
     button.disabled = true;
 
@@ -34,9 +42,12 @@ export const useDashboard = ( site: HTMLElement ) => {
           dailyStats.onsuccess = () => { result.dailyStats = dailyStats.result; finish() };
         } );
 
-        streamers = data.streamers;
-        intervals = data.intervals;
-        dailyStats = data.dailyStats;
+        dashboard.streamers = data.streamers;
+        dashboard.intervals = data.intervals;
+        dashboard.dailyStats = data.dailyStats;
+
+        streamerMap.clear();
+        data.streamers.forEach( streamer => streamerMap.set( streamer.id, streamer ) );
 
         listeners.forEach( callback => callback() );
       } finally {
@@ -47,16 +58,11 @@ export const useDashboard = ( site: HTMLElement ) => {
 
     refreshing = task;
     return task;
-  };
-
-  const onUpdate = ( callback: () => void ) => {
-    listeners.add( callback );
-    return () => listeners.delete( callback );
-  };
+  }
 
   const update = () => void refresh().catch( err => console.error( 'Twitch Watch Stats: Could not refresh dashboard.', err ) );
   button.addEventListener( 'click', update );
   window.setInterval( update, 30 * 60 * 1000 );
 
-  return { refresh, onUpdate, streamers, intervals, dailyStats };
+  return dashboard;
 };
