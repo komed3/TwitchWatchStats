@@ -2,10 +2,19 @@ import { aggregate } from '../core/Aggregator';
 import { exportDb, importDb, validate } from '../core/Database';
 import { getOptions, setOptions } from '../core/Options';
 import { cleanup, Tracker } from '../core/Tracker';
+import type { TWSContext } from '../types/context';
 import type { TwitchPageState } from '../types/twitch';
 
 
 const CLEANUP_ALARM = 'tws-cleanup';
+
+const TWS = {
+  info: () => browser.runtime.getManifest(), reload: () => browser.runtime.reload(),
+  validate, exportDb, importDb, getOptions, setOptions, aggregate, cleanup
+} as const satisfies TWSContext;
+
+
+Object.assign( globalThis, { TWS } );
 
 
 browser.runtime.onMessage.addListener( ( message: unknown, { tab, frameId } ) => {
@@ -26,10 +35,3 @@ browser.alarms.onAlarm.addListener( ( { name } ) => name === CLEANUP_ALARM && vo
 
 void getOptions().then( ( { cleanupInterval } ) => browser.alarms.create( CLEANUP_ALARM, { periodInMinutes: cleanupInterval / 60000 } ) );
 void cleanup();
-
-
-Object.assign( globalThis, { TWS: {
-  aggregate, cleanup, exportDb, importDb, validate, getOptions, setOptions,
-  reload: () => browser.runtime.reload(),
-  info: () => browser.runtime.getManifest()
-} } );
