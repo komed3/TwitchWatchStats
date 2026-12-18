@@ -1,5 +1,11 @@
 import { ChartPie, createElement, Database, LayoutDashboard, Settings, Users } from 'lucide';
+
 import { t } from './utils';
+import { database } from './views/database';
+import { overview } from './views/overview';
+import { periods } from './views/periods';
+import { settings } from './views/settings';
+import { streamers } from './views/streamers';
 
 
 document.documentElement.lang = browser.i18n.getUILanguage();
@@ -8,11 +14,11 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 // --- const ---
 
 const pages = [
-  { id: 'overview', label: 'overview', icon: LayoutDashboard },
-  { id: 'periods', label: 'periods', icon: ChartPie },
-  { id: 'streamers', label: 'streamers', icon: Users },
-  { id: 'import-export', label: 'importExport', icon: Database },
-  { id: 'settings', label: 'settings', icon: Settings }
+  { id: 'overview', label: 'overview', icon: LayoutDashboard, view: overview },
+  { id: 'periods', label: 'periods', icon: ChartPie, view: periods },
+  { id: 'streamers', label: 'streamers', icon: Users, view: streamers },
+  { id: 'database', label: 'importExport', icon: Database, view: database },
+  { id: 'settings', label: 'settings', icon: Settings, view: settings }
 ];
 
 
