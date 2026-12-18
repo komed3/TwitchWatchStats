@@ -1,4 +1,4 @@
-import { ChartPie, createElement, Database, LayoutDashboard, Settings as SettingsIcon, Users } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, LoaderCircle, RotateCcw, Settings as SettingsIcon, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { t } from './utils';
@@ -43,6 +43,15 @@ app.innerHTML = `
           </a>
         ` ).join( '' ) }
       </nav>
+
+      <button data-action="refresh" class="
+        group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-accent rounded-lg
+        disabled:pointer-events-none disabled:opacity-60
+      ">
+        ${ createElement( RotateCcw, { size: 20, class: 'group-disabled:hidden' } ).outerHTML }
+        ${ createElement( LoaderCircle, { size: 20, class: 'hidden group-disabled:block animate-spin' } ).outerHTML }
+        <span>${ t( 'refresh' ) }</span>
+      </button>
 
       <footer class="shrink-0 mt-auto px-2 pt-4 text-xs border-t border-zinc-200 dark:border-zinc-800">
         <span class="block mb-0.5 text-zinc-500">Twitch Watch Stats</span>
