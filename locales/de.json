@@ -30,6 +30,7 @@
   "intervalReuseWindowInfo": "Maximale Unterbrechung, die noch zum selben Intervall gehört.",
   "live": "Laufende Streams",
   "liveDescription": "Aktive Twitch-Tabs und offene Wiedergabeintervalle.",
+  "liveEmpty": "Derzeit werden keine laufenden Streams erfasst.",
   "overview": "Übersicht",
   "periods": "Zeiträume",
   "refresh": "Daten aktualisieren",
