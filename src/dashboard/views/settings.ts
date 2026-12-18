@@ -5,6 +5,25 @@ import { t } from '../utils';
 
 
 export const settings = ( { manifest, content }: DashboardViewProps ) => {
+  const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
+
+  content.onsubmit = async e => {
+    if ( ! ( e.target instanceof HTMLFormElement ) ) return;
+    e.preventDefault();
+
+    const form = e.target;
+    const update = Object.fromEntries( Object.keys( DEFAULT_OPTIONS ).map( key => [
+      key, Number( ( form.elements.namedItem( key ) as HTMLInputElement ).value ) * 1000
+    ] ) );
+
+    try {
+      await setOptions( update );
+      status.textContent = t( 'settingsSaved' );
+    } catch ( err ) {
+      console.error( 'Twitch Watch Stats: Could not save settings.', err );
+      status.textContent = t( 'settingsSaveError' );
+    }
+  };
 
   return `
     <div class="flex flex-col gap-6">
