@@ -73,10 +73,11 @@ const dashboard = useDashboard( site );
 
 const updatePage = () => {
   const hash = location.hash.slice( 1 ) || 'overview';
-  const page = pages.find( ( { id } ) => id === hash );
-  if ( ! page ) return;
+  const target = pages.find( ( { id } ) => id === hash );
+  if ( ! target ) return;
 
-  content.innerHTML = page.view( { manifest, site, content, aside, hash, dashboard } );
+  const { view, ...page } = target;
+  content.innerHTML = view( { manifest, site, content, aside, hash, dashboard, page } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
     const active = ( link as HTMLAnchorElement ).dataset.page === hash;
