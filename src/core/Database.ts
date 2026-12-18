@@ -122,7 +122,7 @@ export class Database implements IDatabase {
     } );
   }
 
-  public async import ( data: DatabaseExport ) : Promise< void > {
+  public async import ( data: unknown ) : Promise< void > {
     validate( data );
 
     return this.tx( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
@@ -169,5 +169,5 @@ export const useDb = async () => { await db.open(); return db }
 export const tx = < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) =>
   useDb().then( db => db.tx( stores, mode, action ) );
 
-export const importDb = ( data: DatabaseExport ) => useDb().then( db => db.import( data ) );
+export const importDb = ( data: unknown ) => useDb().then( db => db.import( data ) );
 export const exportDb = () => useDb().then( db => db.export() );
