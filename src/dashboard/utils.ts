@@ -12,4 +12,6 @@ export const formatDuration = ( value: number ) => {
   const parts = units.filter( ( [ count ] ) => count > 0 ).slice( 0, 2 ).map(
     ( [ c, singular, plural ] ) => t( c === 1 ? singular : plural, String( c ) )
   );
+
+  return parts.join( ', ' ) || t( 'durationSeconds', '0' );
 };
