@@ -1,4 +1,4 @@
-import { ChartPie, ClockFading, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, Users } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { useDashboard } from './hooks/useDashboard';
@@ -46,12 +46,11 @@ app.innerHTML = `
       </nav>
 
       <button data-action="refresh" class="
-        group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-white bg-accent rounded-lg
-        disabled:pointer-events-none disabled:opacity-60
+        group flex justify-center items-center gap-3 px-3 py-2.5 text-sm font-medium text-white
+        bg-accent rounded-lg disabled:pointer-events-none disabled:opacity-60
       ">
-        ${ createElement( ClockFading, { size: 20, class: 'group-disabled:hidden' } ).outerHTML }
         ${ createElement( LoaderCircle, { size: 20, class: 'hidden group-disabled:block animate-spin' } ).outerHTML }
-        <span>${ t( 'refresh' ) }</span>
+        <span class="group-disabled:hidden leading-6">${ t( 'refresh' ) }</span>
       </button>
 
       <footer class="shrink-0 px-2 text-xs">
