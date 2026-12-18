@@ -1,11 +1,12 @@
 import { DEFAULT_OPTIONS, OPTION_LIMITS } from '../../core/const';
 import { getOptions, setOptions } from '../../core/Options';
-import type { DashboardViewProps } from '../../types/dashboard';
+import type { ViewContext } from '../../types/dashboard';
 import type { TrackerOptions } from '../../types/options';
+import { Heading } from '../components/Heading';
 import { t } from '../utils';
 
 
-export const Settings = ( { manifest, content }: DashboardViewProps ) => {
+export const Settings = ( { manifest, content, page }: ViewContext ) => {
   const fields = Object.keys( DEFAULT_OPTIONS ) as Array< keyof typeof DEFAULT_OPTIONS >;
 
   content.onsubmit = async e => {
@@ -34,58 +35,58 @@ export const Settings = ( { manifest, content }: DashboardViewProps ) => {
 
 
   return `
-    <div class="flex flex-col gap-6">
-      <form class="panel">
-        <h2>${ t( 'settingsOptions' ) }</h2>
+    ${ Heading( page ) }
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          ${ fields.map( key => `
-            <label class="block space-y-2">
-              <span class="block text-sm font-medium">${ t( key ) }</span>
-              <span class="block text-xs text-zinc-500">${ t( `${ key }Info` ) }</span>
+    <form class="panel">
+      <h2>${ t( 'settingsOptions' ) }</h2>
 
-              <input
-                name="${ key }" type="number" step="1" required value="${ DEFAULT_OPTIONS[ key ] / 1000 }"
-                min="${ OPTION_LIMITS[ key ][ 0 ] / 1000 }" max="${ OPTION_LIMITS[ key ][ 1 ] / 1000 }"
-                class="w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md"
-              />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        ${ fields.map( key => `
+          <label class="block space-y-2">
+            <span class="block text-sm font-medium">${ t( key ) }</span>
+            <span class="block text-xs text-zinc-500">${ t( `${ key }Info` ) }</span>
 
-              <span class="block text-xs text-zinc-500">
-                ${ OPTION_LIMITS[ key ][ 0 ] / 1000 }…${ OPTION_LIMITS[ key ][ 1 ] / 1000 } ${ t( 'seconds' ) }
-              </span>
-            </label>
-          ` ).join( '' ) }
-        </div>
+            <input
+              name="${ key }" type="number" step="1" required value="${ DEFAULT_OPTIONS[ key ] / 1000 }"
+              min="${ OPTION_LIMITS[ key ][ 0 ] / 1000 }" max="${ OPTION_LIMITS[ key ][ 1 ] / 1000 }"
+              class="w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md"
+            />
 
-        <div class="flex justify-between items-center mt-6">
-          <output id="settings-status" class="text-sm text-zinc-500"></output>
-          <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
-            ${ t( 'settingsSave' ) }
-          </button>
-        </div>
-      </form>
+            <span class="block text-xs text-zinc-500">
+              ${ OPTION_LIMITS[ key ][ 0 ] / 1000 }…${ OPTION_LIMITS[ key ][ 1 ] / 1000 } ${ t( 'seconds' ) }
+            </span>
+          </label>
+        ` ).join( '' ) }
+      </div>
 
-      <section class="panel">
-        <h2>${ t( 'addonInfo' ) }</h2>
+      <div class="flex justify-between items-center mt-6">
+        <output id="settings-status" class="text-sm text-zinc-500"></output>
+        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
+          ${ t( 'settingsSave' ) }
+        </button>
+      </div>
+    </form>
 
-        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
-          <dt class="text-zinc-500">${ t( 'addonAuthor' ) }</dt>
-          <dd>${ manifest.author }</dd>
+    <section class="panel">
+      <h2>${ t( 'addonInfo' ) }</h2>
 
-          <dt class="text-zinc-500">${ t( 'addonDeveloper' ) }</dt>
-          <dd><a href="${ manifest.developer?.url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
-            ${ manifest.developer?.url }
-          </a></dd>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
+        <dt class="text-zinc-500">${ t( 'addonAuthor' ) }</dt>
+        <dd>${ manifest.author }</dd>
 
-          <dt class="text-zinc-500">${ t( 'addonRepository' ) }</dt>
-          <dd><a href="${ manifest.homepage_url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
-            ${ manifest.homepage_url }
-          </a></dd>
+        <dt class="text-zinc-500">${ t( 'addonDeveloper' ) }</dt>
+        <dd><a href="${ manifest.developer?.url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
+          ${ manifest.developer?.url }
+        </a></dd>
 
-          <dt class="text-zinc-500">${ t( 'addonVersion' ) }</dt>
-          <dd>${ manifest.version }</dd>
-        </dl>
-      </section>
-    </div>
+        <dt class="text-zinc-500">${ t( 'addonRepository' ) }</dt>
+        <dd><a href="${ manifest.homepage_url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
+          ${ manifest.homepage_url }
+        </a></dd>
+
+        <dt class="text-zinc-500">${ t( 'addonVersion' ) }</dt>
+        <dd>${ manifest.version }</dd>
+      </dl>
+    </section>
   `;
 };
