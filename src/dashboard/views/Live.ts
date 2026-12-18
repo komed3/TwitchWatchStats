@@ -8,16 +8,9 @@ export const Live = ( { dashboard }: ViewContext ) => {
   const { checkpointInterval, checkpointTolerance } = dashboard.options, now = Date.now();
   const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], intervals: WatchInterval[] } >();
 
-  const getGroup = ( streamerId: number ) => {
-    let group = groups.get( streamerId );
-
-    if ( ! group ) {
-      group = { streamer: dashboard.getStreamer( streamerId ), tabs: [], intervals: [] };
-      groups.set( streamerId, group );
-    }
-
-    return group;
-  };
+  const getGroup = ( streamerId: number ) => groups.get( streamerId ) || groups.set(
+    streamerId, { streamer: dashboard.getStreamer( streamerId ), tabs: [], intervals: [] }
+  ).get( streamerId )!;
 
   dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
   dashboard.intervals.filter( ( { end } ) => end === undefined ).forEach( i => getGroup( i.streamerId ).intervals.push( i ) );
