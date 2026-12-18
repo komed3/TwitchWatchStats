@@ -6,7 +6,7 @@ import { t } from '../utils';
 
 
 export const Settings = ( { manifest, content }: DashboardViewProps ) => {
-  const fields = Object.keys( DEFAULT_OPTIONS ) as ( keyof typeof DEFAULT_OPTIONS )[];
+  const fields = Object.keys( DEFAULT_OPTIONS ) as Array< keyof typeof DEFAULT_OPTIONS >;
 
   content.onsubmit = async e => {
     if ( ! ( e.target instanceof HTMLFormElement ) ) return;
