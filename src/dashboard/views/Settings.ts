@@ -72,12 +72,12 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
         <dd>${ manifest.author }</dd>
 
         <dt class="text-zinc-500">${ t( 'addonDeveloper' ) }</dt>
-        <dd><a href="${ manifest.developer?.url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
+        <dd><a href="${ manifest.developer?.url }" target="_blank" rel="noreferrer" class="text-purple-700 dark:text-purple-400 hover:underline">
           ${ manifest.developer?.url }
         </a></dd>
 
         <dt class="text-zinc-500">${ t( 'addonRepository' ) }</dt>
-        <dd><a href="${ manifest.homepage_url }" target="_blank" rel="noreferrer" class="text-accent hover:underline">
+        <dd><a href="${ manifest.homepage_url }" target="_blank" rel="noreferrer" class="text-purple-700 dark:text-purple-400 hover:underline">
           ${ manifest.homepage_url }
         </a></dd>
 
