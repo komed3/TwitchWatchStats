@@ -4,4 +4,6 @@ import { Heading } from '../components/Heading';
 import { t } from '../utils';
 
 
-export const Live = ( {}: ViewContext ) => ``;
+export const Live = ( {}: ViewContext ) => {
+  return ``;
+};
