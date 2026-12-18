@@ -9,15 +9,16 @@ import { t } from '../utils';
 
 
 export const Live = ( { dashboard, page }: ViewContext ) => {
-  const { checkpointInterval, checkpointTolerance } = dashboard.options, now = Date.now();
-  const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], intervals: WatchInterval[] } >();
+  const { checkpointInterval, checkpointTolerance } = dashboard.options;
+  const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], interval?: WatchInterval } >();
+  const maxAge = checkpointInterval + checkpointTolerance, now = Date.now();
 
-  const getGroup = ( streamerId: number ) => groups.get( streamerId ) || groups.set(
-    streamerId, { streamer: dashboard.getStreamer( streamerId ), tabs: [], intervals: [] }
-  ).get( streamerId )!;
+  const getGroup = ( id: number ) => groups.get( id ) ?? groups.set( id, {
+    streamer: dashboard.getStreamer( id ), tabs: [],
+    interval: dashboard.intervals.find( i => i.streamerId === id && ! i.end )
+  } ).get( id )!;
 
   dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
-  dashboard.intervals.filter( ( { end } ) => end === undefined ).forEach( i => getGroup( i.streamerId ).intervals.push( i ) );
 
   const streams = [ ...groups.entries() ].sort( ( [ , a ], [ , b ] ) =>
     ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
@@ -29,10 +30,10 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
 
     <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       ${ streams.length
-        ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
+        ? streams.map( ( [ streamerId, { streamer, tabs, interval } ] ) => {
           const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
-          const interval = intervals[ 0 ], age = interval ? now - interval.checkpoint : Infinity;
-          const status = age <= checkpointInterval ? 'ok' : age <= checkpointInterval + checkpointTolerance ? 'delayed' : 'stale';
+          const age = interval ? now - interval.checkpoint : Infinity;
+          const status = age <= checkpointInterval ? 'ok' : age <= maxAge ? 'delayed' : 'stale';
 
           return Panel( { content: `
             <div class="flex justify-between gap-4">
