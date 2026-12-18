@@ -50,7 +50,9 @@ export const Settings = ( { manifest, content }: DashboardViewProps ) => {
                 class="w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md"
               />
 
-              <span class="block text-xs text-zinc-500">${ t( 'seconds' ) }</span>
+              <span class="block text-xs text-zinc-500">
+                ${ OPTION_LIMITS[ key ][ 0 ] / 1000 }…${ OPTION_LIMITS[ key ][ 1 ] / 1000 } ${ t( 'seconds' ) }
+              </span>
             </label>
           ` ).join( '' ) }
         </div>
