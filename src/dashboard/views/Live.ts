@@ -15,7 +15,7 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
 
   const getGroup = ( id: number ) => groups.get( id ) ?? groups.set( id, {
     streamer: dashboard.getStreamer( id ), tabs: [],
-    interval: dashboard.intervals.find( i => i.streamerId === id && ! i.end )
+    interval: dashboard.intervals.find( ( { streamerId, end } ) => streamerId === id && ! end )
   } ).get( id )!;
 
   dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
