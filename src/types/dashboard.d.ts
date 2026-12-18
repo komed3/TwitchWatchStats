@@ -11,6 +11,7 @@ export interface DashboardData {
 export interface Dashboard {
   refresh: () => Promise< void >;
   onUpdate: ( callback: () => void ) => () => void;
+  getStreamer: ( id: number ) => Streamer | undefined;
   streamers: Streamer[];
   intervals: WatchInterval[];
   dailyStats: DailyStats[];
