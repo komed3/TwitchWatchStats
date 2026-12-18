@@ -16,24 +16,24 @@ export interface Dashboard {
   dailyStats: DailyStats[];
 }
 
-export interface DashboardPageProps {
+export interface PageContext {
   id: string;
   label: string;
   icon: IconNode;
 }
 
-export interface DashboardViewProps {
+export interface ViewContext {
   manifest: browser._manifest.WebExtensionManifest;
   site: HTMLElement;
   content: HTMLElement;
   aside: HTMLElement;
   hash: string;
   dashboard: Dashboard;
-  page: DashboardPageProps;
+  page: PageContext;
 }
 
-export type DashboardView = ( props: DashboardViewProps ) => string;
+export type DashboardView = ( props: ViewContext ) => string;
 
-export interface DashboardPage extends DashboardPageProps {
+export interface DashboardPage extends PageContext {
   view: DashboardView;
 }
