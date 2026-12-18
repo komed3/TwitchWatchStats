@@ -18,5 +18,6 @@ export const Live = ( { dashboard }: ViewContext ) => {
     return group;
   };
 
+
   return ``;
 };
