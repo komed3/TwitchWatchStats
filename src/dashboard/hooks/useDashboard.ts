@@ -48,4 +48,9 @@ export const useDashboard = ( site: HTMLElement ) => {
     refreshing = task;
     return task;
   };
+
+  const onUpdate = ( callback: () => void ) => {
+    listeners.add( callback );
+    return () => listeners.delete( callback );
+  };
 };
