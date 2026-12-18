@@ -47,6 +47,9 @@
   "periods": {
     "message": "Zeiträume"
   },
+  "refresh": {
+    "message": "Daten aktualisieren"
+  },
   "seconds": {
     "message": "Sekunden"
   },

@@ -47,6 +47,9 @@
   "periods": {
     "message": "Time periods"
   },
+  "refresh": {
+    "message": "Refresh data"
+  },
   "seconds": {
     "message": "Seconds"
   },
