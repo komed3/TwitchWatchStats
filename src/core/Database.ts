@@ -8,6 +8,40 @@ const DB_NAME = 'twitch-watch-stats@komed3';
 const DB_VERSION = 1;
 
 
+const isRecord = ( value: unknown ) : value is Record< string, unknown > =>
+  value !== null && typeof value === 'object' && ! Array.isArray( value );
+
+const isNumber = ( value: unknown ) : boolean =>
+  typeof value === 'number' && Number.isFinite( value );
+
+
+export function validate ( data: unknown ) : asserts data is DatabaseExport {
+  if ( ! isRecord( data ) || data.schemaVersion !== DB_VERSION ) throw new Error( 'Unsupported database schema version' );
+
+  if ( ! isNumber( data.exportedAt ) || ! Array.isArray( data.streamers ) || ! Array.isArray( data.intervals ) ||
+       ! Array.isArray( data.dailyStats ) || ! Array.isArray( data.meta ) ) throw new Error( 'Invalid database export' );
+
+  if ( ! data.streamers.every( item =>
+    isRecord( item ) && Number.isInteger( item.id ) && typeof item.twitchId === 'string' && typeof item.login === 'string' &&
+    typeof item.displayName === 'string' && isNumber( item.createdAt ) && isNumber( item.lastSeen ) &&
+    ( item.aliases === undefined || Array.isArray( item.aliases ) && item.aliases.every( a => typeof a === 'string' ) )
+  ) ) throw new Error( 'Invalid streamer data' );
+
+  if ( ! data.intervals.every( item =>
+    isRecord( item ) && Number.isInteger( item.id ) && Number.isInteger( item.streamerId ) &&
+    isNumber( item.start ) && isNumber( item.checkpoint ) && ( item.end === undefined || isNumber( item.end ) )
+  ) ) throw new Error( 'Invalid interval data' );
+
+  if ( ! data.dailyStats.every( item =>
+    isRecord( item ) && typeof item.date === 'string' && Number.isInteger( item.streamerId ) &&
+    isNumber( item.watchTime ) && Number.isInteger( item.intervalCount )
+  ) ) throw new Error( 'Invalid statistics data' );
+
+  if ( ! data.meta.every( item => isRecord( item ) && typeof item.key === 'string' && typeof item.value === 'string' ) )
+    throw new Error( 'Invalid metadata' );
+}
+
+
 export class Database implements IDatabase {
   private opening?: Promise< void >;
   private db?: IDBDatabase;
@@ -89,7 +123,7 @@ export class Database implements IDatabase {
   }
 
   public async import ( data: DatabaseExport ) : Promise< void > {
-    if ( data.schemaVersion !== DB_VERSION ) throw new Error( 'Unsupported database schema version' );
+    validate( data );
 
     return this.tx( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ], 'readwrite', ( tx, done ) => {
       const stores = Object.fromEntries( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats', 'meta' ]
