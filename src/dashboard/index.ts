@@ -40,6 +40,8 @@ app.innerHTML = `
         <span class="block font-medium">v${ browser.runtime.getManifest().version }</span>
       </footer>
     </aside>
+
+    <main id="#content" class="p-8 overflow-y-auto"></main>
   </div>
 `;
 
