@@ -1,9 +1,11 @@
-import type { ActiveTab, Streamer, WatchInterval } from '../../types/database';
+import { BookUser, createElement, TvMinimalPlay } from 'lucide';
+
 import type { ViewContext } from '../../types/dashboard';
-import { Heading } from '../components/Heading';
-import { formatDuration, t } from '../utils';
-import { Panel } from '../components/Panel';
+import type { ActiveTab, Streamer, WatchInterval } from '../../types/database';
 import { Empty } from '../components/Empty';
+import { Heading } from '../components/Heading';
+import { Panel } from '../components/Panel';
+import { t } from '../utils';
 
 
 export const Live = ( { dashboard, page }: ViewContext ) => {
@@ -34,6 +36,18 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
               <div class="min-w-0">
                 <h3 class="text-lg font-semibold">${ name }</h3>
                 <p class="text-sm text-zinc-500">@${ login }</p>
+              </div>
+
+              <div class="shrink-0 flex items-center gap-3">
+                <a href="#streamer/${ streamerId }" class="size-9 p-1.5 bg-zinc-600/20 dark:bg-zinc-100/20 rounded">
+                  ${ createElement( BookUser, { size: 18 } ).outerHTML }
+                </a>
+                <a
+                  href="https://www.twitch.tv/${ encodeURIComponent( login ) }" target="_blank" rel="noreferrer"
+                  class="size-9 p-1.5 bg-zinc-600/20 dark:bg-zinc-100/20 rounded"
+                >
+                  ${ createElement( TvMinimalPlay, { size: 18 } ).outerHTML }
+                </a>
               </div>
             </div>
           ` } );
