@@ -1,5 +1,6 @@
 import type { IconNode } from 'lucide';
 import type { ActiveTab, DailyStats, Streamer, WatchInterval } from './database';
+import type { TrackerOptions, TrackerOptionUpdates } from './options';
 
 
 export interface DashboardData {
@@ -7,10 +8,12 @@ export interface DashboardData {
   intervals: WatchInterval[];
   activeTabs: ActiveTab[];
   dailyStats: DailyStats[];
+  options: TrackerOptions;
 }
 
 export interface Dashboard extends DashboardData {
   refresh: () => Promise< void >;
+  updateOptions: ( updates: TrackerOptionUpdates ) => Promise< void >;
   onUpdate: ( callback: () => void ) => () => void;
   getStreamer: ( id: number ) => Streamer | undefined;
 }
