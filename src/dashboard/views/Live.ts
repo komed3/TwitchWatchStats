@@ -11,12 +11,7 @@ export const Live = ( { dashboard }: ViewContext ) => {
     let group = groups.get( streamerId );
 
     if ( ! group ) {
-      group = {
-        streamer: dashboard.getStreamer( streamerId ),
-        tabs: [],
-        intervals: []
-      };
-
+      group = { streamer: dashboard.getStreamer( streamerId ), tabs: [], intervals: [] };
       groups.set( streamerId, group );
     }
 
