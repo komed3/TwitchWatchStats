@@ -68,6 +68,6 @@ export interface IDatabase {
   open () : Promise< void >;
   close () : Promise< void >;
   tx < T > ( stores: StoreName[], mode: IDBTransactionMode, action: DatabaseTransactionAction< T > ) : Promise< T >;
-  import ( data: DatabaseExport ) : Promise< void >;
+  import ( data: unknown ) : Promise< void >;
   export () : Promise< DatabaseExport >;
 }
