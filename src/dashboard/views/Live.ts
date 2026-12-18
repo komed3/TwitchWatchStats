@@ -3,6 +3,7 @@ import type { ViewContext } from '../../types/dashboard';
 import { Heading } from '../components/Heading';
 import { formatDuration, t } from '../utils';
 import { Panel } from '../components/Panel';
+import { Empty } from '../components/Empty';
 
 
 export const Live = ( { dashboard, page }: ViewContext ) => {
@@ -28,9 +29,7 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
         const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
 
         return Panel( { content: '' } );
-      } ).join( '' ) : Panel( { content: `
-        <p class="text-sm text-zinc-500">${ t( 'liveEmpty' ) }</p>
-      ` } ) }
+      } ).join( '' ) : Empty( { text: t( 'liveEmpty' ) } ) }
     </div>
   `;
 };
