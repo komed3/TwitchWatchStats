@@ -23,7 +23,8 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
     ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
   );
 
-  return `
+
+  const html = `
     ${ Heading( page ) }
 
     <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -56,4 +57,7 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
       }
     </div>
   `;
+
+
+  return html;
 };
