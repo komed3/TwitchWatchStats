@@ -18,6 +18,18 @@ export const Live = ( { dashboard }: ViewContext ) => {
     return group;
   };
 
+  dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
+  dashboard.intervals.filter( interval => interval.end === undefined ).forEach(
+    interval => getGroup( interval.streamerId ).intervals.push( interval )
+  );
+
+  const streams = [ ...groups.entries() ].sort( ( [ , a ], [ , b ] ) =>
+    ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
+  );
+
+  const now = Date.now();
+  const { checkpointInterval, checkpointTolerance } = dashboard.options;
+
 
   return ``;
 };
