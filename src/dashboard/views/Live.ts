@@ -21,5 +21,11 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
 
   return `
     ${ Heading( page ) }
+
+    <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      ${ streams.length ? streams.map( ( [ streamerId, { streamer, tabs, intervals } ] ) => {
+        const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
+      } ).join( '' ) : '' }
+    </div>
   `;
 };
