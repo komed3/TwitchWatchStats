@@ -1,9 +1,10 @@
-import { ChartPie, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, Users } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, TvMinimalPlay, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { useDashboard } from './hooks/useDashboard';
 import { t } from './utils';
 import { ImportExport } from './views/ImportExport';
+import { Live } from './views/Live';
 import { Overview } from './views/Overview';
 import { Periods } from './views/Periods';
 import { Settings } from './views/Settings';
@@ -19,6 +20,7 @@ const manifest = browser.runtime.getManifest();
 
 const pages = [
   { id: 'overview', label: 'overview', icon: LayoutDashboard, view: Overview },
+  { id: 'live', label: 'live', icon: TvMinimalPlay, view: Live },
   { id: 'periods', label: 'periods', icon: ChartPie, view: Periods },
   { id: 'streamers', label: 'streamers', icon: Users, view: Streamers },
   { id: 'importExport', label: 'importExport', icon: Database, view: ImportExport },

@@ -20,6 +20,7 @@
   "importTitle": "Daten importieren",
   "intervalReuseWindow": "Intervall-Wiederverwendung",
   "intervalReuseWindowInfo": "Maximale Unterbrechung, die noch zum selben Intervall gehört.",
+  "live": "Laufende Streams",
   "overview": "Übersicht",
   "periods": "Zeiträume",
   "refresh": "Daten aktualisieren",

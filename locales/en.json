@@ -20,6 +20,7 @@
   "importTitle": "Import data",
   "intervalReuseWindow": "Interval reuse window",
   "intervalReuseWindowInfo": "Maximum interruption that still belongs to the same interval.",
+  "live": "Live streams",
   "overview": "Overview",
   "periods": "Time periods",
   "refresh": "Refresh data",
