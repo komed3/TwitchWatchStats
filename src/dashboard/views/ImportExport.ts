@@ -16,7 +16,7 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
 
     switch ( button.dataset.action ) {
       case 'export':
-        const blob = new Blob( [ JSON.stringify( await exportDb(), null, 2 ) ], { type: 'application/json' } );
+        const blob = new Blob( [ JSON.stringify( await exportDb() ) ], { type: 'application/json' } );
         const url = URL.createObjectURL( blob ), link = document.createElement( 'a' );
 
         link.href = url;
