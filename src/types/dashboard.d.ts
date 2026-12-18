@@ -1,5 +1,14 @@
 import type { IconNode } from 'lucide';
+import type { DailyStats, Streamer, WatchInterval } from './database';
 
+
+export interface Dashboard {
+  refresh: () => Promise< void >;
+  streamers: () => Streamer[];
+  intervals: () => WatchInterval[];
+  dailyStats: () => DailyStats[];
+  onUpdate: ( callback: () => void ) => () => void;
+}
 
 export interface DashboardViewProps {
   manifest: browser._manifest.WebExtensionManifest;
@@ -7,6 +16,7 @@ export interface DashboardViewProps {
   content: HTMLElement;
   aside: HTMLElement;
   hash: string;
+  dashboard: Dashboard;
 }
 
 export type DashboardView = ( props: DashboardViewProps ) => string;
