@@ -7,7 +7,7 @@ import { Panel } from '../components/Panel';
 import { t } from '../utils';
 
 
-export const ImportExport = ( { content }: ViewContext ) => {
+export const ImportExport = ( { dashboard, content }: ViewContext ) => {
   content.onclick = async e => {
     if ( ! ( e.target instanceof Element ) ) return;
 
@@ -29,6 +29,22 @@ export const ImportExport = ( { content }: ViewContext ) => {
       case 'import':
         content.querySelector< HTMLInputElement >( '#import-file' )?.click();
         break;
+    }
+  };
+
+  content.onchange = async e => {
+    if ( ! ( e.target instanceof HTMLInputElement ) || e.target.id !== 'import-file' ) return;
+
+    const file = e.target.files?.[ 0 ]; e.target.value = '';
+    if ( ! file || ! confirm( t( 'importConfirm' ) ) ) return;
+
+    try {
+      await importDb( JSON.parse( await file.text() ) );
+      await dashboard.refresh();
+      alert( t( 'importSuccess' ) );
+    } catch ( err ) {
+      console.error( 'Twitch Watch Stats: Could not import database.', err );
+      alert( t( 'importError' ) );
     }
   };
 
