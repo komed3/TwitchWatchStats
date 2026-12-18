@@ -2,6 +2,7 @@ import type { IconNode } from 'lucide';
 
 
 export interface DashboardViewProps {
+  manifest: browser._manifest.WebExtensionManifest;
   site: HTMLElement;
   content: HTMLElement;
   aside: HTMLElement;
