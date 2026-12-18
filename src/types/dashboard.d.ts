@@ -8,10 +8,10 @@ export interface DashboardData {
   intervals: WatchInterval[];
   activeTabs: ActiveTab[];
   dailyStats: DailyStats[];
-  options: TrackerOptions;
 }
 
 export interface Dashboard extends DashboardData {
+  options: TrackerOptions;
   refresh: () => Promise< void >;
   updateOptions: ( updates: TrackerOptionUpdates ) => Promise< void >;
   onUpdate: ( callback: () => void ) => () => void;
