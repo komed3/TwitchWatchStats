@@ -58,5 +58,14 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
         ${ t( 'exportButton' ) }
       </button>
     ` } ) }
+
+    ${ Panel( { title: 'importTitle', content: `
+      <p class="mt-2 mb-8">${ t( 'importDescription' ) }</p>
+      <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
+      <button data-action="import" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
+        ${ createElement( Upload, { size: 18 } ).outerHTML }
+        ${ t( 'importButton' ) }
+      </button>
+    ` } ) }
   `;
 };
