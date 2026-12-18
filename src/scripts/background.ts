@@ -1,5 +1,5 @@
 import { aggregate } from '../core/Aggregator';
-import { exportDb, importDb } from '../core/Database';
+import { exportDb, importDb, validate } from '../core/Database';
 import { getOptions, setOptions } from '../core/Options';
 import { cleanup, Tracker } from '../core/Tracker';
 import type { TwitchPageState } from '../types/twitch';
@@ -29,7 +29,7 @@ void cleanup();
 
 
 Object.assign( globalThis, { TWS: {
-  aggregate, cleanup, exportDb, importDb, getOptions, setOptions,
+  aggregate, cleanup, exportDb, importDb, validate, getOptions, setOptions,
   reload: () => browser.runtime.reload(),
   info: () => browser.runtime.getManifest()
 } } );
