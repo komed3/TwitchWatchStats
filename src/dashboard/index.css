@@ -19,6 +19,10 @@
   }
 
   .panel {
-    @apply min-w-0 p-5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg;
+    @apply w-full p-5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg;
+
+    h2 {
+      @apply mb-5 text-xl font-semibold;
+    }
   }
 }

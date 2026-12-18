@@ -47,7 +47,7 @@ app.innerHTML = `
       </footer>
     </aside>
 
-    <main id="content" class="p-8 overflow-y-auto"></main>
+    <main id="content" class="flex-1 p-8 overflow-y-auto"></main>
   </div>
 `;
 
