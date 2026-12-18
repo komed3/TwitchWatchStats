@@ -1,21 +1,22 @@
 import { DEFAULT_OPTIONS, OPTION_LIMITS } from '../../core/const';
 import { getOptions, setOptions } from '../../core/Options';
 import type { DashboardViewProps } from '../../types/dashboard';
+import type { TrackerOptions } from '../../types/options';
 import { t } from '../utils';
 
 
 export const settings = ( { manifest, content }: DashboardViewProps ) => {
   const fields = Object.keys( DEFAULT_OPTIONS ) as ( keyof typeof DEFAULT_OPTIONS )[];
-  const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
 
   content.onsubmit = async e => {
     if ( ! ( e.target instanceof HTMLFormElement ) ) return;
     e.preventDefault();
 
     const form = e.target;
+    const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
     const update = Object.fromEntries( fields.map( key => [
       key, Number( ( form.elements.namedItem( key ) as HTMLInputElement ).value ) * 1000
-    ] ) );
+    ] ) ) as Partial< TrackerOptions >;
 
     try {
       await setOptions( update );
