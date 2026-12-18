@@ -53,6 +53,13 @@ export const settings = ( { manifest, content }: DashboardViewProps ) => {
             </label>
           ` ).join( '' ) }
         </div>
+
+        <div class="flex justify-between items-center mt-6">
+          <output id="settings-status" class="text-sm text-zinc-500"></output>
+          <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
+            ${ t( 'settingsSave' ) }
+          </button>
+        </div>
       </form>
 
       <section class="panel">
