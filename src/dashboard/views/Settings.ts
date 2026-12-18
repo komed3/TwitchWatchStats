@@ -1,7 +1,10 @@
+import { Save } from 'lucide';
+
 import { DEFAULT_OPTIONS, OPTION_LIMITS } from '../../core/const';
 import { getOptions, setOptions } from '../../core/Options';
 import type { ViewContext } from '../../types/dashboard';
 import type { TrackerOptions } from '../../types/options';
+import { Button } from '../components/Button';
 import { Heading } from '../components/Heading';
 import { Panel } from '../components/Panel';
 import { t } from '../utils';
@@ -15,10 +18,13 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
     e.preventDefault();
 
     const form = e.target;
+    const button = form.querySelector< HTMLButtonElement >( '[type="submit"]' )!;
     const status = content.querySelector< HTMLOutputElement >( '#settings-status' )!;
     const update = Object.fromEntries( fields.map( key => [
       key, Number( ( form.elements.namedItem( key ) as HTMLInputElement ).value ) * 1000
     ] ) ) as Partial< TrackerOptions >;
+
+    button.disabled = true;
 
     try {
       await setOptions( update );
@@ -26,6 +32,8 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
     } catch ( err ) {
       console.error( 'Twitch Watch Stats: Could not save settings.', err );
       status.textContent = t( 'settingsSaveError' );
+    } finally {
+      button.disabled = false;
     }
   };
 
@@ -60,9 +68,7 @@ export const Settings = ( { manifest, page, content }: ViewContext ) => {
 
       <div class="flex justify-between items-center mt-6">
         <output id="settings-status" class="text-sm text-zinc-500"></output>
-        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-accent rounded-md">
-          ${ t( 'settingsSave' ) }
-        </button>
+        ${ Button( { action: 'save-settings', text: t( 'settingsSave' ), type: 'submit', icon: Save } ) }
       </div>
     ` } ) }
 
