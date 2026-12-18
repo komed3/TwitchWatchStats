@@ -8,4 +8,8 @@ export const formatDuration = ( value: number ) => {
     [ Math.floor( seconds % 3600 / 60 ), 'durationMinute', 'durationMinutes' ],
     [ seconds % 60, 'durationSecond', 'durationSeconds' ]
   ];
+
+  const parts = units.filter( ( [ count ] ) => count > 0 ).slice( 0, 2 ).map(
+    ( [ c, singular, plural ] ) => t( c === 1 ? singular : plural, String( c ) )
+  );
 };
