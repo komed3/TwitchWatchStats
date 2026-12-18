@@ -1,8 +1,8 @@
 import { ChartPie, ClockFading, createElement, Database, LayoutDashboard, LoaderCircle, Settings as SettingsIcon, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
-import { t } from './utils';
 import { useDashboard } from './hooks/useDashboard';
+import { t } from './utils';
 import { ImportExport } from './views/ImportExport';
 import { Overview } from './views/Overview';
 import { Periods } from './views/Periods';
@@ -77,7 +77,7 @@ const updatePage = () => {
   const page = pages.find( ( { id } ) => id === hash );
   if ( ! page ) return;
 
-  content.innerHTML = page.view( { manifest, site, content, aside, hash } );
+  content.innerHTML = page.view( { manifest, site, content, aside, hash, dashboard } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
     const active = ( link as HTMLAnchorElement ).dataset.page === hash;
@@ -88,5 +88,8 @@ const updatePage = () => {
   } );
 };
 
+dashboard.onUpdate( updatePage );
 window.addEventListener( 'hashchange', updatePage );
 updatePage();
+
+void dashboard.refresh().catch( err => console.error( 'Twitch Watch Stats: Could not refresh dashboard.', err ) );
