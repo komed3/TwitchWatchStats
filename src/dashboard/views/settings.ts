@@ -36,6 +36,23 @@ export const settings = ( { manifest, content }: DashboardViewProps ) => {
     <div class="flex flex-col gap-6">
       <form class="panel">
         <h2>${ t( 'settingsOptions' ) }</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${ fields.map( key => `
+            <label class="block space-y-2">
+              <span class="block text-sm font-medium">${ t( key ) }</span>
+              <span class="block text-xs text-zinc-500">${ t( `${ key }Info` ) }</span>
+
+              <input
+                name="${ key }" type="number" step="1" required value="${ DEFAULT_OPTIONS[ key ] / 1000 }"
+                min="${ OPTION_LIMITS[ key ][ 0 ] / 1000 }" max="${ OPTION_LIMITS[ key ][ 1 ] / 1000 }"
+                class="w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md"
+              />
+
+              <span class="block text-xs text-zinc-500">${ t( 'seconds' ) }</span>
+            </label>
+          ` ).join( '' ) }
+        </div>
       </form>
 
       <section class="panel">
