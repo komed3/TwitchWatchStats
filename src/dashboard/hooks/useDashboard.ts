@@ -41,7 +41,7 @@ export const useDashboard = ( site: HTMLElement ) => {
 
         const [ data, options ] = await Promise.all( [
           tx< DashboardData >( [ 'streamers', 'intervals', 'activeTabs', 'dailyStats' ], 'readonly', ( tx, done ) => {
-            const result = { streamers: [], intervals: [], activeTabs: [], dailyStats: [] } as Omit< DashboardData, 'options' >;
+            const result: DashboardData = { streamers: [], intervals: [], activeTabs: [], dailyStats: [] };
 
             let count = 0;
             const finish = () => { if ( ++count === 4 ) done( result ) };
