@@ -4,7 +4,7 @@ import { Heading } from '../components/Heading';
 import { formatDuration, t } from '../utils';
 
 
-export const Live = ( { dashboard }: ViewContext ) => {
+export const Live = ( { dashboard, page }: ViewContext ) => {
   const { checkpointInterval, checkpointTolerance } = dashboard.options, now = Date.now();
   const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], intervals: WatchInterval[] } >();
 
@@ -19,5 +19,7 @@ export const Live = ( { dashboard }: ViewContext ) => {
     ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
   );
 
-  return ``;
+  return `
+    ${ Heading( page ) }
+  `;
 };
