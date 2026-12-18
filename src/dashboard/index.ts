@@ -1,12 +1,12 @@
-import { ChartPie, createElement, Database, LayoutDashboard, Settings, Users } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, Settings as SettingsIcon, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { t } from './utils';
-import { database } from './views/database';
-import { overview } from './views/overview';
-import { periods } from './views/periods';
-import { settings } from './views/settings';
-import { streamers } from './views/streamers';
+import { ImportExport } from './views/ImportExport';
+import { Overview } from './views/Overview';
+import { Periods } from './views/Periods';
+import { Settings } from './views/Settings';
+import { Streamers } from './views/Streamers';
 
 
 document.documentElement.lang = browser.i18n.getUILanguage();
@@ -17,11 +17,11 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 const manifest = browser.runtime.getManifest();
 
 const pages = [
-  { id: 'overview', label: 'overview', icon: LayoutDashboard, view: overview },
-  { id: 'periods', label: 'periods', icon: ChartPie, view: periods },
-  { id: 'streamers', label: 'streamers', icon: Users, view: streamers },
-  { id: 'database', label: 'importExport', icon: Database, view: database },
-  { id: 'settings', label: 'settings', icon: Settings, view: settings }
+  { id: 'overview', label: 'overview', icon: LayoutDashboard, view: Overview },
+  { id: 'periods', label: 'periods', icon: ChartPie, view: Periods },
+  { id: 'streamers', label: 'streamers', icon: Users, view: Streamers },
+  { id: 'importExport', label: 'importExport', icon: Database, view: ImportExport },
+  { id: 'settings', label: 'settings', icon: SettingsIcon, view: Settings }
 ] as const satisfies DashboardPage[];
 
 
