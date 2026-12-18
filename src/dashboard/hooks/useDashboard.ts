@@ -15,7 +15,7 @@ export const useDashboard = ( site: HTMLElement ) => {
   };
 
   const dashboard: Dashboard = {
-    refresh, onUpdate, streamers: [], intervals: [], dailyStats: [],
+    refresh, onUpdate, streamers: [], intervals: [], activeTabs: [], dailyStats: [],
     getStreamer: id => streamerMap.get( id )
   };
 
@@ -28,22 +28,25 @@ export const useDashboard = ( site: HTMLElement ) => {
         await aggregate();
 
         const data = await tx< DashboardData >( [ 'streamers', 'intervals', 'dailyStats' ], 'readonly', ( tx, done ) => {
-          const result: DashboardData = { streamers: [], intervals: [], dailyStats: [] };
+          const result: DashboardData = { streamers: [], intervals: [], activeTabs: [], dailyStats: [] };
 
           let count = 0;
-          const finish = () => { if ( ++count === 3 ) done( result ) };
+          const finish = () => { if ( ++count === 4 ) done( result ) };
 
           const streamers = tx.objectStore( 'streamers' ).getAll();
           const intervals = tx.objectStore( 'intervals' ).getAll();
+          const activeTabs = tx.objectStore( 'activeTabs' ).getAll();
           const dailyStats = tx.objectStore( 'dailyStats' ).getAll();
 
           streamers.onsuccess = () => { result.streamers = streamers.result; finish() };
           intervals.onsuccess = () => { result.intervals = intervals.result; finish() };
+          activeTabs.onsuccess = () => { result.activeTabs = activeTabs.result; finish() };
           dailyStats.onsuccess = () => { result.dailyStats = dailyStats.result; finish() };
         } );
 
         dashboard.streamers = data.streamers;
         dashboard.intervals = data.intervals;
+        dashboard.activeTabs = data.activeTabs;
         dashboard.dailyStats = data.dailyStats;
 
         streamerMap.clear();
