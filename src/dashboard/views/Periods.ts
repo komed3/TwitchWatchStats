@@ -16,6 +16,8 @@ interface PeriodStats {
 }
 
 
-export const Periods = () => {
+export const Periods = ( { dashboard, page, content }: ViewContext ) => {
+  let from = '', to = '', type = 'day';
+
   return ``;
 };
