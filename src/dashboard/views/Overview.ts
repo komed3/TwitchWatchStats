@@ -19,6 +19,15 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
   return `
     <div class="flex flex-wrap justify-between items-center gap-4">
       ${ Heading( page ) }
+
+      <select data-year class="
+        px-3 py-2 text-sm bg-white dark:bg-zinc-950 border
+        border-zinc-300 dark:border-zinc-700 rounded-md
+      ">
+        ${ years.map( value => `
+          <option value="${ value }" ${ value === year ? 'selected' : '' }>${ value }</option>
+        ` ).join( '' ) }
+      </select>
     </div>
   `;
 };
