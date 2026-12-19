@@ -25,8 +25,8 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
   const id = `table-${ crypto.randomUUID() }`; let currSort = sortBy, currDir = sortDirection;
 
   const renderRows = ( data: T[] ) => data.map( row => `
-    <tr class="border-t border-zinc-200 dark:border-zinc-800">
-      ${ columns.map( ( { className, value, render } ) => `<td class="px-4 py-3 text-sm ${ className }">
+    <tr class="border-t border-zinc-200 dark:border-zinc-800 *:not-first:pl-4 *:not-last:pr-4">
+      ${ columns.map( ( { className, value, render } ) => `<td class="py-3 text-sm ${ className }">
         ${ render ? render( row ) : value( row ) }
       </td>` ).join( '' ) }
     </tr>
@@ -100,9 +100,9 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
     <div class="overflow-x-auto">
       <table class="w-full text-left whitespace-nowrap">
         <thead>
-          <tr class="text-[11px]">
+          <tr class="text-[11px] *:not-first:pl-4 *:not-last:pr-4">
             ${ columns.map( ( { id, label, className, sortable } ) => `
-              <th scope="col" class="px-4 py-3 font-semibold ${ className }" aria-sort="${
+              <th scope="col" class="py-3 font-semibold ${ className }" aria-sort="${
                 id === sortBy ? sortDirection === 'asc' ? 'ascending' : 'descending' : 'none'
               }">
                 ${ sortable === false ? label : `
