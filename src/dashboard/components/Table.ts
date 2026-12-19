@@ -26,4 +26,12 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
       ${ columns.map( ( { value, render } ) => `<td class="px-4 py-3 text-sm">${ render ? render( row ) : value( row ) }</td>` ).join( '' ) }
     </tr>
   ` ).join( '' );
+
+
+  queueMicrotask( () => {
+    const table = document.getElementById( id );
+    const body = table?.querySelector< HTMLTableSectionElement >( 'tbody' );
+    const filter = table?.querySelector< HTMLInputElement >( '[data-filter]' );
+    if ( ! table || ! body ) return;
+  } );
 };
