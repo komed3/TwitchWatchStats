@@ -10,6 +10,12 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
   const stats = dashboard.stats.overview( year );
 
 
+  queueMicrotask( () => {
+    const select = content.querySelector< HTMLSelectElement >( '[data-year]' );
+    select?.addEventListener( 'change', () => content.innerHTML = Overview( ctx, Number( select.value ) ) );
+  } );
+
+
   return `
     <div class="flex flex-wrap justify-between items-center gap-4">
       ${ Heading( page ) }
