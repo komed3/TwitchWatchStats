@@ -71,7 +71,7 @@ const dashboard = useDashboard( site );
 // --- run ---
 
 const updatePage = () => {
-  const [ uri, ...parts ] = location.hash.slice( 1 ).split( '/' ) || [ 'overview', [] ];
+  const [ uri, ...parts ] = ( location.hash.slice( 1 ) || 'overview' ).split( '/' );
   const target = pages.find( ( { id } ) => id === uri );
   if ( ! target ) return;
 
