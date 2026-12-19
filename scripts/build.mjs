@@ -35,6 +35,8 @@ await build( {
   legalComments: 'external'
 } );
 
+await writeFile( `${ dist }/dashboard.js`, ( await readFile( `${ dist }/dashboard.js`, 'utf8' ) ).replace( /\n\s*/g, '' ) + '\n' );
+
 
 console.log( '[TWS::Build] run postcss' );
 
