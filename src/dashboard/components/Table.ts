@@ -94,15 +94,15 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
           ${ createElement( Filter, { class: 'size-4' } ).outerHTML }
         </span>
       </div>
+    </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left whitespace-nowrap">
-          <thead>
-            <tr class="text-xs text-zinc-500"></tr>
-          </thead>
-          <tbody>${ renderRows( rows ) }</tbody>
-        </table>
-      </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left whitespace-nowrap">
+        <thead>
+          <tr class="text-xs text-zinc-500"></tr>
+        </thead>
+        <tbody>${ renderRows( rows ) }</tbody>
+      </table>
     </div>
   ` } );
 };
