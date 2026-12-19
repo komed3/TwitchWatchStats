@@ -73,5 +73,7 @@ export const Periods = ( { dashboard, page, content }: ViewContext ) => {
 
   return `
     ${ Heading( page ) }
+
+    <div id="period-results">${ render() }</div>
   `;
 };
