@@ -6,6 +6,53 @@ import { Table, type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, formatPeriod, t } from '../utils';
 
 
-export const Periods = () => {
+export const Periods = ( { dashboard, page, content }: ViewContext ) => {
+  let type: PeriodType = 'day', from = '', to = '';
+
+
+  const columns: TableColumn< PeriodStats >[] = [ {
+    id: 'period',
+    label: t( 'period' ),
+    value: ( { period } ) => period,
+    render: ( { period } ) => formatPeriod( period, type )
+  }, {
+    id: 'watchTime',
+    label: t( 'streamerWatchtime' ),
+    className: 'text-right',
+    value: ( { watchTime } ) => watchTime,
+    render: ( { watchTime } ) => formatDuration( watchTime )
+  }, {
+    id: 'days',
+    label: t( 'streamerDays' ),
+    className: 'text-right',
+    value: ( { days } ) => days,
+    render: ( { days } ) => formatNumber( days )
+  }, {
+    id: 'averagePerDay',
+    label: t( 'streamerAverageDay' ),
+    className: 'text-right',
+    value: ( { averagePerDay } ) => averagePerDay,
+    render: ( { averagePerDay } ) => formatDuration( averagePerDay, 1 )
+  }, {
+    id: 'maxDay',
+    label: t( 'streamerMaxDay' ),
+    className: 'text-right',
+    value: ( { maxDay } ) => maxDay,
+    render: ( { maxDay } ) => formatDuration( maxDay, 1 )
+  }, {
+    id: 'streamers',
+    label: t( 'streamers' ),
+    className: 'text-right',
+    value: ( { streamers } ) => streamers,
+    render: ( { streamers } ) => formatNumber( streamers )
+  }, {
+    id: 'averagePerStreamer',
+    label: t( 'periodAveragePerStreamer' ),
+    className: 'text-right',
+    value: ( { averagePerStreamer } ) => averagePerStreamer,
+    render: ( { averagePerStreamer } ) => formatDuration( averagePerStreamer, 1 )
+  } ];
+
+
   return ``;
 };
