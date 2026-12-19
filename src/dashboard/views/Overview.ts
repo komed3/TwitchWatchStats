@@ -11,7 +11,7 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
     ( { date } ) => Number( date.slice( 0, 4 ) ) ) ) ].sort( ( a, b ) => b - a );
 
   const year = selectedYear ?? years[ 0 ] ?? new Date().getFullYear();
-  const stats = dashboard.stats.overview( year );
+  const { watchTime, days, averagePerDay, streamers, daily } = dashboard.stats.overview( year );
 
 
   queueMicrotask( () => {
@@ -32,12 +32,12 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
     </div>
 
     ${ BigNumbers( { items: [
-      { label: t( 'streamerWatchtime' ), value: formatDuration( stats.watchTime ) },
-      { label: t( 'overviewDays' ), value: formatNumber( stats.days ) },
-      { label: t( 'streamerAverageDay' ), value: formatDuration( stats.averagePerDay, 1 ) },
-      { label: t( 'overviewStreamers' ), value: formatNumber( stats.streamers.length ) }
+      { label: t( 'streamerWatchtime' ), value: formatDuration( watchTime ) },
+      { label: t( 'overviewDays' ), value: formatNumber( days ) },
+      { label: t( 'streamerAverageDay' ), value: formatDuration( averagePerDay, 1 ) },
+      { label: t( 'overviewStreamers' ), value: formatNumber( streamers.length ) }
     ] } ) }
 
-    ${ stats.daily.length ? BarChart( { daily: stats.daily } ) : Empty( { text: t( 'overviewEmpty' ) } ) }
+    ${ daily.length ? BarChart( { daily } ) : Empty( { text: t( 'overviewEmpty' ) } ) }
   `;
 };
