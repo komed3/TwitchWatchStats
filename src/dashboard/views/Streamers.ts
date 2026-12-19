@@ -6,6 +6,16 @@ import { Table, type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, t } from '../utils';
 
 
+interface StreamerStats {
+  streamer: Streamer;
+  watchTime: number;
+  intervals: number;
+  days: number;
+  average: number;
+  maxInterval: number;
+}
+
+
 export const Streamers = () => {
   return '';
 };
