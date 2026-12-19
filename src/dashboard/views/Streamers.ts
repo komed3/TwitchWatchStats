@@ -28,6 +28,11 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
         <span class="ml-1 text-xs text-zinc-500">@${ login }</span>
       </a>
     `
+  }, {
+    id: 'watchTime',
+    label: t( 'streamerWatchtime' ),
+    value: ( { watchTime } ) => watchTime,
+    render: ( { watchTime } ) => formatDuration( watchTime )
   } ];
 
   dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
