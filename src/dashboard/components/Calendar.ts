@@ -21,7 +21,21 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
   } );
 
 
-  const calendars = [ ...years ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ year, days ] ) => {} );
+  const calendars = [ ...years ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ year, days ] ) => {
+    const today = new Date(), lastDay = year === today.getFullYear() ? today : new Date( year, 11, 31 );
+
+    const start = new Date( year, 0, 1 );
+    start.setDate( start.getDate() - ( start.getDay() + 6 ) % 7 );
+
+    const end = new Date( lastDay );
+    end.setDate( end.getDate() + 6 - ( end.getDay() + 6 ) % 7 );
+
+    const utc = ( date: Date ) => Date.UTC( date.getFullYear(), date.getMonth(), date.getDate() );
+    const weeks = Math.round( ( utc( end ) - utc( start ) ) / 604800000 ) + 1;
+    const max = Math.max( 0, ...days.values() );
+
+    const months = Array.from( { length: weeks }, () => '' );
+  } );
 
 
   return Panel( { title: 'calendarLabel', content: calendars.length
