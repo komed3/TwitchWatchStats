@@ -15,10 +15,9 @@ interface BarChartProps {
 
 
 export const BarChart = ( { daily }: BarChartProps ) => {
-  const id = `chart-${ crypto.randomUUID() }`;
-  const modes = [
+  const id = `chart-${ crypto.randomUUID() }`, modes = [
     { id: 'watchTime', label: t( 'overviewChartWatchtime' ) },
     { id: 'streamers', label: t( 'overviewChartStreamers' ) },
     { id: 'averagePerStreamer', label: t( 'overviewChartAverage' ) }
-  ];
+  ] as const;
 };
