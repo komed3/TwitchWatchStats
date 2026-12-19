@@ -3,6 +3,7 @@ import { BarChart } from '../components/BarChart';
 import { BigNumbers } from '../components/BigNumbers';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
+import { type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, t } from '../utils';
 
 
@@ -12,6 +13,37 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
 
   const year = selectedYear ?? years[ 0 ] ?? new Date().getFullYear();
   const { watchTime, days, averagePerDay, streamers, daily } = dashboard.stats.overview( year );
+
+  const columns: TableColumn< typeof streamers[ number ] >[] = [ {
+    id: 'streamer',
+    label: t( 'streamerName' ),
+    className: 'min-w-0 truncate',
+    value: ( { streamer: { displayName } } ) => displayName,
+    render: ( { streamer: { id, displayName, login } } ) => `
+      <a href="#streamers/${ id }" class="group">
+        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ displayName }</span>
+        <span class="ml-1 text-xs text-zinc-500">@${ login }</span>
+      </a>
+    `
+  }, {
+    id: 'watchTime',
+    label: t( 'streamerWatchtime' ),
+    className: 'text-right',
+    value: ( { watchTime } ) => watchTime,
+    render: ( { watchTime } ) => formatDuration( watchTime )
+  }, {
+    id: 'days',
+    label: t( 'streamerDays' ),
+    className: 'text-right',
+    value: ( { days } ) => days,
+    render: ( { days } ) => formatNumber( days )
+  }, {
+    id: 'averagePerDay',
+    label: t( 'streamerAverageDay' ),
+    className: 'text-right',
+    value: ( { averagePerDay } ) => averagePerDay,
+    render: ( { averagePerDay } ) => formatDuration( averagePerDay, 1 )
+  } ];
 
 
   queueMicrotask( () => {
