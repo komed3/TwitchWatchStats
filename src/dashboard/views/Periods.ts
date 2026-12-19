@@ -59,6 +59,17 @@ export const Periods = ( { dashboard, page, content }: ViewContext ) => {
     return rows.length ? Table( { rows, columns, sortBy: 'period' } ) : Empty( { text: t( 'periodsEmpty' ) } );
   };
 
+  content.onchange = e => {
+    const target = e.target as HTMLSelectElement | HTMLInputElement;
+
+    if ( target.name === 'type' ) type = target.value as PeriodType;
+    if ( target.name === 'from' ) from = target.value;
+    if ( target.name === 'to' ) to = target.value;
+
+    const res = content.querySelector< HTMLElement >( '#period-results' );
+    if ( res ) res.innerHTML = render();
+  };
+
 
   return ``;
 };
