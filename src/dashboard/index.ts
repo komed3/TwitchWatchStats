@@ -1,4 +1,4 @@
-import { ChartPie, createElement, Database, LayoutDashboard, Settings as SettingsIcon, TvMinimalPlay, Users } from 'lucide';
+import { ChartPie, createElement, Database, LayoutDashboard, Settings as SettingsIcon, SquareChartGantt, TvMinimalPlay, Users } from 'lucide';
 
 import type { DashboardPage } from '../types/dashboard';
 import { Button } from './components/Button';
@@ -10,6 +10,7 @@ import { Overview } from './views/Overview';
 import { Periods } from './views/Periods';
 import { Settings } from './views/Settings';
 import { Streamers } from './views/Streamers';
+import { Timeline } from './views/Timeline';
 
 
 document.documentElement.lang = browser.i18n.getUILanguage();
@@ -24,6 +25,7 @@ const pages = [
   { id: 'live', label: 'live', icon: TvMinimalPlay, view: Live },
   { id: 'periods', label: 'periods', icon: ChartPie, view: Periods },
   { id: 'streamers', label: 'streamers', icon: Users, view: Streamers },
+  { id: 'timeline', label: 'timeline', icon: SquareChartGantt, view: Timeline },
   { id: 'importExport', label: 'importExport', icon: Database, view: ImportExport },
   { id: 'settings', label: 'settings', icon: SettingsIcon, view: Settings }
 ] as const satisfies DashboardPage[];
