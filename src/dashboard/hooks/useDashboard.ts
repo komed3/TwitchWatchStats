@@ -5,9 +5,12 @@ import { DEFAULT_OPTIONS } from '../../core/const';
 import type { Dashboard, DashboardData } from '../../types/dashboard';
 import type { Streamer } from '../../types/database';
 import type { TrackerOptionUpdates } from '../../types/options';
+import { useStats } from './useStats';
 
 
 export const useDashboard = ( site: HTMLElement ) => {
+  const stats = useStats();
+
   const button = site.querySelector< HTMLButtonElement >( '[data-action="refresh"]' )!;
   const listeners = new Set< () => void >(), streamerMap = new Map< number, Streamer >();
   let refreshing: Promise< void > | undefined;
@@ -20,7 +23,7 @@ export const useDashboard = ( site: HTMLElement ) => {
   const update = () => listeners.forEach( callback => callback() );
 
   const dashboard: Dashboard = {
-    refresh, updateOptions, onUpdate,
+    refresh, updateOptions, onUpdate, stats,
     streamers: [], intervals: [], activeTabs: [], dailyStats: [],
     options: { ...DEFAULT_OPTIONS },
     getStreamer: id => streamerMap.get( id )
@@ -60,6 +63,7 @@ export const useDashboard = ( site: HTMLElement ) => {
         ] );
 
         Object.assign( dashboard, data, { options } );
+        stats.update( data );
 
         streamerMap.clear();
         data.streamers.forEach( streamer => streamerMap.set( streamer.id, streamer ) );
