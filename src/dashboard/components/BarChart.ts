@@ -1,5 +1,5 @@
+import { formatDate, t } from '../utils';
 import { Panel } from './Panel';
-import { formatDate, formatDuration, formatNumber, t } from '../utils';
 
 
 interface ChartDay {
@@ -64,4 +64,22 @@ export const BarChart = ( { daily }: BarChartProps ) => {
     new ResizeObserver( draw ).observe( canvas );
     draw();
   } );
+
+
+  return Panel( { title: 'overviewChart', props: `id="${ id }"`, actions: `
+    <div class="flex flex-wrap gap-2">
+      ${ modes.map( ( { id: mode, label }, index ) => `
+        <button data-mode="${ mode }" class="px-3 py-1.5 text-xs font-medium rounded-md ${
+          index === 0 ? 'bg-accent text-white' : 'bg-zinc-100 dark:bg-zinc-800'
+        }">${ label }</button>
+      ` ).join( '' ) }
+    </div>
+  `, content: `
+    <canvas class="w-full aspect-3/1"></canvas>
+
+    <div class="flex justify-between mt-2 text-xs text-zinc-500">
+      <span>${ formatDate( new Date( `${ daily[ 0 ].date }T12:00:00` ).getTime() ) }</span>
+      <span>${ formatDate( new Date( `${ daily.at( -1 )!.date }T12:00:00` ).getTime() ) }</span>
+    </div>
+  ` } );
 };
