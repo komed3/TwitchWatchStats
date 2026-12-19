@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, createElement } from 'lucide';
 import type { ViewContext } from '../../types/dashboard';
 import type { Streamer } from '../../types/database';
 import { BigNumbers } from '../components/BigNumbers';
+import { Calendar } from '../components/Calendar';
 import { formatDuration, formatNumber, t } from '../utils';
 
 
@@ -34,5 +35,7 @@ export const StreamerDetail = ( { id, login, displayName }: Streamer, { dashboar
       { label: t( 'streamerAverageDay' ), value: formatDuration( stats?.averagePerDay ?? 0, 1 ) },
       { label: t( 'streamerMaxDay' ), value: formatDuration( stats?.maxDay ?? 0, 1 ) }
     ] } ) }
+
+    ${ Calendar( { dailyStats } ) }
   `;
 };
