@@ -20,6 +20,34 @@ export interface Dashboard extends DashboardData {
   getStreamer: ( id: number ) => Streamer | undefined;
 }
 
+export interface StreamerStats {
+  streamer: Streamer;
+  watchTime: number;
+  days: number;
+  averagePerDay: number;
+  maxDay: number;
+  percentage: number;
+}
+
+export interface PeriodStats {
+  period: string;
+  watchTime: number;
+  days: number;
+  averagePerDay: number;
+  maxDay: number;
+  streamers: number;
+  percentage: number;
+}
+
+export interface OverviewStats {
+  watchTime: number;
+  days: number;
+  averagePerDay: number;
+  maxDay: number;
+  streamers: StreamerStats[];
+  daily: { date: string; watchTime: number }[];
+}
+
 export interface PageContext {
   id: string;
   label: string;
