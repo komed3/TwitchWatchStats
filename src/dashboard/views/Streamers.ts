@@ -3,11 +3,19 @@ import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Table, type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, t } from '../utils';
+import { StreamerDetail } from './StreamerDetail';
 
 
-export const Streamers = ( { dashboard, page }: ViewContext ) => {
+export const Streamers = ( ctx: ViewContext ) => {
+  const { hash: { parts }, dashboard, page } = ctx, id = Number( parts[ 0 ] );
+
+  if ( id ) {
+    const streamer = dashboard.getStreamer( id );
+    if ( streamer ) return StreamerDetail( streamer, ctx );
+  }
+
+
   const rows = dashboard.stats.streamers();
-
   const columns: TableColumn< StreamerStats >[] = [ {
     id: 'streamer',
     label: t( 'streamerName' ),
