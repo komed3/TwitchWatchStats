@@ -80,4 +80,20 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
 
     sort();
   } );
+
+
+  return Panel( { props: `id="${ id }"`, content: `
+    <div class="flex justify-end mb-4">
+      <div class="relative w-full max-w-sm">
+        <input data-filter type="search" placeholder="${ t( 'tableSearch' ) }" class="
+          w-full pr-10 pl-3 py-2 text-sm bg-white dark:bg-zinc-900 border
+          border-zinc-300 dark:border-zinc-700 rounded-md
+        " />
+
+        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none">
+          ${ createElement( ListFilter, { size: 16 } ).outerHTML }
+        </span>
+      </div>
+    </div>
+  ` } );
 };
