@@ -43,5 +43,6 @@
   "settingsSave": "Save",
   "settingsSaved": "Settings saved successfully.",
   "settingsSaveError": "Could not save settings.",
-  "streamers": "Streamers"
+  "streamers": "Streamers",
+  "timeline": "Timeline"
 }

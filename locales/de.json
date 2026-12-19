@@ -43,5 +43,6 @@
   "settingsSave": "Speichern",
   "settingsSaved": "Einstellungen erfolgreich gespeichert.",
   "settingsSaveError": "Einstellungen konnten nicht gespeichert werden.",
-  "streamers": "Streamer"
+  "streamers": "Streamer",
+  "timeline": "Verlauf"
 }
