@@ -82,4 +82,37 @@ export const useStats = () => {
       percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
     } ) );
   };
+
+  const overview = ( year: number ) : OverviewStats => {
+    const daily = new Map< string, number >(), stats = new Map< number, StreamerStats >();
+
+    streamerStats.forEach( stat => stats.set( stat.streamer.id, {
+      ...stat, watchTime: 0, days: 0, averagePerDay: 0, maxDay: 0, percentage: 0
+    } ) );
+
+    dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
+      if ( ! date.startsWith( `${ year }-` ) || watchTime <= 0 ) return;
+
+      daily.set( date, ( daily.get( date ) ?? 0 ) + watchTime );
+      const stat = stats.get( streamerId );
+
+      if ( stat ) {
+        stat.watchTime += watchTime, stat.days++;
+        stat.maxDay = Math.max( stat.maxDay, watchTime );
+      }
+    } );
+
+    const total = [ ...daily.values() ].reduce( ( sum, value ) => sum + value, 0 );
+    const rows = [ ...stats.values() ].filter( stat => stat.watchTime ).map( stat => ( { ...stat,
+      averagePerDay: stat.watchTime / stat.days, percentage: total ? stat.watchTime / total * 100 : 0
+    } ) );
+
+    return {
+      watchTime: total, days: daily.size, averagePerDay: total / daily.size || 0,
+      maxDay: Math.max( 0, ...daily.values() ), streamers: rows,
+      daily: [ ...daily ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ).map(
+        ( [ date, watchTime ] ) => ( { date, watchTime } )
+      )
+    };
+  };
 };
