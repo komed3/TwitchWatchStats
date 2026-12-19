@@ -3,6 +3,8 @@ import type { ActiveTab, DailyStats, Streamer, WatchInterval } from './database'
 import type { TrackerOptions, TrackerOptionUpdates } from './options';
 
 
+export type PeriodType = 'day' | 'week' | 'month' | 'year';
+
 export interface DashboardData {
   streamers: Streamer[];
   intervals: WatchInterval[];
