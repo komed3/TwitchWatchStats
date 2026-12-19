@@ -36,4 +36,42 @@ export const useStats = () => {
       percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
     } ) );
   };
+
+  const periods = ( type: PeriodType, from = '', to = '' ) => {
+    const result = new Map< string, { watchTime: number, days: Set< string >, streamers: Set< number >, daily: Map< string, number > } >();
+
+    dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
+      if ( watchTime <= 0 || from && date < from || to && date > to ) return;
+
+      const [ year, month, day ] = date.split( '-' ).map( Number );
+      const value = new Date( year, month - 1, day );
+
+      if ( type === 'week' ) value.setDate( value.getDate() - ( value.getDay() + 6 ) % 7 );
+      if ( type === 'month' ) value.setDate( 1 );
+      if ( type === 'year' ) value.setMonth( 0, 1 );
+
+      const key = [
+        value.getFullYear(), String( value.getMonth() + 1 ).padStart( 2, '0' ),
+        String( value.getDate() ).padStart( 2, '0' )
+      ].join( '-' );
+
+      const stat = result.get( key ) ?? {
+        watchTime: 0, days: new Set< string >(), streamers: new Set< number >(),
+        daily: new Map< string, number >()
+      };
+
+      stat.watchTime += watchTime;
+      stat.days.add( date );
+      stat.streamers.add( streamerId );
+      stat.daily.set( date, ( stat.daily.get( date ) ?? 0 ) + watchTime );
+      result.set( key, stat );
+    } );
+
+    return [ ...result ].map( ( [ period, stat ] ) => ( {
+      period, watchTime: stat.watchTime, days: stat.days.size,
+      averagePerDay: stat.watchTime / stat.days.size || 0,
+      maxDay: Math.max( 0, ...stat.daily.values() ), streamers: stat.streamers.size,
+      percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
+    } ) );
+  };
 };
