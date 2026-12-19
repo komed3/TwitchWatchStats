@@ -12,14 +12,6 @@ export interface DashboardData {
   dailyStats: DailyStats[];
 }
 
-export interface Dashboard extends DashboardData {
-  options: TrackerOptions;
-  refresh: () => Promise< void >;
-  updateOptions: ( updates: TrackerOptionUpdates ) => Promise< void >;
-  onUpdate: ( callback: () => void ) => () => void;
-  getStreamer: ( id: number ) => Streamer | undefined;
-}
-
 export interface StreamerStats {
   streamer: Streamer;
   watchTime: number;
@@ -46,6 +38,22 @@ export interface OverviewStats {
   maxDay: number;
   streamers: StreamerStats[];
   daily: { date: string; watchTime: number }[];
+}
+
+export interface Stats {
+  update ( data: DashboardData ) : void;
+  streamers () : StreamerStats[];
+  periods ( type: PeriodType, from?: string, to?: string ) : PeriodStats[];
+  overview ( year: number ) : OverviewStats;
+}
+
+export interface Dashboard extends DashboardData {
+  stats: Stats;
+  options: TrackerOptions;
+  refresh: () => Promise< void >;
+  updateOptions: ( updates: TrackerOptionUpdates ) => Promise< void >;
+  onUpdate: ( callback: () => void ) => () => void;
+  getStreamer: ( id: number ) => Streamer | undefined;
 }
 
 export interface PageContext {
