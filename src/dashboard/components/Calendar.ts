@@ -35,6 +35,14 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
     const max = Math.max( 0, ...days.values() );
 
     const months = Array.from( { length: weeks }, () => '' );
+
+    for ( let month = 0; month < 12; month++ ) {
+      const date = new Date( year, month, 1 );
+      if ( date > lastDay ) break;
+
+      const week = Math.floor( ( utc( date ) - utc( start ) ) / 604800000 );
+      months[ week ] = formatDate( date.getTime(), { month: 'short' } );
+    }
   } );
 
 
