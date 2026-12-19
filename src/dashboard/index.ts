@@ -83,7 +83,8 @@ const updatePage = () => {
 
     link.classList.toggle( 'bg-accent', active );
     link.classList.toggle( 'text-white', active );
-    link.classList.toggle( 'hover:bg-accent/30', ! active );
+    link.classList.toggle( 'hover:bg-accent/10', ! active );
+    link.classList.toggle( 'dark:hover:bg-accent/30', ! active );
   } );
 };
 
