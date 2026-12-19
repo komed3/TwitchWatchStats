@@ -37,6 +37,10 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     if ( stat && watchTime > 0 ) stat.days++;
   } );
 
+  const rows = [ ...stats.values() ].map( stat => ( {
+    ...stat, average: stat.intervals ? stat.watchTime / stat.intervals : 0
+  } ) );
+
 
   return '';
 };
