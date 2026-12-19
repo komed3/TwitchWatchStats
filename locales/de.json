@@ -31,6 +31,8 @@
   "live": "Laufende Streams",
   "liveDescription": "Aktive Twitch-Tabs und offene Wiedergabeintervalle.",
   "liveEmpty": "Derzeit werden keine laufenden Streams erfasst.",
+  "liveTabs": "Tabs",
+  "liveWatchtime": "Aktuelle Watchtime",
   "overview": "Übersicht",
   "periods": "Zeiträume",
   "refresh": "Daten aktualisieren",
