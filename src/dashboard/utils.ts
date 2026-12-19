@@ -6,16 +6,17 @@ export const formatNumber = ( value: number, digits = 0 ) => Intl.NumberFormat( 
 
 export const formatDate = ( value: number ) => Intl.DateTimeFormat().format( value );
 
-export const formatDuration = ( value: number ) => {
+export const formatDuration = ( value: number, partLength = 2 ) => {
   const seconds = Math.max( 0, Math.floor( value / 1000 ) );
   const units: Array< [ number, string, string ] > = [
     [ Math.floor( seconds / 86400 ), 'durationDay', 'durationDays' ],
     [ Math.floor( seconds % 86400 / 3600 ), 'durationHour', 'durationHours' ],
-    [ Math.floor( seconds % 3600 / 60 ), 'durationMinute', 'durationMinutes' ],
-    [ seconds % 60, 'durationSecond', 'durationSeconds' ]
+    [ Math.floor( seconds % 3600 / 60 ), 'durationMinute', 'durationMinutes' ]
   ];
 
-  const parts = units.filter( ( [ count ] ) => count > 0 ).slice( 0, 2 ).map(
+  if ( seconds < 60 ) units.push( [ seconds % 60, 'durationSecond', 'durationSeconds' ] );
+
+  const parts = units.filter( ( [ count ] ) => count > 0 ).slice( 0, partLength ).map(
     ( [ c, singular, plural ] ) => t( c === 1 ? singular : plural, String( c ) )
   );
 
