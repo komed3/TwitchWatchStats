@@ -2,6 +2,14 @@ import type { OverviewStats, PeriodStats, PeriodType, StreamerStats } from '../.
 import type { DailyStats, Streamer } from '../../types/database';
 
 
+interface Period {
+  watchTime: number;
+  days: Set< string >;
+  streamers: Set< number >;
+  daily: Map< string, number >;
+}
+
+
 export const useStats = () => {
   let streamers: Streamer[] = [], streamerStats: StreamerStats[] = [], totalWatchTime = 0;
   let dailyStats: DailyStats[] = [];
@@ -38,7 +46,7 @@ export const useStats = () => {
   };
 
   const periods = ( type: PeriodType, from = '', to = '' ) => {
-    const result = new Map< string, { watchTime: number, days: Set< string >, streamers: Set< number >, daily: Map< string, number > } >();
+    const result = new Map< string, Period >();
 
     dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
       if ( watchTime <= 0 || from && date < from || to && date > to ) return;
