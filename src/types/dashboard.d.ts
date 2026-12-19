@@ -25,7 +25,10 @@ export interface PageContext {
 }
 
 export interface ViewContext {
-  hash: string;
+  hash: {
+    uri: string;
+    parts: string[];
+  };
   manifest: browser._manifest.WebExtensionManifest;
   dashboard: Dashboard;
   page: PageContext;
