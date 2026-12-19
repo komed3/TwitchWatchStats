@@ -1,4 +1,4 @@
-import type { OverviewStats, PeriodType, StreamerStats } from '../../types/dashboard';
+import type { DashboardData, OverviewStats, PeriodStats, PeriodType, StreamerStats } from '../../types/dashboard';
 import type { DailyStats, Streamer } from '../../types/database';
 
 
@@ -14,7 +14,7 @@ export const useStats = () => {
   let streamers: Streamer[] = [], streamerStats: StreamerStats[] = [], totalWatchTime = 0;
   let dailyStats: DailyStats[] = [];
 
-  const update = ( data: { streamers: Streamer[]; dailyStats: DailyStats[] } ) => {
+  const update = ( data: DashboardData ) => {
     const unique = new Map< string, DailyStats >(), stats = new Map< number, StreamerStats >();
     streamers = data.streamers;
 
@@ -45,7 +45,7 @@ export const useStats = () => {
     } ) );
   };
 
-  const periods = ( type: PeriodType, from = '', to = '' ) => {
+  const periods = ( type: PeriodType, from = '', to = '' ) : PeriodStats[] => {
     const result = new Map< string, Period >();
 
     dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
