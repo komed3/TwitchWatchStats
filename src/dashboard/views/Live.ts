@@ -2,10 +2,11 @@ import { BookUser, createElement, TvMinimalPlay } from 'lucide';
 
 import type { ViewContext } from '../../types/dashboard';
 import type { ActiveTab, Streamer, WatchInterval } from '../../types/database';
+import { Clock } from '../components/Clock';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Panel } from '../components/Panel';
-import { formatDuration, t } from '../utils';
+import { t } from '../utils';
 
 
 export const Live = ( { dashboard, page, content }: ViewContext ) => {
@@ -62,7 +63,9 @@ export const Live = ( { dashboard, page, content }: ViewContext ) => {
             <div class="mt-5 grid grid-cols-2 gap-3">
               <div class="p-3 bg-zinc-100 dark:bg-zinc-800/60 rounded-lg">
                 <span class="block text-xs text-zinc-500">${ t( 'liveWatchtime' ) }</span>
-                <span class="block text-xl font-semibold tabular-nums">${ formatDuration( now - start, 1 ) }</span>
+                <span class="block text-xl font-semibold tabular-nums">${
+                  Clock( { value: now - start, partLength: 1 } )
+                }</span>
               </div>
 
               <div class="p-3 bg-zinc-100 dark:bg-zinc-800/60 rounded-lg">
