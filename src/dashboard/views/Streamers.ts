@@ -1,5 +1,5 @@
 import type { ViewContext } from '../../types/dashboard';
-import type { Streamer, WatchInterval } from '../../types/database';
+import type { Streamer } from '../../types/database';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Table, type TableColumn } from '../components/Table';
@@ -18,6 +18,7 @@ interface StreamerStats {
 
 export const Streamers = ( { dashboard, page }: ViewContext ) => {
   const stats = new Map< number, StreamerStats >();
+  const columns: TableColumn< StreamerStats >[] = [];
 
   dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
     streamer, watchTime: 0, intervals: 0, days: 0, average: 0, maxInterval: 0
@@ -42,5 +43,12 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
   } ) );
 
 
-  return '';
+  return `
+    ${ Heading( page ) }
+
+    ${ rows.length
+      ? Table( { rows, columns, sortBy: 'watchTime' } )
+      : Empty( { text: t( 'streamersEmpty' ) } )
+    }
+  `;
 };
