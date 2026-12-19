@@ -69,15 +69,15 @@ const dashboard = useDashboard( site );
 // --- run ---
 
 const updatePage = () => {
-  const hash = location.hash.slice( 1 ) || 'overview';
-  const target = pages.find( ( { id } ) => id === hash );
+  const [ uri, ...parts ] = location.hash.slice( 1 ).split( '/' ) || [ 'overview', [] ];
+  const target = pages.find( ( { id } ) => id === uri );
   if ( ! target ) return;
 
   const { view, ...page } = target;
-  content.innerHTML = view( { hash, manifest, dashboard, page, site, content, aside } );
+  content.innerHTML = view( { hash: { uri, parts }, manifest, dashboard, page, site, content, aside } );
 
   app.querySelectorAll( '[data-page]' ).forEach( link => {
-    const active = ( link as HTMLAnchorElement ).dataset.page === hash;
+    const active = ( link as HTMLAnchorElement ).dataset.page === uri;
 
     link.classList.toggle( 'bg-accent', active );
     link.classList.toggle( 'text-white', active );
