@@ -21,7 +21,7 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
   } );
 
 
-  const calendars: string[] = [];
+  const calendars = [ ...years ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ year, days ] ) => {} );
 
 
   return Panel( { title: 'calendarLabel', content: calendars.length
