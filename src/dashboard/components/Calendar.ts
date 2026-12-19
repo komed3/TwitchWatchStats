@@ -19,4 +19,13 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
     days.set( date, ( days.get( date ) ?? 0 ) + watchTime );
     years.set( year, days );
   } );
+
+
+  const calendars: string[] = [];
+
+
+  return Panel( { title: 'calendarLabel', content: calendars.length
+    ? `<div class="space-y-8">${ calendars.join( '' ) }</div>`
+    : Empty( { text: t( 'calendarEmpty' ) } )
+  } );
 };
