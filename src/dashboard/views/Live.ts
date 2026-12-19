@@ -10,18 +10,18 @@ import { formatDuration, t } from '../utils';
 
 export const Live = ( { dashboard, page, content }: ViewContext ) => {
   const { checkpointInterval, checkpointTolerance } = dashboard.options;
-  const groups = new Map< number, { streamer?: Streamer, tabs: ActiveTab[], interval: WatchInterval } >();
+  const groups = new Map< number, { streamer: Streamer, tabs: ActiveTab[], interval: WatchInterval } >();
   const maxAge = checkpointInterval + checkpointTolerance, now = Date.now();
 
   const getGroup = ( id: number ) => groups.get( id ) ?? groups.set( id, {
-    streamer: dashboard.getStreamer( id ), tabs: [],
+    streamer: dashboard.getStreamer( id )!, tabs: [],
     interval: dashboard.intervals.find( ( { streamerId, end } ) => streamerId === id && ! end )!
   } ).get( id )!;
 
   dashboard.activeTabs.forEach( tab => getGroup( tab.streamerId ).tabs.push( tab ) );
 
   const streams = [ ...groups.entries() ].sort( ( [ , a ], [ , b ] ) =>
-    ( a.streamer?.displayName ?? '' ).localeCompare( b.streamer?.displayName ?? '' )
+    ( a.streamer.displayName ).localeCompare( b.streamer.displayName )
   );
 
 
@@ -30,15 +30,13 @@ export const Live = ( { dashboard, page, content }: ViewContext ) => {
 
     <div id="live-streams" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
       ${ streams.length
-        ? streams.map( ( [ streamerId, { streamer, tabs, interval } ] ) => {
-          const login = streamer?.login ?? String( streamerId ), name = streamer?.displayName ?? login;
-          const age = interval ? now - interval.checkpoint : Infinity;
-          const status = age <= checkpointInterval ? 'ok' : age <= maxAge ? 'delayed' : 'stale';
+        ? streams.map( ( [ streamerId, { streamer: { login, displayName }, tabs, interval: { start, checkpoint } } ] ) => {
+          const age = now - checkpoint, status = age <= checkpointInterval ? 'ok' : age <= maxAge ? 'delayed' : 'stale';
 
           return Panel( { content: `
             <div class="flex justify-between gap-4">
               <div class="min-w-0">
-                <h3 class="text-lg font-semibold">${ name }</h3>
+                <h3 class="text-lg font-semibold">${ displayName }</h3>
                 <p class="text-sm text-zinc-500">@${ login }</p>
               </div>
 
@@ -63,13 +61,13 @@ export const Live = ( { dashboard, page, content }: ViewContext ) => {
 
             <div class="mt-5 grid grid-cols-2 gap-3">
               <div class="p-3 bg-zinc-100 dark:bg-zinc-800/60 rounded-lg">
-                <span class="block text-xs text-zinc-500">${ t( 'liveTabs' ) }</span>
-                <span class="block text-xl font-semibold tabular-nums">${ tabs.length }</span>
+                <span class="block text-xs text-zinc-500">${ t( 'liveWatchtime' ) }</span>
+                <span class="block text-xl font-semibold tabular-nums">${ formatDuration( now - start, 1 ) }</span>
               </div>
 
               <div class="p-3 bg-zinc-100 dark:bg-zinc-800/60 rounded-lg">
-                <span class="block text-xs text-zinc-500">${ t( 'liveWatchtime' ) }</span>
-                <span class="block text-xl font-semibold tabular-nums">${ formatDuration( now - interval.start, 1 ) }</span>
+                <span class="block text-xs text-zinc-500">${ t( 'liveTabs' ) }</span>
+                <span class="block text-xl font-semibold tabular-nums">${ tabs.length }</span>
               </div>
             </div>
           ` } );
