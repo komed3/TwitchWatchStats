@@ -47,6 +47,7 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
   const columns: TableColumn< StreamerStats >[] = [ {
     id: 'streamer',
     label: t( 'streamerName' ),
+    className: 'min-w-0 truncate',
     value: ( { streamer: { displayName } } ) => displayName,
     render: ( { streamer: { id, displayName, login } } ) => `
       <a href="#streamers/${ id }" class="group">
@@ -78,6 +79,12 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     className: 'text-right',
     value: ( { average } ) => average,
     render: ( { average } ) => formatDuration( average, 1 )
+  }, {
+    id: 'maxInterval',
+    label: t( 'streamerMaxInterval' ),
+    className: 'text-right',
+    value: ( { maxInterval } ) => maxInterval,
+    render: ( { maxInterval } ) => formatDuration( maxInterval, 1 )
   } ];
 
 
