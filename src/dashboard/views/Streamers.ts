@@ -13,11 +13,37 @@ interface StreamerStats {
   days: number;
   average: number;
   maxInterval: number;
+  percentage: number;
 }
 
 
 export const Streamers = ( { dashboard, page }: ViewContext ) => {
-  const stats = new Map< number, StreamerStats >();
+  const stats = new Map< number, StreamerStats >(); let totalWatchTime = 0;
+
+  dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
+    streamer, watchTime: 0, intervals: 0, days: 0, average: 0, maxInterval: 0, percentage: 0
+  } ) );
+
+  dashboard.intervals.forEach( ( { streamerId, start, end, checkpoint } ) => {
+    const stat = stats.get( streamerId );
+    if ( ! stat ) return;
+
+    const duration = Math.max( 0, ( end ?? checkpoint ) - start );
+    stat.watchTime += duration, totalWatchTime += duration, stat.intervals++;
+    stat.maxInterval = Math.max( stat.maxInterval, duration );
+  } );
+
+  dashboard.dailyStats.forEach( ( { streamerId, watchTime } ) => {
+    const stat = stats.get( streamerId );
+    if ( stat && watchTime > 0 ) stat.days++;
+  } );
+
+  const rows = [ ...stats.values() ].map( stat => ( {
+    ...stat, average: stat.intervals ? stat.watchTime / stat.intervals : 0,
+    percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
+  } ) );
+
+
   const columns: TableColumn< StreamerStats >[] = [ {
     id: 'streamer',
     label: t( 'streamerName' ),
@@ -39,29 +65,13 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     className: 'text-right',
     value: ( { intervals } ) => intervals,
     render: ( { intervals } ) => formatNumber( intervals )
+  }, {
+    id: 'days',
+    label: t( 'streamerDays' ),
+    className: 'text-right',
+    value: ( { days } ) => days,
+    render: ( { days } ) => formatNumber( days )
   } ];
-
-  dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
-    streamer, watchTime: 0, intervals: 0, days: 0, average: 0, maxInterval: 0
-  } ) );
-
-  dashboard.intervals.forEach( ( { streamerId, start, end, checkpoint } ) => {
-    const stat = stats.get( streamerId );
-    if ( ! stat ) return;
-
-    const duration = Math.max( 0, ( end ?? checkpoint ) - start );
-    stat.watchTime += duration, stat.intervals++;
-    stat.maxInterval = Math.max( stat.maxInterval, duration );
-  } );
-
-  dashboard.dailyStats.forEach( ( { streamerId, watchTime } ) => {
-    const stat = stats.get( streamerId );
-    if ( stat && watchTime > 0 ) stat.days++;
-  } );
-
-  const rows = [ ...stats.values() ].map( stat => ( {
-    ...stat, average: stat.intervals ? stat.watchTime / stat.intervals : 0
-  } ) );
 
 
   return `
