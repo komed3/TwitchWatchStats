@@ -54,5 +54,11 @@ export const Periods = ( { dashboard, page, content }: ViewContext ) => {
   } ];
 
 
+  const render = () => {
+    const rows = dashboard.stats.periods( type, from, to );
+    return rows.length ? Table( { rows, columns, sortBy: 'period' } ) : Empty( { text: t( 'periodsEmpty' ) } );
+  };
+
+
   return ``;
 };
