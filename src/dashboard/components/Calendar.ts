@@ -60,7 +60,7 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
       return `<span title="${ label }" aria-label="${ label }" class="size-3 rounded-xs ${ COLORS[ level ] }"></span>`;
     } ).join( '' );
 
-    const weekdays = [ 1, 3, 5 ].map( day => {
+    const weekdays = [ 1, 3, 5, 0 ].map( day => {
       const date = new Date( 2024, 0, day );
       return formatDate( date.getTime(), { weekday: 'short' } );
     } );
