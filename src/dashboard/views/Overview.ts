@@ -1,5 +1,7 @@
 import type { ViewContext } from '../../types/dashboard';
+import { BarChart } from '../components/BarChart';
 import { BigNumbers } from '../components/BigNumbers';
+import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { formatDuration, formatNumber, t } from '../utils';
 
@@ -35,5 +37,7 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
       { label: t( 'streamerAverageDay' ), value: formatDuration( stats.averagePerDay, 1 ) },
       { label: t( 'overviewStreamers' ), value: formatNumber( stats.streamers.length ) }
     ] } ) }
+
+    ${ stats.daily.length ? BarChart( { daily: stats.daily } ) : Empty( { text: t( 'overviewEmpty' ) } ) }
   `;
 };
