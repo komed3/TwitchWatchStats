@@ -49,6 +49,7 @@
   "streamerMaxInterval": "Max. interval",
   "streamerName": "Streamer",
   "streamers": "Streamers",
+  "streamersDescription": "Overview of all tracked streamers, including watch time, intervals and average durations.",
   "streamersEmpty": "No streamers recorded yet.",
   "streamerWatchtime": "Watch time",
   "tableSearch": "Search streamers …",
