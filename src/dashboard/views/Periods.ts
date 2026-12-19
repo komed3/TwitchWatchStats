@@ -74,6 +74,39 @@ export const Periods = ( { dashboard, page, content }: ViewContext ) => {
   return `
     ${ Heading( page ) }
 
+    ${ Panel( { title: 'periodsFilter', content: `
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <label class="block space-y-2">
+          <span class="block text-sm font-medium">${ t( 'periodType' ) }</span>
+          <select name="type" class="
+            w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border
+            border-zinc-300 dark:border-zinc-700 rounded-md
+          ">
+            <option value="day" selected>${ t( 'periodDay' ) }</option>
+            <option value="week">${ t( 'periodWeek' ) }</option>
+            <option value="month">${ t( 'periodMonth' ) }</option>
+            <option value="year">${ t( 'periodYear' ) }</option>
+          </select>
+        </label>
+
+        <label class="block space-y-2">
+          <span class="block text-sm font-medium">${ t( 'periodFrom' ) }</span>
+          <input name="from" type="date" class="
+            w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border
+            border-zinc-300 dark:border-zinc-700 rounded-md
+          " />
+        </label>
+
+        <label class="block space-y-2">
+          <span class="block text-sm font-medium">${ t( 'periodTo' ) }</span>
+          <input name="to" type="date" class="
+            w-full px-3 py-2 text-sm bg-white dark:bg-zinc-900 border
+            border-zinc-300 dark:border-zinc-700 rounded-md
+          " />
+        </label>
+      </div>
+    ` } ) }
+
     <div id="period-results">${ render() }</div>
   `;
 };
