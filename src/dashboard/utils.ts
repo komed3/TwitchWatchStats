@@ -7,7 +7,7 @@ export const formatNumber = ( value: number, digits = 0 ) => Intl.NumberFormat( 
   minimumFractionDigits: digits, maximumFractionDigits: digits
 } ).format( value );
 
-export const formatDate = ( value: number, options?: Intl.DateTimeFormatOptions ) =>
+export const formatDate = ( value: number, options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' } ) =>
   Intl.DateTimeFormat( undefined, options ).format( value );
 
 export const formatDuration = ( value: number, partLength = 2 ) => {
