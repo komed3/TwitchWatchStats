@@ -17,4 +17,8 @@
   a, button, select {
     @apply cursor-pointer;
   }
+
+  img, svg {
+    @apply pointer-events-none select-none;
+  }
 }
