@@ -80,7 +80,7 @@ export const useDashboard = ( site: HTMLElement ) => {
   );
 
   button.addEventListener( 'click', refreshDashboard );
-  window.setInterval( refreshDashboard, 30 * 60 * 1000 );
+  window.setInterval( refreshDashboard, 5 * 60 * 1000 );
 
   return dashboard;
 };
