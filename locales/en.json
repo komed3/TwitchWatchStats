@@ -43,6 +43,14 @@
   "settingsSave": "Save",
   "settingsSaved": "Settings saved successfully.",
   "settingsSaveError": "Could not save settings.",
+  "streamerAverage": "Avg. watch time",
+  "streamerDays": "Days watched",
+  "streamerIntervals": "Intervals",
+  "streamerMaxInterval": "Max. interval",
+  "streamerName": "Streamer",
   "streamers": "Streamers",
+  "streamersEmpty": "No streamers recorded yet.",
+  "streamerWatchtime": "Watch time",
+  "tableSearch": "Search streamers …",
   "timeline": "Timeline"
 }
