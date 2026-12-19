@@ -44,7 +44,7 @@ app.innerHTML = `
       <nav class="flex-1 flex flex-col gap-1">
         ${ pages.map( ( { id, label, icon } ) => `
           <a href="#${ id }" data-page="${ id }" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors">
-            ${ createElement( icon, { size: 20 } ).outerHTML }
+            ${ createElement( icon, { class: 'size-6' } ).outerHTML }
             <span>${ t( label ) }</span>
           </a>
         ` ).join( '' ) }
