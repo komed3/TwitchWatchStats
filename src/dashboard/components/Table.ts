@@ -15,3 +15,9 @@ interface TableProps< T > {
   sortBy: string;
   sortDirection?: 'asc' | 'desc';
 }
+
+
+export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }: TableProps< T > ) => {
+  const id = `table-${ crypto.randomUUID() }`;
+  let currentSort = sortBy, direction = sortDirection;
+};
