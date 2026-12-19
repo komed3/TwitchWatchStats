@@ -11,4 +11,12 @@ interface CalendarProps {
 
 export const Calendar = ( { dailyStats }: CalendarProps ) => {
   const years = new Map< number, Map< string, number > >();
+
+  dailyStats.forEach( ( { date, watchTime } ) => {
+    const year = Number( date.slice( 0, 4 ) );
+    const days = years.get( year ) ?? new Map< string, number >();
+
+    days.set( date, ( days.get( date ) ?? 0 ) + watchTime );
+    years.set( year, days );
+  } );
 };
