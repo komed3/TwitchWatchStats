@@ -2,14 +2,6 @@ import type { DashboardData, OverviewStats, PeriodStats, PeriodType, StreamerSta
 import type { DailyStats, Streamer } from '../../types/database';
 
 
-interface Period {
-  watchTime: number;
-  days: Set< string >;
-  streamers: Set< number >;
-  daily: Map< string, number >;
-}
-
-
 export const useStats = () => {
   let streamers: Streamer[] = [], streamerStats: StreamerStats[] = [], totalWatchTime = 0;
   let dailyStats: DailyStats[] = [];
@@ -46,7 +38,7 @@ export const useStats = () => {
   };
 
   const periods = ( type: PeriodType, from = '', to = '' ) : PeriodStats[] => {
-    const result = new Map< string, Period >();
+    const result = new Map< string, { watchTime: number, days: Set< string >, streamers: Set< number >, maxDay: number } >();
 
     dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
       if ( watchTime <= 0 || from && date < from || to && date > to ) return;
@@ -63,22 +55,14 @@ export const useStats = () => {
         String( value.getDate() ).padStart( 2, '0' )
       ].join( '-' );
 
-      const stat = result.get( key ) ?? {
-        watchTime: 0, days: new Set< string >(), streamers: new Set< number >(),
-        daily: new Map< string, number >()
-      };
-
-      stat.watchTime += watchTime;
-      stat.days.add( date );
-      stat.streamers.add( streamerId );
-      stat.daily.set( date, ( stat.daily.get( date ) ?? 0 ) + watchTime );
-      result.set( key, stat );
+      const stat = result.get( key ) ?? { watchTime: 0, days: new Set< string >(), streamers: new Set< number >(), maxDay: 0 };
+      stat.watchTime += watchTime, stat.days.add( date ), stat.streamers.add( streamerId );
+      stat.maxDay = Math.max( stat.maxDay, watchTime ), result.set( key, stat );
     } );
 
     return [ ...result ].map( ( [ period, stat ] ) => ( {
-      period, watchTime: stat.watchTime, days: stat.days.size,
-      averagePerDay: stat.watchTime / stat.days.size || 0, maxDay: Math.max( 0, ...stat.daily.values() ),
-      streamers: stat.streamers.size, averagePerStreamer: stat.watchTime / stat.streamers.size || 0
+      period, watchTime: stat.watchTime, days: stat.days.size, averagePerDay: stat.watchTime / stat.days.size || 0,
+      maxDay: stat.maxDay, streamers: stat.streamers.size, averagePerStreamer: stat.watchTime / stat.streamers.size || 0
     } ) );
   };
 
