@@ -52,9 +52,9 @@ app.innerHTML = `
 
       ${ Button( { action: 'refresh', text: t( 'refresh' ) } ) }
 
-      <footer class="shrink-0 px-2 text-xs">
-        <span class="block mb-0.5 text-zinc-500">Twitch Watch Stats</span>
-        <span class="block font-medium">v${ manifest.version }</span>
+      <footer class="shrink-0 px-2 text-xs space-y-0.5 text-zinc-500">
+        Twitch Watch Stats vers. ${ manifest.version }<br />
+        © ${ manifest.author }
       </footer>
     </aside>
 
