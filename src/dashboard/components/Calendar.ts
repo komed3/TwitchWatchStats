@@ -9,6 +9,9 @@ interface CalendarProps {
 }
 
 
+const COLORS = [ 'bg-zinc-100 dark:bg-zinc-800', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent' ];
+
+
 export const Calendar = ( { dailyStats }: CalendarProps ) => {
   const years = new Map< number, Map< string, number > >();
 
@@ -43,6 +46,19 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
       const week = Math.floor( ( utc( date ) - utc( start ) ) / 604800000 );
       months[ week ] = formatDate( date.getTime(), { month: 'short' } );
     }
+
+    const cells = Array.from( { length: weeks * 7 }, ( _, index ) => {
+      const date = new Date( start );
+      date.setDate( start.getDate() + Math.floor( index / 7 ) * 7 + index % 7 );
+
+      if ( date.getFullYear() !== year || date > lastDay ) return '<span></span>';
+
+      const key = [ year, String( date.getMonth() + 1 ).padStart( 2, '0' ), String( date.getDate() ).padStart( 2, '0' ) ].join( '-' );
+      const watchTime = days.get( key ) ?? 0, level = watchTime && max ? Math.ceil( watchTime / max * 4 ) : 0;
+      const label = `${ formatDate( date.getTime(), { dateStyle: 'medium' } ) }: ${ formatDuration( watchTime ) }`;
+
+      return `<span title="${ label }" aria-label="${ label }" class="size-3 rounded-xs ${ COLORS[ level ] }"></span>`;
+    } ).join( '' );
   } );
 
 
