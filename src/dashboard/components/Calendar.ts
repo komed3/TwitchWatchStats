@@ -7,3 +7,8 @@ import { formatDate, formatDuration, t } from '../utils';
 interface CalendarProps {
   dailyStats: DailyStats[];
 }
+
+
+export const Calendar = ( { dailyStats }: CalendarProps ) => {
+  const years = new Map< number, Map< string, number > >();
+};
