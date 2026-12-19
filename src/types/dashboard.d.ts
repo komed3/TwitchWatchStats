@@ -28,7 +28,7 @@ export interface PeriodStats {
   averagePerDay: number;
   maxDay: number;
   streamers: number;
-  percentage: number;
+  averagePerStreamer: number;
 }
 
 export interface OverviewStats {
