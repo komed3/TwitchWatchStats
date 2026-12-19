@@ -1,4 +1,7 @@
-import { ChevronDown, ChevronUp, ChevronsUpDown, createElement } from 'lucide';
+import { ChevronDown, ChevronUp, ChevronsUpDown, ListFilter, createElement } from 'lucide';
+
+import { t } from '../utils';
+import { Panel } from './Panel';
 
 
 export interface TableColumn< T > {
