@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, ChevronsUpDown, ListFilter, createElement } from 'lucide';
+import { ChevronDown, ChevronUp, ChevronsUpDown, Filter, createElement } from 'lucide';
 
 import { t } from '../utils';
 import { Panel } from './Panel';
@@ -91,7 +91,7 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
         " />
 
         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none">
-          ${ createElement( ListFilter, { size: 16 } ).outerHTML }
+          ${ createElement( Filter, { class: 'size-4' } ).outerHTML }
         </span>
       </div>
     </div>
