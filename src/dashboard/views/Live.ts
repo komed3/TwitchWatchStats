@@ -40,19 +40,19 @@ export const Live = ( { dashboard, page, content }: ViewContext ) => {
                 <p class="text-sm text-zinc-500">@${ login }</p>
               </div>
 
-              <div class="shrink-0 flex items-center gap-3">
+              <div class="shrink-0 flex items-center gap-2">
                 <span role="status" class="mr-3 size-3 rounded-full animate-pulse ring-4 ${
                   status === 'ok' ? 'bg-emerald-500 ring-emerald-500/20' :
                   status === 'delayed' ? 'bg-amber-500 ring-amber-500/20' :
                   'bg-red-500 ring-red-500/20'
                 }"></span>
 
-                <a href="#streamer/${ streamerId }" class="size-9 p-1.5 bg-zinc-100 dark:bg-zinc-800/60 rounded">
+                <a href="#streamer/${ streamerId }" class="size-9 p-1.5 text-white bg-accent rounded">
                   ${ createElement( BookUser, { size: 16 } ).outerHTML }
                 </a>
                 <a
                   href="https://www.twitch.tv/${ encodeURIComponent( login ) }" target="_blank" rel="noreferrer"
-                  class="size-9 p-1.5 bg-zinc-100 dark:bg-zinc-800/60 rounded"
+                  class="size-9 p-1.5 text-white bg-accent rounded"
                 >
                   ${ createElement( TvMinimalPlay, { size: 16 } ).outerHTML }
                 </a>
