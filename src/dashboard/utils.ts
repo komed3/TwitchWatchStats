@@ -4,7 +4,8 @@ export const formatNumber = ( value: number, digits = 0 ) => Intl.NumberFormat( 
   minimumFractionDigits: digits, maximumFractionDigits: digits
 } ).format( value );
 
-export const formatDate = ( value: number ) => Intl.DateTimeFormat().format( value );
+export const formatDate = ( value: number, options?: Intl.DateTimeFormatOptions ) =>
+  Intl.DateTimeFormat( undefined, options ).format( value );
 
 export const formatDuration = ( value: number, partLength = 2 ) => {
   const seconds = Math.max( 0, Math.floor( value / 1000 ) );
