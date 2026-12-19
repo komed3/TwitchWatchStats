@@ -3,7 +3,7 @@ import type { DailyStats, Streamer } from '../../types/database';
 
 
 export const useStats = () => {
-  let streamers: Streamer[] = [], streamerStats: StreamerStats[] = [], totalWatchTime = 0;
+  let streamers: Streamer[] = [], streamerStats: StreamerStats[] = [];
   let dailyStats: DailyStats[] = [];
 
   const update = ( data: DashboardData ) => {
@@ -15,25 +15,22 @@ export const useStats = () => {
       if ( ! unique.has( key ) ) unique.set( key, stat );
     } );
 
-    dailyStats = [ ...unique.values() ];
-
     streamers.forEach( streamer => stats.set( streamer.id, {
       streamer, watchTime: 0, days: 0, averagePerDay: 0, maxDay: 0, percentage: 0
     } ) );
 
-    totalWatchTime = 0;
-
-    dailyStats.forEach( ( { streamerId, watchTime } ) => {
+    ( dailyStats = [ ...unique.values() ] ).forEach( ( { streamerId, watchTime } ) => {
       const stat = stats.get( streamerId );
       if ( ! stat || watchTime <= 0 ) return;
 
-      stat.watchTime += watchTime, totalWatchTime += watchTime, stat.days++;
+      stat.watchTime += watchTime, stat.days++;
       stat.maxDay = Math.max( stat.maxDay, watchTime );
     } );
 
+    const total = [ ...stats.values() ].reduce( ( sum, stat ) => sum + stat.watchTime, 0 );
+
     streamerStats = [ ...stats.values() ].map( stat => ( { ...stat,
-      averagePerDay: stat.watchTime / stat.days || 0,
-      percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
+      averagePerDay: stat.watchTime / stat.days || 0, percentage: total ? stat.watchTime / total * 100 : 0
     } ) );
   };
 
@@ -67,35 +64,43 @@ export const useStats = () => {
   };
 
   const overview = ( year: number ) : OverviewStats => {
-    const daily = new Map< string, number >(), stats = new Map< number, StreamerStats >();
+    const daily = new Map< string, { watchTime: number, streamers: Set< number > } >();
+    const stats = new Map< number, StreamerStats >();
 
-    streamerStats.forEach( stat => stats.set( stat.streamer.id, {
-      ...stat, watchTime: 0, days: 0, averagePerDay: 0, maxDay: 0, percentage: 0
+    streamers.forEach( streamer => stats.set( streamer.id, {
+      streamer, watchTime: 0, days: 0, averagePerDay: 0, maxDay: 0, percentage: 0
     } ) );
 
     dailyStats.forEach( ( { date, streamerId, watchTime } ) => {
       if ( ! date.startsWith( `${ year }-` ) || watchTime <= 0 ) return;
 
-      daily.set( date, ( daily.get( date ) ?? 0 ) + watchTime );
-      const stat = stats.get( streamerId );
+      const day = daily.get( date ) ?? { watchTime: 0, streamers: new Set< number >() };
+      day.watchTime += watchTime, day.streamers.add( streamerId );
+      daily.set( date, day );
 
-      if ( stat ) {
-        stat.watchTime += watchTime, stat.days++;
-        stat.maxDay = Math.max( stat.maxDay, watchTime );
-      }
+      const stat = stats.get( streamerId );
+      if ( ! stat ) return;
+
+      stat.watchTime += watchTime, stat.days++;
+      stat.maxDay = Math.max( stat.maxDay, watchTime );
     } );
 
-    const total = [ ...daily.values() ].reduce( ( sum, value ) => sum + value, 0 );
+    const total = [ ...daily.values() ].reduce( ( sum, day ) => sum + day.watchTime, 0 );
     const rows = [ ...stats.values() ].filter( stat => stat.watchTime ).map( stat => ( { ...stat,
       averagePerDay: stat.watchTime / stat.days, percentage: total ? stat.watchTime / total * 100 : 0
     } ) );
 
+    const dailyRows = [ ...daily ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ).map(
+      ( [ date, day ] ) => ( {
+        date, watchTime: day.watchTime, streamers: day.streamers.size,
+        averagePerStreamer: day.watchTime / day.streamers.size
+      } )
+    );
+
     return {
-      watchTime: total, days: daily.size, averagePerDay: total / daily.size || 0,
-      maxDay: Math.max( 0, ...daily.values() ), streamers: rows,
-      daily: [ ...daily ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ).map(
-        ( [ date, watchTime ] ) => ( { date, watchTime } )
-      )
+      watchTime: total, days: daily.size, averagePerDay: total / daily.size || 0, daily: dailyRows,
+      maxDay: Math.max( 0, ...dailyRows.map( day => day.watchTime ) ),
+      streamers: rows.sort( ( a, b ) => b.watchTime - a.watchTime )
     };
   };
 
