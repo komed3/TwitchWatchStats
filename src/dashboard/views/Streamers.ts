@@ -1,48 +1,12 @@
-import type { ViewContext } from '../../types/dashboard';
-import type { Streamer } from '../../types/database';
+import type { StreamerStats, ViewContext } from '../../types/dashboard';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Table, type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, t } from '../utils';
 
 
-interface StreamerStats {
-  streamer: Streamer;
-  watchTime: number;
-  intervals: number;
-  days: number;
-  average: number;
-  maxInterval: number;
-  percentage: number;
-}
-
-
 export const Streamers = ( { dashboard, page }: ViewContext ) => {
-  const stats = new Map< number, StreamerStats >(); let totalWatchTime = 0;
-
-  dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
-    streamer, watchTime: 0, intervals: 0, days: 0, average: 0, maxInterval: 0, percentage: 0
-  } ) );
-
-  dashboard.intervals.forEach( ( { streamerId, start, end, checkpoint } ) => {
-    const stat = stats.get( streamerId );
-    if ( ! stat ) return;
-
-    const duration = Math.max( 0, ( end ?? checkpoint ) - start );
-    stat.watchTime += duration, totalWatchTime += duration, stat.intervals++;
-    stat.maxInterval = Math.max( stat.maxInterval, duration );
-  } );
-
-  dashboard.dailyStats.forEach( ( { streamerId, watchTime } ) => {
-    const stat = stats.get( streamerId );
-    if ( stat && watchTime > 0 ) stat.days++;
-  } );
-
-  const rows = [ ...stats.values() ].map( stat => ( {
-    ...stat, average: stat.intervals ? stat.watchTime / stat.intervals : 0,
-    percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
-  } ) );
-
+  const rows = dashboard.stats.streamers();
 
   const columns: TableColumn< StreamerStats >[] = [ {
     id: 'streamer',
@@ -62,35 +26,29 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     value: ( { watchTime } ) => watchTime,
     render: ( { watchTime } ) => formatDuration( watchTime )
   }, {
-    id: 'intervals',
-    label: t( 'streamerIntervals' ),
-    className: 'text-right',
-    value: ( { intervals } ) => intervals,
-    render: ( { intervals } ) => formatNumber( intervals )
-  }, {
     id: 'days',
     label: t( 'streamerDays' ),
     className: 'text-right',
     value: ( { days } ) => days,
     render: ( { days } ) => formatNumber( days )
   }, {
-    id: 'average',
-    label: t( 'streamerAverage' ),
+    id: 'averagePerDay',
+    label: t( 'streamerAverageDay' ),
     className: 'text-right',
-    value: ( { average } ) => average,
-    render: ( { average } ) => formatDuration( average, 1 )
+    value: ( { averagePerDay } ) => averagePerDay,
+    render: ( { averagePerDay } ) => formatDuration( averagePerDay, 1 )
   }, {
-    id: 'maxInterval',
-    label: t( 'streamerMaxInterval' ),
+    id: 'maxDay',
+    label: t( 'streamerMaxDay' ),
     className: 'text-right',
-    value: ( { maxInterval } ) => maxInterval,
-    render: ( { maxInterval } ) => formatDuration( maxInterval, 1 )
+    value: ( { maxDay } ) => maxDay,
+    render: ( { maxDay } ) => formatDuration( maxDay, 1 )
   }, {
     id: 'percentage',
     label: t( 'streamerPercentage' ),
     className: 'text-right',
     value: ( { percentage } ) => percentage,
-    render: ( { percentage } ) => `${ formatNumber( percentage, 3 ) }%`
+    render: ( { percentage } ) => `${ formatNumber( percentage, 2 ) }%`
   } ];
 
 
