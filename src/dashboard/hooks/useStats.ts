@@ -77,9 +77,8 @@ export const useStats = () => {
 
     return [ ...result ].map( ( [ period, stat ] ) => ( {
       period, watchTime: stat.watchTime, days: stat.days.size,
-      averagePerDay: stat.watchTime / stat.days.size || 0,
-      maxDay: Math.max( 0, ...stat.daily.values() ), streamers: stat.streamers.size,
-      percentage: totalWatchTime ? stat.watchTime / totalWatchTime * 100 : 0
+      averagePerDay: stat.watchTime / stat.days.size || 0, maxDay: Math.max( 0, ...stat.daily.values() ),
+      streamers: stat.streamers.size, averagePerStreamer: stat.watchTime / stat.streamers.size || 0
     } ) );
   };
 
