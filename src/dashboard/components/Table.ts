@@ -7,6 +7,7 @@ import { Panel } from './Panel';
 export interface TableColumn< T > {
   id: string;
   label: string;
+  className?: string;
   sortable?: boolean;
   value: ( row: T ) => string | number;
   render?: ( row: T ) => string;
@@ -25,7 +26,7 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
 
   const renderRows = ( data: T[] ) => data.map( row => `
     <tr class="border-t border-zinc-200 dark:border-zinc-800">
-      ${ columns.map( ( { value, render } ) => `<td class="px-4 py-3 text-sm">
+      ${ columns.map( ( { className, value, render } ) => `<td class="px-4 py-3 text-sm ${ className }">
         ${ render ? render( row ) : value( row ) }
       </td>` ).join( '' ) }
     </tr>
@@ -100,8 +101,8 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
       <table class="w-full text-left whitespace-nowrap">
         <thead>
           <tr class="text-[11px]">
-            ${ columns.map( ( { id, label, sortable } ) => `
-              <th scope="col" class="px-4 py-3 font-semibold" aria-sort="${
+            ${ columns.map( ( { id, label, className, sortable } ) => `
+              <th scope="col" class="px-4 py-3 font-semibold ${ className }" aria-sort="${
                 id === sortBy ? sortDirection === 'asc' ? 'ascending' : 'descending' : 'none'
               }">
                 ${ sortable === false ? label : `
