@@ -3,7 +3,7 @@ import { BarChart } from '../components/BarChart';
 import { BigNumbers } from '../components/BigNumbers';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
-import { type TableColumn } from '../components/Table';
+import { Table, type TableColumn } from '../components/Table';
 import { formatDuration, formatNumber, t } from '../utils';
 
 
@@ -71,5 +71,10 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
     ] } ) }
 
     ${ daily.length ? BarChart( { daily } ) : Empty( { text: t( 'overviewEmpty' ) } ) }
+
+    ${ streamers.length
+      ? Table( { rows: streamers.slice( 0, 5 ), columns, sortBy: 'watchTime', title: t( 'overviewTopStreamers' ) } )
+      : Empty( { text: t( 'streamersEmpty' ) } )
+    }
   `;
 };
