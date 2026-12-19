@@ -52,9 +52,9 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
         const active = btn.dataset.sort === currSort;
         const icon = active ? currDir === 'asc' ? ChevronUp : ChevronDown : ChevronsUpDown;
 
-        btn.querySelector( 'svg' )?.replaceWith( createElement( icon, { size: 14 } ) );
+        btn.querySelector( 'svg' )?.replaceWith( createElement( icon, { class: 'size-5' } ) );
         btn.closest( 'th' )?.setAttribute( 'aria-sort', active ? currDir === 'asc' ? 'ascending' : 'descending' : 'none' );
-        btn.classList.toggle( 'text-accent', active );
+        btn.classList.toggle( 'text-purple-700', active ), btn.classList.toggle( 'dark:text-purple-400', active );
       } );
 
       if ( filter ) filter.dispatchEvent( new Event( 'input' ) );
@@ -99,7 +99,24 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc' }:
     <div class="overflow-x-auto">
       <table class="w-full text-left whitespace-nowrap">
         <thead>
-          <tr class="text-xs text-zinc-500"></tr>
+          <tr class="text-[11px]">
+            ${ columns.map( ( { id, label, sortable } ) => `
+              <th scope="col" class="px-4 py-3 font-semibold" aria-sort="${
+                id === sortBy ? sortDirection === 'asc' ? 'ascending' : 'descending' : 'none'
+              }">
+                ${ sortable === false ? label : `
+                  <button data-sort="${ id }" class="inline-flex items-center gap-1.5 uppercase ${
+                    id === sortBy ? 'text-purple-700 dark:text-purple-400' : ''
+                  }">
+                    ${ label }
+                    ${ createElement( id === sortBy
+                      ? sortDirection === 'asc' ? ChevronUp : ChevronDown
+                      : ChevronsUpDown, { class: 'size-5' } ).outerHTML }
+                  </button>
+                ` }
+              </th>
+            ` ).join( '' ) }
+          </tr>
         </thead>
         <tbody>${ renderRows( rows ) }</tbody>
       </table>
