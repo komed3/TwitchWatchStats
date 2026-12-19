@@ -1,4 +1,4 @@
-import type { OverviewStats, PeriodStats, PeriodType, StreamerStats } from '../../types/dashboard';
+import type { OverviewStats, PeriodType, StreamerStats } from '../../types/dashboard';
 import type { DailyStats, Streamer } from '../../types/database';
 
 
@@ -115,4 +115,6 @@ export const useStats = () => {
       )
     };
   };
+
+  return { update, streamers: () => streamerStats, periods, overview };
 };
