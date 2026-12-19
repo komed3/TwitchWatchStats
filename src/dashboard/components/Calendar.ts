@@ -1,7 +1,7 @@
 import type { DailyStats } from '../../types/database';
+import { formatDate, formatDuration, t } from '../utils';
 import { Empty } from './Empty';
 import { Panel } from './Panel';
-import { formatDate, formatDuration, t } from '../utils';
 
 
 interface CalendarProps {
