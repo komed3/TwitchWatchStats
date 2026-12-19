@@ -33,6 +33,12 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     label: t( 'streamerWatchtime' ),
     value: ( { watchTime } ) => watchTime,
     render: ( { watchTime } ) => formatDuration( watchTime )
+  }, {
+    id: 'intervals',
+    label: t( 'streamerIntervals' ),
+    className: 'text-right',
+    value: ( { intervals } ) => intervals,
+    render: ( { intervals } ) => formatNumber( intervals )
   } ];
 
   dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
