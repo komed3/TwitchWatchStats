@@ -64,6 +64,31 @@ export const Calendar = ( { dailyStats }: CalendarProps ) => {
       const date = new Date( 2024, 0, day );
       return formatDate( date.getTime(), { weekday: 'short' } );
     } );
+
+
+    return `
+      <div>
+        <h3 class="mb-3 text-sm font-semibold">${ year }</h3>
+
+        <div class="flex gap-3 overflow-x-auto pb-2">
+          <div class="shrink-0 grid grid-rows-7 gap-1 mt-5.5 text-[10px] leading-3 text-zinc-500">
+            ${ Array.from( { length: 7 }, ( _, i ) => `
+              <span class="h-3">${ i % 2 ? '' : weekdays[ i / 2 ] ?? '' }</span>
+            ` ).join( '' ) }
+          </div>
+
+          <div>
+            <div class="grid grid-flow-col gap-1 mb-2 text-[10px] text-zinc-500" style="grid-template-columns: repeat(${ weeks }, 12px)">
+              ${ months.map( month => `<span>${ month }</span>` ).join( '' ) }
+            </div>
+
+            <div class="grid grid-flow-col grid-rows-7 gap-1" style="grid-template-columns: repeat(${ weeks }, 12px)">
+              ${ cells }
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   } );
 
 
