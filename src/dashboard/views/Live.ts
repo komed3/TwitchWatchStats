@@ -48,7 +48,7 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
                   'bg-red-500 ring-red-500/20'
                 }"></span>
 
-                <a href="#streamer/${ streamerId }" class="size-9 p-1.5 text-white bg-accent rounded">
+                <a href="#streamers/${ streamerId }" class="size-9 p-1.5 text-white bg-accent rounded">
                   ${ createElement( BookUser, { size: 16 } ).outerHTML }
                 </a>
                 <a
