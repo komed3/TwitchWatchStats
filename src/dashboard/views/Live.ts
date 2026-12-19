@@ -9,7 +9,7 @@ import { Panel } from '../components/Panel';
 import { t } from '../utils';
 
 
-export const Live = ( { dashboard, page, content }: ViewContext ) => {
+export const Live = ( { dashboard, page }: ViewContext ) => {
   const { checkpointInterval, checkpointTolerance } = dashboard.options;
   const groups = new Map< number, { streamer: Streamer, tabs: ActiveTab[], interval: WatchInterval } >();
   const maxAge = checkpointInterval + checkpointTolerance, now = Date.now();
