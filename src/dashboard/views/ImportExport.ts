@@ -64,12 +64,12 @@ export const ImportExport = ( { dashboard, page, content }: ViewContext ) => {
     ${ Heading( page ) }
 
     ${ Panel( { title: 'exportTitle', content: `
-      <p class="mt-2 mb-8">${ t( 'exportDescription' ) }</p>
+      <p class="-mt-2 mb-8 text-sm">${ t( 'exportDescription' ) }</p>
       ${ Button( { action: 'export', text: t( 'exportButton' ), icon: Download } ) }
     ` } ) }
 
     ${ Panel( { title: 'importTitle', content: `
-      <p class="mt-2 mb-8">${ t( 'importDescription' ) }</p>
+      <p class="-mt-2 mb-8 text-sm">${ t( 'importDescription' ) }</p>
       <input id="import-file" type="file" accept=".json,application/json" class="hidden" />
       ${ Button( { action: 'import', text: t( 'importButton' ), icon: Upload } ) }
     ` } ) }
