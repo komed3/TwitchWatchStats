@@ -85,6 +85,12 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     className: 'text-right',
     value: ( { maxInterval } ) => maxInterval,
     render: ( { maxInterval } ) => formatDuration( maxInterval, 1 )
+  }, {
+    id: 'percentage',
+    label: t( 'streamerPercentage' ),
+    className: 'text-right',
+    value: ( { percentage } ) => percentage,
+    render: ( { percentage } ) => `${ formatNumber( percentage, 3 ) }%`
   } ];
 
 
