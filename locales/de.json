@@ -48,6 +48,7 @@
   "streamerIntervals": "Intervalle",
   "streamerMaxInterval": "Max. Intervall",
   "streamerName": "Streamer",
+  "streamerPercentage": "Anteil",
   "streamers": "Streamer",
   "streamersDescription": "Übersicht aller erfassten Streamer mit Watchtime, Intervallen und Durchschnittswerten.",
   "streamersEmpty": "Noch keine Streamer erfasst.",
