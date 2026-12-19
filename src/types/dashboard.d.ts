@@ -37,7 +37,12 @@ export interface OverviewStats {
   averagePerDay: number;
   maxDay: number;
   streamers: StreamerStats[];
-  daily: { date: string; watchTime: number }[];
+  daily: Array< {
+    date: string;
+    watchTime: number;
+    streamers: number;
+    averagePerStreamer: number;
+  } >;
 }
 
 export interface Stats {
