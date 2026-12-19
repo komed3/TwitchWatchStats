@@ -71,5 +71,7 @@ export const Periods = ( { dashboard, page, content }: ViewContext ) => {
   };
 
 
-  return ``;
+  return `
+    ${ Heading( page ) }
+  `;
 };
