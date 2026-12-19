@@ -18,7 +18,17 @@ interface StreamerStats {
 
 export const Streamers = ( { dashboard, page }: ViewContext ) => {
   const stats = new Map< number, StreamerStats >();
-  const columns: TableColumn< StreamerStats >[] = [];
+  const columns: TableColumn< StreamerStats >[] = [ {
+    id: 'streamer',
+    label: t( 'streamerName' ),
+    value: ( { streamer: { displayName } } ) => displayName,
+    render: ( { streamer: { id, displayName, login } } ) => `
+      <a href="#streamers/${ id }" class="group">
+        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ displayName }</span>
+        <span class="ml-1 text-xs text-zinc-500">@${ login }</span>
+      </a>
+    `
+  } ];
 
   dashboard.streamers.forEach( streamer => stats.set( streamer.id, {
     streamer, watchTime: 0, intervals: 0, days: 0, average: 0, maxInterval: 0
