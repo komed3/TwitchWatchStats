@@ -57,6 +57,7 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
   }, {
     id: 'watchTime',
     label: t( 'streamerWatchtime' ),
+    className: 'text-right',
     value: ( { watchTime } ) => watchTime,
     render: ( { watchTime } ) => formatDuration( watchTime )
   }, {
@@ -71,6 +72,12 @@ export const Streamers = ( { dashboard, page }: ViewContext ) => {
     className: 'text-right',
     value: ( { days } ) => days,
     render: ( { days } ) => formatNumber( days )
+  }, {
+    id: 'average',
+    label: t( 'streamerAverage' ),
+    className: 'text-right',
+    value: ( { average } ) => average,
+    render: ( { average } ) => formatDuration( average, 1 )
   } ];
 
 
