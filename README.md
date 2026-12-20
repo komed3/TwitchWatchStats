@@ -156,3 +156,18 @@ The timeline supports:
 - Fullscreen mode
 
 The timeline uses the original interval timestamps rather than daily aggregates. This allows individual viewing sessions and overlapping streams to be inspected at their recorded time resolution.
+
+### Import / Export
+
+The database can be backed up to a JSON file or restored from an existing backup.
+
+### Settings
+
+The following tracking options can be configured:
+
+| Option | Default | Description |
+| --- | ---: | --- |
+| Checkpoint interval | 5 minutes | Time between periodic tracking updates |
+| Checkpoint tolerance | 5 minutes | Additional time before a missed checkpoint is considered stale |
+| Interval reuse window | 30 seconds | Maximum interruption that can be merged into an existing interval |
+| Cleanup interval | 1 hour | Time between background cleanup runs |
