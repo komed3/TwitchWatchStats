@@ -30,6 +30,17 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
   let mode: TimelineMode = 'compact';
 
 
+  queueMicrotask( () => {
+    const root = content.querySelector< HTMLElement >( '#timeline-canvas' );
+    const canvas = root?.querySelector< HTMLCanvasElement >( 'canvas' );
+    const ctx = canvas?.getContext( '2d' );
+    const selection = content.querySelector< HTMLDetailsElement >( '#timeline-selection' );
+    const reset = content.querySelector< HTMLButtonElement >( '#timeline-reset' );
+    const fullscreen = content.querySelector< HTMLButtonElement >( '#timeline-fullscreen' );
+    if ( ! root || ! canvas || ! ctx || ! reset || ! fullscreen ) return;
+  } );
+
+
   const help = ( icon: typeof Mouse, label: string ) => `
     <span class="inline-flex items-center gap-1.5 text-xs text-zinc-500">
       ${ createElement( icon, { class: 'size-4' } ).outerHTML }
