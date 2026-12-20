@@ -39,7 +39,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
 
   return `
-    <div class="flex flex-col gap-3 h-[calc(100vh-4rem)] min-h-120">
+    <div class="flex flex-col gap-6 h-[calc(100vh-4rem)] min-h-120">
       <div class="shrink-0 flex flex-wrap justify-between items-center gap-4">
         ${ Heading( page ) }
 
@@ -79,6 +79,11 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
           </details>
         </div>
       </div>
+
+      <div id="timeline-canvas" class="
+        relative flex-1 min-h-0 overflow-hidden bg-white dark:bg-zinc-950 border
+        border-zinc-200 dark:border-zinc-800 rounded-lg
+      "></div>
 
       <div class="shrink-0 flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
         ${ help( Mouse, t( 'timelineDrag' ) ) }
