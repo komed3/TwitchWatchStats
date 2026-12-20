@@ -85,10 +85,16 @@
   "timelineAllStreamers": "All streamers",
   "timelineCompact": "Compact",
   "timelineDescription": "Chronological view of recorded watch activity.",
+  "timelineDrag": "Drag",
   "timelineEmpty": "No watch intervals available yet.",
   "timelineFrom": "From",
+  "timelineKeyboard": "WASD / Arrows",
   "timelineMode": "View",
+  "timelinePanX": "Horizontal",
+  "timelinePanY": "Vertical",
   "timelineStreamer": "Streamer",
   "timelineStreamers": "Streamers",
-  "timelineTo": "To"
+  "timelineTo": "To",
+  "timelineZoomIn": "Zoom in",
+  "timelineZoomOut": "Zoom out"
 }
