@@ -24,6 +24,6 @@ const rowHeight = 34, rulerHeight = 40, labelWidth = 190, tolerance = 30 * 60 * 
 ];
 
 
-export const Timeline = () => {
+export const Timeline = ( { dashboard, page, site, content }: ViewContext ) => {
   return ``;
 };
