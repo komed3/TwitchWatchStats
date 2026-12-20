@@ -16,6 +16,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
+      - name: Use Node.js 24.14.0
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+
       - name: Check Version
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -25,12 +31,6 @@ jobs:
             echo "Release tag version does not match manifest.json"
             exit 1
           fi
-
-      - name: Use Node.js 24.14.0
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24.14.0
-          cache: npm
 
       - name: Use npm 11.9.0
         run: npm install --global npm@11.9.0
