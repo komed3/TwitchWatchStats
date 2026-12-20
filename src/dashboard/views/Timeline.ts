@@ -43,6 +43,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
     let entries: TimelineEntry[] = [], rows: Streamer[] = [], rowCount = 0, viewStart = from;
     let scale = 1, offsetY = 0, fitted = true, dragging = false, pointerX = 0, pointerY = 0;
 
+
     const layout = () => {
       const map = new Map( streamers.map( streamer => [ streamer.id, streamer ] ) );
 
@@ -75,6 +76,16 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       } );
 
       rowCount = ends.length;
+    };
+
+
+    const updateControls = () => {
+      reset.classList.toggle( 'hidden', fitted && offsetY === 0 );
+
+      const active = document.fullscreenElement === root;
+      fullscreen.innerHTML = createElement( active ? Minimize : Maximize, { class: 'size-4' } ).outerHTML;
+      fullscreen.title = t( active ? 'timelineExitFullscreen' : 'timelineFullscreen' );
+      fullscreen.setAttribute( 'aria-label', fullscreen.title );
     };
   } );
 
