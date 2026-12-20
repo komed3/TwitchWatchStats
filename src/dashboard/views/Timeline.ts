@@ -61,7 +61,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
         rows = streamers.filter( ( { id } ) => selected.has( id ) ).sort( ( a, b ) => a.displayName.localeCompare( b.displayName ) );
 
         const indexes = new Map( rows.map( ( { id }, i ) => [ id, i ] ) );
-        entries.forEach( ( { row, streamer: { id } } ) => row = indexes.get( id )! );
+        entries.forEach( entry => entry.row = indexes.get( entry.streamer.id )! );
         rowCount = rows.length;
 
         return;
