@@ -251,3 +251,9 @@ Tracking data is stored locally in the browser profile.
 The extension does not use the Twitch API, send viewing data to an external service or require an account.
 
 The declared WebExtension data collection permissions specify that no data collection is required.
+
+
+## License
+
+Twitch Watch Stats is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.  
+© Copyright 2026 Paul Köhler (komed3).
