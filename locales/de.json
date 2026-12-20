@@ -82,5 +82,13 @@
   "streamerWatchtime": "Watchtime",
   "tableSearch": "Durchsuchen …",
   "timeline": "Verlauf",
-  "timelineDescription": "Chronologischer Verlauf der erfassten Wiedergabeaktivität."
+  "timelineAllStreamers": "Alle Streamer",
+  "timelineCompact": "Kompakt",
+  "timelineDescription": "Chronologischer Verlauf der erfassten Wiedergabeaktivität.",
+  "timelineEmpty": "Noch keine Wiedergabeintervalle vorhanden.",
+  "timelineFrom": "Von",
+  "timelineMode": "Ansicht",
+  "timelineStreamer": "Streamer",
+  "timelineStreamers": "Streamer",
+  "timelineTo": "Bis"
 }
