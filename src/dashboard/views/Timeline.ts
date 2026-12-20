@@ -252,6 +252,8 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
     };
 
 
+    // --- mutation observer ---
+
     new ResizeObserver( draw ).observe( root );
     window.matchMedia( '(prefers-color-scheme: dark)' ).addEventListener( 'change', draw );
     const themeObserver = new MutationObserver( draw );
@@ -260,6 +262,8 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       themeObserver.observe( el, { attributes: true, attributeFilter: [ 'class' ] } )
     );
 
+
+    // --- event listener ---
 
     document.addEventListener( 'fullscreenchange', () => {
       const active = document.fullscreenElement === root;
@@ -279,6 +283,8 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       else await root.requestFullscreen();
     } );
 
+
+    // --- dragging ---
 
     canvas.addEventListener( 'pointerdown', ( { pointerId, clientX, clientY } ) => {
       dragging = true, pointerX = clientX, pointerY = clientY;
@@ -306,6 +312,19 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
     canvas.addEventListener( 'pointerup', stop );
     canvas.addEventListener( 'pointercancel', stop );
+
+
+    // --- zooming ---
+
+    canvas.addEventListener( 'wheel', e => {
+      e.preventDefault();
+
+      const left = mode === 'streamers' ? labelWidth : 0, x = e.offsetX - left, anchor = viewStart + x / scale;
+      const next = Math.max( 1 / 31_536_000_000, Math.min( 1000 / 60000, scale * Math.exp( -e.deltaY * 0.001 ) ) );
+
+      viewStart = anchor - x / next, scale = next, fitted = false;
+      draw();
+    }, { passive: false } );
   } );
 
 
