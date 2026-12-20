@@ -332,7 +332,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
             </button>
           </div>
 
-          <details id="timeline-selection" class="group relative">
+          <details id="timeline-selection" class="group relative select-none">
             <summary class="list-none flex items-center gap-3 px-3 py-2 text-sm bg-white dark:bg-zinc-950 rounded-md cursor-pointer">
               <span data-selection-label>${ t( 'timelineAllStreamers' ) }</span>
               ${ createElement( ChevronDown, { class: 'size-4 group-open:rotate-180' } ).outerHTML }
