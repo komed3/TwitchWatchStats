@@ -259,6 +259,15 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
     [ document.documentElement, document.body, site ].forEach( el =>
       themeObserver.observe( el, { attributes: true, attributeFilter: [ 'class' ] } )
     );
+
+
+    document.addEventListener( 'fullscreenchange', () => {
+      const active = document.fullscreenElement === root;
+      root.classList.toggle( 'rounded-none', active );
+      root.classList.toggle( 'border-0', active );
+
+      draw();
+    } );
   } );
 
 
