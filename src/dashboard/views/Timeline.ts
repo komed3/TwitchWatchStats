@@ -250,6 +250,15 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       viewStart = anchor - x / next, scale = next, fitted = false;
       draw();
     };
+
+
+    new ResizeObserver( draw ).observe( root );
+    window.matchMedia( '(prefers-color-scheme: dark)' ).addEventListener( 'change', draw );
+    const themeObserver = new MutationObserver( draw );
+
+    [ document.documentElement, document.body, site ].forEach( el =>
+      themeObserver.observe( el, { attributes: true, attributeFilter: [ 'class' ] } )
+    );
   } );
 
 
