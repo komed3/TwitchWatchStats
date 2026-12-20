@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowUpDown, createElement, Home, Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut } from 'lucide';
+import { ArrowLeftRight, ArrowUpDown, ChevronDown, createElement, Home, Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut } from 'lucide';
 
 import type { ViewContext } from '../../types/dashboard';
 import type { Streamer } from '../../types/database';
@@ -52,6 +52,31 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
               ${ t( 'timelineStreamers' ) }
             </button>
           </div>
+
+          <details id="timeline-selection" class="group relative">
+            <summary class="list-none flex items-center gap-3 px-3 py-2 text-sm bg-white dark:bg-zinc-950 rounded-md cursor-pointer">
+              <span data-selection-label>${ t( 'timelineAllStreamers' ) }</span>
+              ${ createElement( ChevronDown, { class: 'size-4 group-open:rotate-180' } ).outerHTML }
+            </summary>
+
+            <div class="
+              absolute top-full right-0 z-10 mt-2 w-64 max-h-80 overflow-y-auto p-3 space-y-2 bg-white
+              dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-lg
+              *:cursor-pointer
+            ">
+              <label class="flex items-center gap-2 text-sm font-medium pb-2 border-b border-zinc-200 dark:border-zinc-800">
+                <input type="checkbox" name="all-streamers" checked />
+                ${ t( 'timelineAllStreamers' ) }
+              </label>
+
+              ${ streamers.map( ( { id, displayName } ) => `
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="streamer" value="${ id }" checked />
+                  <span class="truncate">${ displayName }</span>
+                </label>
+              ` ).join( '' ) }
+            </div>
+          </details>
         </div>
       </div>
 
