@@ -43,6 +43,15 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       <div class="shrink-0 flex flex-wrap justify-between items-center gap-4">
         ${ Heading( page ) }
       </div>
+
+      <div class="shrink-0 flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+        ${ help( Mouse, t( 'timelineDrag' ) ) }
+        ${ help( ArrowLeftRight, t( 'timelinePanX' ) ) }
+        ${ help( ArrowUpDown, t( 'timelinePanY' ) ) }
+        ${ help( ZoomIn, t( 'timelineZoomIn' ) ) }
+        ${ help( ZoomOut, t( 'timelineZoomOut' ) ) }
+        ${ help( Keyboard, t( 'timelineKeyboard' ) ) }
+      </div>
     </div>
   `;
 };
