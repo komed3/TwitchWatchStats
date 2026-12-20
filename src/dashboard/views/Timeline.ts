@@ -210,6 +210,30 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
           ctx.restore();
         }
       }
+
+      ctx.restore();
+
+      if ( left ) {
+        ctx.fillStyle = grid;
+        ctx.fillRect( left - 1, 0, 1, height );
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect( 0, rulerHeight, left - 1, height - rulerHeight );
+        ctx.clip();
+
+        ctx.font = '12px system-ui';
+        ctx.fillStyle = foreground;
+
+        for ( let row = 0; row < rowCount; row++ ) {
+          const y = rulerHeight + row * rowHeight - offsetY;
+          if ( y + rowHeight < rulerHeight || y > height ) continue;
+
+          ctx.fillText( rows[ row ].displayName, 10, y + 21, left - 20 );
+        }
+
+        ctx.restore();
+      }
     };
   } );
 
