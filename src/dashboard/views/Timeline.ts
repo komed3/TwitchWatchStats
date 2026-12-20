@@ -408,6 +408,10 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
       refresh();
     };
+
+    document.addEventListener( 'pointerdown', e => {
+      if ( selection && ! selection.contains( e.target as Node ) ) selection.open = false;
+    } );
   } );
 
 
