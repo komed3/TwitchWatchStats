@@ -242,3 +242,12 @@ It contains the bundled JavaScript, compiled CSS, manifest, dashboard HTML, icon
 Twitch Watch Stats is developed for Firefox and requires Firefox 140 or later.
 
 The extension uses Firefox WebExtension APIs and is not currently designed for Chromium-based browsers.
+
+
+## Privacy
+
+Tracking data is stored locally in the browser profile.
+
+The extension does not use the Twitch API, send viewing data to an external service or require an account.
+
+The declared WebExtension data collection permissions specify that no data collection is required.
