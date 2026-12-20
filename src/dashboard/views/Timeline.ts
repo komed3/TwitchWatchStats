@@ -352,6 +352,12 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       draw();
       e.preventDefault();
     } );
+
+
+    // --- draw ---
+
+    canvas.style.cursor = 'grab';
+    refresh();
   } );
 
 
