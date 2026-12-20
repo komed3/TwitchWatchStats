@@ -196,3 +196,42 @@ It uses native browser APIs, IndexedDB and template-based HTML rendering. Tailwi
 | `src/types/` | Shared TypeScript definitions |
 | `locales/` | English and German translations |
 | `scripts/build.mjs` | Builds the extension |
+
+
+## Development
+
+### Requirements
+
+- Firefox 140 or later
+- Node.js
+- npm
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Type checking
+
+```bash
+npm run check
+```
+
+### Build
+
+```bash
+npm run build
+```
+
+The build output is written to the `dist/` directory.
+
+It contains the bundled JavaScript, compiled CSS, manifest, dashboard HTML, icons and generated browser locale files.
+
+### Temporary installation
+
+1. Build the extension.
+2. Open `about:debugging` in Firefox.
+3. Select **This Firefox**.
+4. Choose **Load Temporary Add-on**.
+5. Select `dist/manifest.json`.
