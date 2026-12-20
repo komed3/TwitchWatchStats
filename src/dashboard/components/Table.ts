@@ -99,7 +99,7 @@ export const Table = < T, > ( { rows, columns, sortBy, sortDirection = 'desc', t
     <div class="overflow-x-auto">
       <table class="w-full text-left whitespace-nowrap">
         <thead>
-          <tr class="text-[11px] *:not-first:pl-4 *:not-last:pr-4">
+          <tr class="text-[11px] select-none *:not-first:pl-4 *:not-last:pr-4">
             ${ columns.map( ( { id, label, className, sortable } ) => `
               <th scope="col" class="py-3 font-semibold ${ className }" aria-sort="${
                 id === sortBy ? sortDirection === 'asc' ? 'ascending' : 'descending' : 'none'

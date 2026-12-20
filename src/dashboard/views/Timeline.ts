@@ -370,7 +370,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
           </div>
         ` : '' }
 
-        <div class="absolute right-3 bottom-3 z-10 flex gap-1.5">
+        <div class="absolute right-3 bottom-3 z-10 flex gap-1.5 select-none">
           <button id="timeline-reset" title="${ t( 'timelineReset' ) }" aria-label="${ t( 'timelineReset' ) }" class="
             hidden p-2 dark:text-zinc-300 bg-white dark:bg-zinc-950/90 hover:bg-zinc-100
             dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md

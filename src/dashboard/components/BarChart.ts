@@ -67,7 +67,7 @@ export const BarChart = ( { daily }: BarChartProps ) => {
 
 
   return Panel( { title: 'overviewChart', props: `id="${ id }"`, actions: `
-    <div class="flex flex-wrap gap-2">
+    <div class="flex flex-wrap gap-2 select-none">
       ${ modes.map( ( { id: mode, label }, index ) => `
         <button data-mode="${ mode }" class="px-3 py-1.5 text-xs font-medium rounded-md ${
           index === 0 ? 'bg-accent text-white' : 'bg-zinc-100 dark:bg-zinc-800'
