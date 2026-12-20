@@ -171,3 +171,28 @@ The following tracking options can be configured:
 | Checkpoint tolerance | 5 minutes | Additional time before a missed checkpoint is considered stale |
 | Interval reuse window | 30 seconds | Maximum interruption that can be merged into an existing interval |
 | Cleanup interval | 1 hour | Time between background cleanup runs |
+
+
+## Technical structure
+
+The extension is implemented in TypeScript without a frontend framework.
+
+It uses native browser APIs, IndexedDB and template-based HTML rendering. Tailwind CSS is used for dashboard styling, and Lucide provides the icons.
+
+### Main components
+
+| Path | Responsibility |
+| --- | --- |
+| `src/scripts/content.ts` | Starts the Twitch page observer |
+| `src/scripts/background.ts` | Handles messages, tab events and cleanup |
+| `src/core/Twitch.ts` | Reads Twitch page and player state |
+| `src/core/Tracker.ts` | Maintains streamers, tabs and viewing intervals |
+| `src/core/Database.ts` | IndexedDB access, validation and backup operations |
+| `src/core/Aggregator.ts` | Converts viewing intervals into daily statistics |
+| `src/core/Options.ts` | Loads and stores tracking options |
+| `src/dashboard/` | Dashboard application and views |
+| `src/dashboard/hooks/useDashboard.ts` | Loads dashboard data and coordinates updates |
+| `src/dashboard/hooks/useStats.ts` | Calculates dashboard statistics |
+| `src/types/` | Shared TypeScript definitions |
+| `locales/` | English and German translations |
+| `scripts/build.mjs` | Builds the extension |
