@@ -4,7 +4,7 @@ import { BigNumbers } from '../components/BigNumbers';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Table, type TableColumn } from '../components/Table';
-import { formatDuration, formatNumber, t } from '../utils';
+import { escapeHTML, formatDuration, formatNumber, t } from '../utils';
 
 
 export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
@@ -21,8 +21,8 @@ export const Overview = ( ctx: ViewContext, selectedYear?: number ) => {
     value: ( { streamer: { displayName } } ) => displayName,
     render: ( { streamer: { id, displayName, login } } ) => `
       <a href="#streamers/${ id }" class="group">
-        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ displayName }</span>
-        <span class="ml-1 text-xs text-zinc-500">@${ login }</span>
+        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ escapeHTML( displayName ) }</span>
+        <span class="ml-1 text-xs text-zinc-500">@${ escapeHTML( login ) }</span>
       </a>
     `
   }, {
