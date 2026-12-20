@@ -37,7 +37,11 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
     const selection = content.querySelector< HTMLDetailsElement >( '#timeline-selection' );
     const reset = content.querySelector< HTMLButtonElement >( '#timeline-reset' );
     const fullscreen = content.querySelector< HTMLButtonElement >( '#timeline-fullscreen' );
+
     if ( ! root || ! canvas || ! ctx || ! reset || ! fullscreen ) return;
+
+    let entries: TimelineEntry[] = [], rows: Streamer[] = [], rowCount = 0, viewStart = from;
+    let scale = 1, offsetY = 0, fitted = true, dragging = false, pointerX = 0, pointerY = 0;
   } );
 
 
