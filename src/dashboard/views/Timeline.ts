@@ -237,6 +237,9 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
       updateControls();
     };
+
+
+    const refresh = () => { layout(), draw() };
   } );
 
 
