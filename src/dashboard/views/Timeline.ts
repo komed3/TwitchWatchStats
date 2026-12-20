@@ -325,6 +325,33 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       viewStart = anchor - x / next, scale = next, fitted = false;
       draw();
     }, { passive: false } );
+
+
+    // --- keyboard controls ---
+
+    canvas.addEventListener( 'keydown', e => {
+      if ( e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a' ) viewStart -= root.clientWidth / scale * 0.1;
+      else if ( e.key === 'ArrowRight' || e.key.toLowerCase() === 'd' ) viewStart += root.clientWidth / scale * 0.1;
+      else if ( e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' ) offsetY = Math.max( 0, offsetY - rowHeight * 2 );
+      else if ( e.key === 'ArrowDown' || e.key.toLowerCase() === 's' ) offsetY += rowHeight * 2;
+
+      else if ( e.key === '+' || e.key === '=' ) {
+        zoom( 1.2 );
+        e.preventDefault();
+        return;
+
+      } else if ( e.key === '-' ) {
+        zoom( 1 / 1.2 );
+        e.preventDefault();
+        return;
+      }
+
+      else return;
+
+      fitted = false;
+      draw();
+      e.preventDefault();
+    } );
   } );
 
 
