@@ -268,6 +268,16 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
       draw();
     } );
+
+    reset.addEventListener( 'click', () => {
+      viewStart = from, scale = 1, offsetY = 0, fitted = true;
+      draw();
+    } );
+
+    fullscreen.addEventListener( 'click', async () => {
+      if ( document.fullscreenElement === root ) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } );
   } );
 
 
