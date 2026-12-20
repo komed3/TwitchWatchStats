@@ -1,6 +1,6 @@
 # Twitch Watch Stats
 
-Twitch Watch Stats (TWS) is a Firefox extension that tracks livestream watch time and provides detailed statistics about viewing activity on Twitch.
+**Twitch Watch Stats (TWS) is a Firefox extension that tracks livestream watch time and provides detailed statistics about viewing activity on Twitch.**
 
 It records watched channels across multiple tabs, stores viewing intervals locally and provides an interactive dashboard for analysing the collected data.
 
@@ -20,7 +20,7 @@ It records watched channels across multiple tabs, stores viewing intervals local
 
 ## Tracking
 
-TWS uses a content script on Twitch pages to observe the player and extract the current channel state.
+**TWS** uses a content script on Twitch pages to observe the player and extract the current channel state.
 
 The extension does not use the Twitch API. Instead, it reads information available in the Twitch page, including streamer identity and channel status, and observes the HTML video element.
 
@@ -239,7 +239,7 @@ It contains the bundled JavaScript, compiled CSS, manifest, dashboard HTML, icon
 
 ## Browser compatibility
 
-Twitch Watch Stats is developed for Firefox and requires Firefox 140 or later.
+**Twitch Watch Stats** is developed for Firefox and requires Firefox 140 or later.
 
 The extension uses Firefox WebExtension APIs and is not currently designed for Chromium-based browsers.
 
@@ -255,5 +255,5 @@ The declared WebExtension data collection permissions specify that no data colle
 
 ## License
 
-Twitch Watch Stats is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.  
+**Twitch Watch Stats** is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.  
 © Copyright 2026 Paul Köhler (komed3).
