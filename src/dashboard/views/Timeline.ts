@@ -187,6 +187,29 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       }
 
       ctx.font = '11px system-ui';
+
+      for ( let i = low; i < entries.length && entries[ i ].start <= viewEnd; i++ ) {
+        const { streamer: { displayName }, start, end, row, color } = entries[ i ];
+        const y = rulerHeight + row * rowHeight - offsetY;
+        if ( y + rowHeight < rulerHeight || y > height || end < viewStart ) continue;
+
+        const x1 = Math.max( left, left + ( start - viewStart ) * scale );
+        const x2 = Math.min( width, left + ( end - viewStart ) * scale );
+        if ( x2 <= x1 ) continue;
+
+        ctx.fillStyle = color;
+        ctx.fillRect( x1, y + 5, x2 - x1, rowHeight - 10 );
+
+        if ( x2 - x1 >= 65 ) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect( x1 + 5, y + 5, x2 - x1 - 10, rowHeight - 10 );
+          ctx.clip();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText( displayName, x1 + 9, y + 21 );
+          ctx.restore();
+        }
+      }
     };
   } );
 
