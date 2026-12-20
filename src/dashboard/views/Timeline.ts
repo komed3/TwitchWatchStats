@@ -358,6 +358,29 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
     canvas.style.cursor = 'grab';
     refresh();
+
+
+    // --- global event listener ---
+
+    content.onclick = e => {
+      const target = e.target as HTMLElement;
+      const button = target.closest< HTMLButtonElement >( '[data-mode]' );
+
+      if ( button ) {
+        mode = button.dataset.mode as TimelineMode;
+
+        content.querySelectorAll< HTMLButtonElement >( '[data-mode]' ).forEach( item => {
+          const active = item === button;
+          item.classList.toggle( 'bg-accent', active );
+          item.classList.toggle( 'text-white', active );
+          item.classList.toggle( 'bg-white', ! active );
+          item.classList.toggle( 'dark:bg-zinc-950', ! active );
+          item.setAttribute( 'aria-pressed', String( active ) );
+        } );
+
+        refresh();
+      }
+    };
   } );
 
 
