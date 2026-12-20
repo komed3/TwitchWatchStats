@@ -81,9 +81,11 @@ Dashboard statistics are calculated from these daily records. This keeps the ori
 
 ### Import and export
 
-The complete database can be exported as a JSON file and imported again later.
+The persistent database data can be exported as a JSON file and imported again later.
 
 An export includes the database schema version, export timestamp, streamers, intervals, daily statistics and metadata.
+
+Runtime state such as currently tracked browser tabs is not included.
 
 Importing a backup replaces the existing database contents. The extension validates the data and schema version before importing it.
 
