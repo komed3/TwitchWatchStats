@@ -6,7 +6,7 @@ import { Clock } from '../components/Clock';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Panel } from '../components/Panel';
-import { t } from '../utils';
+import { escapeHTML, t } from '../utils';
 
 
 export const Live = ( { dashboard, page }: ViewContext ) => {
@@ -37,8 +37,8 @@ export const Live = ( { dashboard, page }: ViewContext ) => {
           return Panel( { content: `
             <div class="flex justify-between gap-4">
               <div class="min-w-0">
-                <h3 class="text-lg font-semibold">${ displayName }</h3>
-                <p class="text-sm text-zinc-500">@${ login }</p>
+                <h3 class="text-lg font-semibold">${ escapeHTML( displayName ) }</h3>
+                <p class="text-sm text-zinc-500">@${ escapeHTML( login ) }</p>
               </div>
 
               <div class="shrink-0 flex items-center gap-2">
