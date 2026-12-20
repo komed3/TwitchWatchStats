@@ -76,3 +76,11 @@ Raw intervals are aggregated into daily statistics. Intervals spanning multiple 
 Each daily record contains the date, streamer ID, total watch time and interval count.
 
 Dashboard statistics are calculated from these daily records. This keeps the original interval data separate from the aggregated data used for reporting.
+
+### Import and export
+
+The complete database can be exported as a JSON file and imported again later.
+
+An export includes the database schema version, export timestamp, streamers, intervals, daily statistics and metadata.
+
+Importing a backup replaces the existing database contents. The extension validates the data and schema version before importing it.
