@@ -24,7 +24,7 @@
     }
   },
   "permissions": [ "webNavigation", "alarms" ],
-  "incognito": "spanning",
+  "incognito": "not_allowed",
   "default_locale": "en",
   "action": {
     "default_title": "Twitch Watch Stats",
