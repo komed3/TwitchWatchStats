@@ -240,6 +240,16 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
 
     const refresh = () => { layout(), draw() };
+
+
+    const zoom = ( factor: number ) => {
+      const width = root.clientWidth, left = mode === 'streamers' ? labelWidth : 0;
+      const x = ( width - left ) / 2, anchor = viewStart + x / scale;
+      const next = Math.max( 1 / 31_536_000_000, Math.min( 1000 / 60000, scale * factor ) );
+
+      viewStart = anchor - x / next, scale = next, fitted = false;
+      draw();
+    };
   } );
 
 
