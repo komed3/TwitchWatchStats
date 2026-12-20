@@ -108,6 +108,36 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       const available = width - left;
 
       if ( fitted ) viewStart = from, scale = available / Math.max( 1, to - from );
+
+      const viewEnd = viewStart + available / scale;
+      const maxOffset = Math.max( 0, rowCount * rowHeight - height + rulerHeight );
+      offsetY = Math.max( 0, Math.min( offsetY, maxOffset ) );
+
+      ctx.fillStyle = background;
+      ctx.fillRect( 0, 0, width, height );
+
+      ctx.fillStyle = dark ? '#18181b' : '#f4f4f5';
+      ctx.fillRect( 0, 0, width, rulerHeight );
+
+      if ( left ) {
+        ctx.fillStyle = background;
+        ctx.fillRect( 0, rulerHeight, left, height - rulerHeight );
+      }
+
+      const steps = [
+        1000, 5000, 15000, 30000, 60000, 300000, 900000, 1800000, 3600000, 10800000, 21600000,
+        43200000, 86400000, 172800000, 604800000, 1209600000, 2592000000, 7776000000, 31536000000
+      ];
+
+      const step = steps.find( v => v >= 110 / scale ) ?? 31536000000 * Math.ceil( 110 / scale / 31536000000 );
+
+      const format = new Intl.DateTimeFormat( undefined, step < 86400000 ? { hour: '2-digit', minute: '2-digit' }
+        : step < 31536000000 ? { day: '2-digit', month: 'short' } : { month: 'short', year: 'numeric' } );
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect( left, 0, available, rulerHeight );
+      ctx.clip();
     };
   } );
 
