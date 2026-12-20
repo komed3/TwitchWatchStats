@@ -4,6 +4,8 @@
 
 It records watched channels across multiple tabs, stores viewing intervals locally and provides an interactive dashboard for analysing the collected data.
 
+![Timeline in Light and Dark Mode](screenshots/timeline.png)
+
 
 ## Features
 
