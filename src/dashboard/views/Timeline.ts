@@ -278,6 +278,34 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       if ( document.fullscreenElement === root ) await document.exitFullscreen();
       else await root.requestFullscreen();
     } );
+
+
+    canvas.addEventListener( 'pointerdown', ( { pointerId, clientX, clientY } ) => {
+      dragging = true, pointerX = clientX, pointerY = clientY;
+      canvas.setPointerCapture( pointerId );
+      canvas.style.cursor = 'grabbing';
+    } );
+
+    canvas.addEventListener( 'pointermove', ( { clientX, clientY } ) => {
+      if ( ! dragging ) return;
+
+      viewStart -= ( clientX - pointerX ) / scale, offsetY -= clientY - pointerY;
+      pointerX = clientX, pointerY = clientY, fitted = false;
+
+      draw();
+    } );
+
+    const stop = ( { pointerId }: PointerEvent ) => {
+      if ( ! dragging ) return;
+
+      dragging = false;
+      canvas.style.cursor = 'grab';
+
+      if ( canvas.hasPointerCapture( pointerId ) ) canvas.releasePointerCapture( pointerId );
+    };
+
+    canvas.addEventListener( 'pointerup', stop );
+    canvas.addEventListener( 'pointercancel', stop );
   } );
 
 
