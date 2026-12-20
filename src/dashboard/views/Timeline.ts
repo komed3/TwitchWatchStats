@@ -38,5 +38,11 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
   `;
 
 
-  return ``;
+  return `
+    <div class="flex flex-col gap-3 h-[calc(100vh-4rem)] min-h-120">
+      <div class="shrink-0 flex flex-wrap justify-between items-center gap-4">
+        ${ Heading( page ) }
+      </div>
+    </div>
+  `;
 };
