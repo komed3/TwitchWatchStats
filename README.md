@@ -102,3 +102,22 @@ The overview displays the statistics for a selected year:
 A daily chart can display watch time, streamer count or average watch time per streamer.
 
 A table lists the five most-watched streamers for the selected year.
+
+### Live streams
+
+The live view displays currently tracked streamers, their active tabs and the current duration of their open viewing intervals.
+
+It also indicates whether tracking updates are current, delayed or stale.
+
+### Periods
+
+The periods view groups daily statistics by:
+
+- Day
+- Calendar week
+- Month
+- Year
+
+A date range can be used to limit the displayed results.
+
+The table includes total watch time, active days, daily averages, maximum daily watch time, streamer count and average watch time per streamer.
