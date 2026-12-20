@@ -235,3 +235,10 @@ It contains the bundled JavaScript, compiled CSS, manifest, dashboard HTML, icon
 3. Select **This Firefox**.
 4. Choose **Load Temporary Add-on**.
 5. Select `dist/manifest.json`.
+
+
+## Browser compatibility
+
+Twitch Watch Stats is developed for Firefox and requires Firefox 140 or later.
+
+The extension uses Firefox WebExtension APIs and is not currently designed for Chromium-based browsers.
