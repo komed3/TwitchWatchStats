@@ -42,6 +42,42 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
     let entries: TimelineEntry[] = [], rows: Streamer[] = [], rowCount = 0, viewStart = from;
     let scale = 1, offsetY = 0, fitted = true, dragging = false, pointerX = 0, pointerY = 0;
+
+    const layout = () => {
+      const map = new Map( streamers.map( streamer => [ streamer.id, streamer ] ) );
+
+      entries = intervals.flatMap( ( { streamerId, start, end } ) => {
+        const streamer = map.get( streamerId );
+        return streamer && selected.has( streamer.id ) ? [ {
+          streamer, start, end: end ?? Date.now(), row: 0, color: colors[ streamer.id % colors.length ]
+        } ] : [];
+      } ).sort( ( a, b ) => a.start - b.start );
+
+      if ( mode === 'streamers' ) {
+        rows = streamers.filter( ( { id } ) => selected.has( id ) ).sort( ( a, b ) => a.displayName.localeCompare( b.displayName ) );
+
+        const indexes = new Map( rows.map( ( { id }, i ) => [ id, i ] ) );
+        entries.forEach( ( { row, streamer: { id } } ) => row = indexes.get( id )! );
+        rowCount = rows.length;
+
+        return;
+      }
+
+      const ends: number[] = [], last = new Map< number, { row: number, end: number } >();
+
+      entries.forEach( entry => {
+        const prev = last.get( entry.streamer.id );
+        let row = prev && entry.start - prev.end <= tolerance && ends[ prev.row ] <= entry.start ?
+          prev.row : ends.findIndex( end => end <= entry.start );
+
+        if ( row < 0 ) row = ends.length;
+
+        ends[ row ] = entry.end, entry.row = row;
+        last.set( entry.streamer.id, { row, end: entry.end } );
+      } );
+
+      rowCount = ends.length;
+    };
   } );
 
 
