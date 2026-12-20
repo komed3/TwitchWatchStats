@@ -7,6 +7,9 @@ import { Heading } from '../components/Heading';
 import { t } from '../utils';
 
 
+type TimelineMode = 'compact' | 'streamers';
+
+
 export const Timeline = () => {
   return ``;
 };
