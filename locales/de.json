@@ -85,10 +85,16 @@
   "timelineAllStreamers": "Alle Streamer",
   "timelineCompact": "Kompakt",
   "timelineDescription": "Chronologischer Verlauf der erfassten Wiedergabeaktivität.",
+  "timelineDrag": "Ziehen",
   "timelineEmpty": "Noch keine Wiedergabeintervalle vorhanden.",
   "timelineFrom": "Von",
+  "timelineKeyboard": "WASD / Pfeile",
   "timelineMode": "Ansicht",
+  "timelinePanX": "Horizontal",
+  "timelinePanY": "Vertikal",
   "timelineStreamer": "Streamer",
   "timelineStreamers": "Streamer",
-  "timelineTo": "Bis"
+  "timelineTo": "Bis",
+  "timelineZoomIn": "Hineinzoomen",
+  "timelineZoomOut": "Herauszoomen"
 }
