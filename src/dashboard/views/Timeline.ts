@@ -1,6 +1,6 @@
 import {
-  ArrowLeftRight, ArrowUpDown, ChevronDown, createElement, Home,
-  Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut
+  ArrowLeftRight, ArrowUpDown, Check, ChevronDown, createElement,
+  Home, Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut
 } from 'lucide';
 
 import type { ViewContext } from '../../types/dashboard';
@@ -451,13 +451,27 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
               *:cursor-pointer
             ">
               <label class="flex items-center gap-2 text-sm font-medium pb-2 border-b border-zinc-200 dark:border-zinc-800">
-                <input type="checkbox" name="all-streamers" checked />
+                <input type="checkbox" name="all-streamers" class="peer sr-only" checked />
+                <span class="
+                  flex size-4 shrink-0 items-center justify-center rounded-sm border border-zinc-300 dark:border-zinc-700
+                  bg-white dark:bg-zinc-950 peer-checked:border-accent peer-checked:bg-accent
+                  peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 [&>svg]:hidden peer-checked:[&>svg]:block
+                ">
+                  ${ createElement( Check, { class: 'size-3 text-white' } ).outerHTML }
+                </span>
                 ${ t( 'timelineAllStreamers' ) }
               </label>
 
               ${ streamers.map( ( { id, displayName } ) => `
                 <label class="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="streamer" value="${ id }" checked />
+                  <input type="checkbox" name="streamer" value="${ id }" class="peer sr-only" checked />
+                  <span class="
+                    flex size-4 shrink-0 items-center justify-center rounded-sm border border-zinc-300 dark:border-zinc-700
+                    bg-white dark:bg-zinc-950 peer-checked:border-accent peer-checked:bg-accent
+                    peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40 [&>svg]:hidden peer-checked:[&>svg]:block
+                  ">
+                    ${ createElement( Check, { class: 'size-3 text-white' } ).outerHTML }
+                  </span>
                   <span class="truncate">${ displayName }</span>
                 </label>
               ` ).join( '' ) }
