@@ -84,3 +84,21 @@ The complete database can be exported as a JSON file and imported again later.
 An export includes the database schema version, export timestamp, streamers, intervals, daily statistics and metadata.
 
 Importing a backup replaces the existing database contents. The extension validates the data and schema version before importing it.
+
+
+## Dashboard
+
+The dashboard is opened through the browser toolbar button.
+
+### Overview
+
+The overview displays the statistics for a selected year:
+
+- Total watch time
+- Active days
+- Average watch time per active day
+- Number of tracked streamers
+
+A daily chart can display watch time, streamer count or average watch time per streamer.
+
+A table lists the five most-watched streamers for the selected year.
