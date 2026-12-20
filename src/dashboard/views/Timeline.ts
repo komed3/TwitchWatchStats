@@ -30,5 +30,13 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
   let mode: TimelineMode = 'compact';
 
 
+  const help = ( icon: typeof Mouse, label: string ) => `
+    <span class="inline-flex items-center gap-1.5 text-xs text-zinc-500">
+      ${ createElement( icon, { class: 'size-4' } ).outerHTML }
+      <span>${ label }</span>
+    </span>
+  `;
+
+
   return ``;
 };
