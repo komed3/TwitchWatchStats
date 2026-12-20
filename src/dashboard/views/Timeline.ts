@@ -42,6 +42,17 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
     <div class="flex flex-col gap-3 h-[calc(100vh-4rem)] min-h-120">
       <div class="shrink-0 flex flex-wrap justify-between items-center gap-4">
         ${ Heading( page ) }
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex gap-2">
+            <button data-mode="compact" class="px-3 py-2 text-sm bg-accent text-white rounded-md">
+              ${ t( 'timelineCompact' ) }
+            </button>
+            <button data-mode="streamers" class="px-3 py-2 text-sm bg-white dark:bg-zinc-950 rounded-md">
+              ${ t( 'timelineStreamers' ) }
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="shrink-0 flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
