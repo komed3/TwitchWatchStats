@@ -24,6 +24,11 @@ const rowHeight = 34, rulerHeight = 40, labelWidth = 190, tolerance = 30 * 60 * 
 ];
 
 
-export const Timeline = ( { dashboard, page, site, content }: ViewContext ) => {
+export const Timeline = ( { dashboard: { intervals, streamers }, page, site, content }: ViewContext ) => {
+  const selected = new Set( streamers.map( ( { id } ) => id ) );
+  const now = Date.now(), from = now - 10 * 60 * 60 * 1000, to = now + 2 * 60 * 60 * 1000;
+  let mode: TimelineMode = 'compact';
+
+
   return ``;
 };
