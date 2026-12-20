@@ -65,15 +65,13 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
       const ends: number[] = [], last = new Map< number, { row: number, end: number } >();
 
-      entries.forEach( entry => {
-        const prev = last.get( entry.streamer.id );
-        let row = prev && entry.start - prev.end <= tolerance && ends[ prev.row ] <= entry.start ?
-          prev.row : ends.findIndex( end => end <= entry.start );
-
+      entries.forEach( ( { streamer: { id }, start, end }, i ) => {
+        const prev = last.get( id );
+        let row = prev && start - prev.end <= tolerance && ends[ prev.row ] <= start ? prev.row : ends.findIndex( v => v <= start );
         if ( row < 0 ) row = ends.length;
 
-        ends[ row ] = entry.end, entry.row = row;
-        last.set( entry.streamer.id, { row, end: entry.end } );
+        ends[ row ] = end, entries[ i ].row = row;
+        last.set( id, { row, end } );
       } );
 
       rowCount = ends.length;
