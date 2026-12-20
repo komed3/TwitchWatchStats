@@ -1,4 +1,7 @@
-import { ArrowLeftRight, ArrowUpDown, ChevronDown, createElement, Home, Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut } from 'lucide';
+import {
+  ArrowLeftRight, ArrowUpDown, ChevronDown, createElement, Home,
+  Keyboard, Maximize, Minimize, Mouse, ZoomIn, ZoomOut
+} from 'lucide';
 
 import type { ViewContext } from '../../types/dashboard';
 import type { Streamer } from '../../types/database';
