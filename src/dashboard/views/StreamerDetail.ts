@@ -4,7 +4,7 @@ import type { ViewContext } from '../../types/dashboard';
 import type { Streamer } from '../../types/database';
 import { BigNumbers } from '../components/BigNumbers';
 import { Calendar } from '../components/Calendar';
-import { formatDuration, formatNumber, t } from '../utils';
+import { escapeHTML, formatDuration, formatNumber, t } from '../utils';
 
 
 export const StreamerDetail = ( { id, login, displayName }: Streamer, { dashboard }: ViewContext ) => {
@@ -18,8 +18,8 @@ export const StreamerDetail = ( { id, login, displayName }: Streamer, { dashboar
       </a>
 
       <div class="min-w-0 flex-1">
-        <h1 class="text-2xl font-semibold truncate">${ displayName }</h1>
-        <div class="text-sm text-zinc-500">@${ login }</div>
+        <h1 class="text-2xl font-semibold truncate">${ escapeHTML( displayName ) }</h1>
+        <div class="text-sm text-zinc-500">@${ escapeHTML( login ) }</div>
       </div>
 
       <a href="https://www.twitch.tv/${ login }" target="_blank" rel="noopener noreferrer"
