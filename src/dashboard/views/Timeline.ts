@@ -381,6 +381,33 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
         refresh();
       }
     };
+
+    content.onchange = e => {
+      const target = e.target as HTMLInputElement;
+
+      if ( target.name === 'all-streamers' ) {
+        selected.clear();
+        if ( target.checked ) streamers.forEach( ( { id } ) => selected.add( id ) );
+
+        content.querySelectorAll< HTMLInputElement >( '[name="streamer"]' ).forEach(
+          ( { checked } ) => { checked = target.checked }
+        );
+      }
+
+      if ( target.name === 'streamer' ) {
+        if ( target.checked ) selected.add( Number( target.value ) );
+        else selected.delete( Number( target.value ) );
+
+        const all = content.querySelector< HTMLInputElement >( '[name="all-streamers"]' );
+        if ( all ) all.checked = selected.size === streamers.length;
+      }
+
+      const label = content.querySelector< HTMLElement >( '[data-selection-label]' );
+      if ( label ) label.textContent = selected.size === streamers.length ? t( 'timelineAllStreamers' ) :
+        `${ selected.size } / ${ streamers.length }`;
+
+      refresh();
+    };
   } );
 
 
