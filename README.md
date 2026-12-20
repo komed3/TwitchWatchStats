@@ -68,3 +68,11 @@ The database contains the following object stores:
 | `meta` | Extension settings and metadata |
 
 Streamer records use the Twitch user ID as their identity. Login names are stored separately, with previous names retained as aliases when a streamer changes their login.
+
+### Daily aggregation
+
+Raw intervals are aggregated into daily statistics. Intervals spanning multiple calendar days are split at local midnight.
+
+Each daily record contains the date, streamer ID, total watch time and interval count.
+
+Dashboard statistics are calculated from these daily records. This keeps the original interval data separate from the aggregated data used for reporting.
