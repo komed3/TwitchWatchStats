@@ -22,8 +22,9 @@ export const StreamerDetail = ( { id, login, displayName }: Streamer, { dashboar
         <div class="text-sm text-zinc-500">@${ escapeHTML( login ) }</div>
       </div>
 
-      <a href="https://www.twitch.tv/${ login }" target="_blank" rel="noopener noreferrer"
-        class="flex items-center gap-2 text-sm font-medium text-purple-700 dark:text-purple-400 hover:underline">
+      <a href="https://www.twitch.tv/${ encodeURIComponent( login ) }" target="_blank" rel="noopener noreferrer" class="
+        flex items-center gap-2 text-sm font-medium text-purple-700 dark:text-purple-400 hover:underline
+      ">
         ${ t( 'streamerTwitch' ) }
         ${ createElement( ExternalLink, { class: 'size-4' } ).outerHTML }
       </a>
