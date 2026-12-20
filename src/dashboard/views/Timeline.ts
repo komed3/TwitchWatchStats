@@ -87,6 +87,26 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       fullscreen.title = t( active ? 'timelineExitFullscreen' : 'timelineFullscreen' );
       fullscreen.setAttribute( 'aria-label', fullscreen.title );
     };
+
+
+    const draw = () => {
+      const width = root.clientWidth, height = root.clientHeight;
+      if ( ! width || ! height ) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr, canvas.height = height * dpr;
+      ctx.setTransform( dpr, 0, 0, dpr, 0, 0 );
+
+      const dark = [ document.documentElement, document.body, site ].some( el => el.classList.contains( 'dark' ) ) ||
+        window.matchMedia( '(prefers-color-scheme: dark)' ).matches;
+
+      const background = dark ? '#09090b' : '#ffffff';
+      const foreground = dark ? '#e4e4e7' : '#27272a';
+      const muted = dark ? '#71717a' : '#a1a1aa';
+      const grid = dark ? '#27272a' : '#e4e4e7';
+      const left = mode === 'streamers' ? labelWidth : 0;
+      const available = width - left;
+    };
   } );
 
 
