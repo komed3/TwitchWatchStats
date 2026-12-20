@@ -156,6 +156,37 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
       ctx.strokeStyle = grid;
       ctx.lineWidth = 1;
+
+      for ( let time = Math.floor( viewStart / step ) * step; time <= viewEnd; time += step ) {
+        const x = left + ( time - viewStart ) * scale;
+
+        ctx.beginPath();
+        ctx.moveTo( Math.round( x ) + 0.5, rulerHeight );
+        ctx.lineTo( Math.round( x ) + 0.5, height );
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = grid;
+
+      for ( let row = 0; row < rowCount; row++ ) {
+        const y = rulerHeight + row * rowHeight - offsetY;
+        if ( y < rulerHeight || y > height ) continue;
+
+        ctx.fillRect( left, y + rowHeight - 1, available, 1 );
+      }
+
+      const prefix: number[] = [];
+      entries.forEach( ( { end }, i ) => prefix[ i ] = Math.max( i ? prefix[ i - 1 ] : 0, end ) );
+
+      let low = 0, high = prefix.length;
+
+      while ( low < high ) {
+        const middle = ( low + high ) >>> 1;
+        if ( prefix[ middle ] < viewStart ) low = middle + 1;
+        else high = middle;
+      }
+
+      ctx.font = '11px system-ui';
     };
   } );
 
