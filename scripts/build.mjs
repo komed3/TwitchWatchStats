@@ -58,6 +58,9 @@ console.log( '[TWS::Build] copy static files' );
 
 await copyFile( `${ root }/manifest.json`, `${ dist }/manifest.json` );
 await copyFile( `${ root }/src/dashboard/index.html`, `${ dist }/dashboard.html` );
+await copyFile( `${ root }/assets/tws_32x32.png`, `${ dist }/assets/tws_32x32.png` );
+await copyFile( `${ root }/assets/tws_64x64.png`, `${ dist }/assets/tws_64x64.png` );
+await copyFile( `${ root }/assets/tws_256x256.png`, `${ dist }/assets/tws_256x256.png` );
 await copyFile( `${ root }/assets/tws.svg`, `${ dist }/assets/tws.svg` );
 
 
