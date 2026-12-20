@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build-for-amo": "npm run build",
     "check": "tsc --noEmit"
   },
   "devDependencies": {
