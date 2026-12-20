@@ -121,3 +121,15 @@ The periods view groups daily statistics by:
 A date range can be used to limit the displayed results.
 
 The table includes total watch time, active days, daily averages, maximum daily watch time, streamer count and average watch time per streamer.
+
+### Streamers
+
+The streamer view lists all recorded streamers and their aggregated statistics.
+
+Selecting a streamer opens a detail view containing:
+
+- Total watch time
+- Active days
+- Average watch time per day
+- Maximum daily watch time
+- Yearly activity calendars
