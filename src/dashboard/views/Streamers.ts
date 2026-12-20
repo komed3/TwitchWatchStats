@@ -2,7 +2,7 @@ import type { StreamerStats, ViewContext } from '../../types/dashboard';
 import { Empty } from '../components/Empty';
 import { Heading } from '../components/Heading';
 import { Table, type TableColumn } from '../components/Table';
-import { formatDuration, formatNumber, t } from '../utils';
+import { escapeHTML, formatDuration, formatNumber, t } from '../utils';
 import { StreamerDetail } from './StreamerDetail';
 
 
@@ -23,8 +23,8 @@ export const Streamers = ( ctx: ViewContext ) => {
     value: ( { streamer: { displayName } } ) => displayName,
     render: ( { streamer: { id, displayName, login } } ) => `
       <a href="#streamers/${ id }" class="group">
-        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ displayName }</span>
-        <span class="ml-1 text-xs text-zinc-500">@${ login }</span>
+        <span class="group-hover:text-purple-700 dark:group-hover:text-purple-400">${ escapeHTML( displayName ) }</span>
+        <span class="ml-1 text-xs text-zinc-500">@${ escapeHTML( login ) }</span>
       </a>
     `
   }, {
