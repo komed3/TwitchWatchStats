@@ -234,6 +234,8 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
 
         ctx.restore();
       }
+
+      updateControls();
     };
   } );
 
