@@ -392,9 +392,7 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
         selected.clear();
         if ( target.checked ) streamers.forEach( ( { id } ) => selected.add( id ) );
 
-        content.querySelectorAll< HTMLInputElement >( '[name="streamer"]' ).forEach(
-          ( { checked } ) => { checked = target.checked }
-        );
+        content.querySelectorAll< HTMLInputElement >( '[name="streamer"]' ).forEach( c => c.checked = target.checked );
       }
 
       if ( target.name === 'streamer' ) {
