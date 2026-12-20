@@ -34,12 +34,19 @@ jobs:
       - name: Package Extension
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION="$(node -p "require('./manifest.json').version")"
+
+          if [ "$VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "Release tag version does not match manifest.json"
+            exit 1
+          fi
+
           cd dist
-          zip -r "../twitch-watch-stats-${VERSION}.zip" .
+          zip -r "../twitch-watch-stats-${VERSION}.xpi" .
 
       - name: Upload Release Asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          gh release upload "$GITHUB_REF_NAME" "twitch-watch-stats-${VERSION}.zip"
+          gh release upload "$GITHUB_REF_NAME" "twitch-watch-stats-${VERSION}.xpi" --clobber
