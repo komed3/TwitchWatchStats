@@ -202,16 +202,24 @@ It uses native browser APIs, IndexedDB and template-based HTML rendering. Tailwi
 
 ## Development
 
+### Build environment
+
+The release build uses the following environment:
+
+- Ubuntu 24.04 LTS (x86_64)
+- Node.js 24.14.0
+- npm 11.9.0
+- Firefox 140 or later as the target platform
+
 ### Requirements
 
-- Firefox 140 or later
-- Node.js
-- npm
+- [Node.js 24.14.0](https://nodejs.org/)
+- npm 11.9.0
 
 ### Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Type checking
@@ -229,6 +237,14 @@ npm run build
 The build output is written to the `dist/` directory.
 
 It contains the bundled JavaScript, compiled CSS, manifest, dashboard HTML, icons and generated browser locale files.
+
+For automated Mozilla Add-ons source code builds, the following command is provided:
+
+```bash
+npm run build-for-amo
+```
+
+It runs the same build process as `npm run build`.
 
 ### Temporary installation
 
