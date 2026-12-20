@@ -82,5 +82,13 @@
   "streamerWatchtime": "Watch time",
   "tableSearch": "Search …",
   "timeline": "Timeline",
-  "timelineDescription": "Chronological view of recorded watch activity."
+  "timelineAllStreamers": "All streamers",
+  "timelineCompact": "Compact",
+  "timelineDescription": "Chronological view of recorded watch activity.",
+  "timelineEmpty": "No watch intervals available yet.",
+  "timelineFrom": "From",
+  "timelineMode": "View",
+  "timelineStreamer": "Streamer",
+  "timelineStreamers": "Streamers",
+  "timelineTo": "To"
 }
