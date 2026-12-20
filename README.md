@@ -133,3 +133,26 @@ Selecting a streamer opens a detail view containing:
 - Average watch time per day
 - Maximum daily watch time
 - Yearly activity calendars
+
+### Timeline
+
+The timeline visualises recorded viewing intervals on a shared time axis.
+
+It provides two display modes:
+
+- **Compact:** Intervals are arranged in rows to show viewing activity across all selected streamers.
+- **Streamers:** Each streamer has a dedicated row.
+
+Each streamer is assigned a consistent colour. Intervals can be displayed with streamer names when sufficient space is available.
+
+The timeline supports:
+
+- Horizontal and vertical panning by dragging
+- Horizontal zooming with the mouse wheel
+- Keyboard navigation using the arrow keys or WASD
+- Zooming with `+` and `-`
+- Streamer selection
+- Resetting the current view
+- Fullscreen mode
+
+The timeline uses the original interval timestamps rather than daily aggregates. This allows individual viewing sessions and overlapping streams to be inspected at their recorded time resolution.
