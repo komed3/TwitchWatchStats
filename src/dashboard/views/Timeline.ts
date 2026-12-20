@@ -83,7 +83,14 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       <div id="timeline-canvas" class="
         relative flex-1 min-h-0 overflow-hidden bg-white dark:bg-zinc-950 border
         border-zinc-200 dark:border-zinc-800 rounded-lg
-      "></div>
+      ">
+        <canvas tabindex="0" class="absolute inset-0 size-full touch-none outline-none"></canvas>
+        ${ ! intervals.length ? `
+          <div class="absolute inset-0 flex justify-center items-center pointer-events-none">
+            ${ Empty( { text: t( 'timelineEmpty' ) } ) }
+          </div>
+        ` : '' }
+      </div>
 
       <div class="shrink-0 flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
         ${ help( Mouse, t( 'timelineDrag' ) ) }
