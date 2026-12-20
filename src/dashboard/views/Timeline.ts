@@ -90,6 +90,21 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
             ${ Empty( { text: t( 'timelineEmpty' ) } ) }
           </div>
         ` : '' }
+
+        <div class="absolute right-3 bottom-3 z-10 flex gap-1.5">
+          <button id="timeline-reset" title="${ t( 'timelineReset' ) }" aria-label="${ t( 'timelineReset' ) }" class="
+            hidden p-2 dark:text-zinc-300 bg-white dark:bg-zinc-950/90 hover:bg-zinc-100
+            dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md
+          ">
+            ${ createElement( Home, { class: 'size-4' } ).outerHTML }
+          </button>
+          <button id="timeline-fullscreen" title="${ t( 'timelineFullscreen' ) }" aria-label="${ t( 'timelineFullscreen' ) }" class="
+            p-2 dark:text-zinc-300 bg-white dark:bg-zinc-950/90 hover:bg-zinc-100
+            dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md
+          ">
+            ${ createElement( Maximize, { class: 'size-4' } ).outerHTML }
+          </button>
+        </div>
       </div>
 
       <div class="shrink-0 flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
