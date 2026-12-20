@@ -138,6 +138,24 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       ctx.beginPath();
       ctx.rect( left, 0, available, rulerHeight );
       ctx.clip();
+
+      ctx.font = '11px system-ui';
+      ctx.fillStyle = muted;
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+
+      for ( let time = Math.floor( viewStart / step ) * step; time <= viewEnd; time += step )
+        ctx.fillText( format.format( time ), ( left + ( time - viewStart ) * scale ) + 5, 25 );
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect( left, rulerHeight, available, height - rulerHeight );
+      ctx.clip();
+
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
     };
   } );
 
