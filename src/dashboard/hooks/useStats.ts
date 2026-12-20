@@ -83,10 +83,9 @@ export const useStats = () => {
       total += watchTime, maxDay = Math.max( maxDay, watchTime );
     } );
 
-    const today = new Date(), end = year === today.getFullYear() ? today : new Date( year, 11, 31 );
     const dailyRows: OverviewStats[ 'daily' ] = [];
 
-    for ( let date = new Date( year, 0, 1 ); date <= end; date.setDate( date.getDate() + 1 ) ) {
+    for ( let date = new Date( year, 0, 1 ); date <= new Date( year, 11, 31 ); date.setDate( date.getDate() + 1 ) ) {
       const key = `${ year }-${ String( date.getMonth() + 1 ).padStart( 2, '0' ) }-${ String( date.getDate() ).padStart( 2, '0' ) }`;
       const day = daily.get( key );
 
