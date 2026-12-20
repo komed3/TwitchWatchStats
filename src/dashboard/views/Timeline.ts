@@ -18,6 +18,12 @@ interface TimelineEntry {
 }
 
 
+const colors = [
+  '#6441a5', '#087f8c', '#b45309', '#1d4ed8', '#be185d', '#4d7c0f', '#0e7490', '#7e22ce',
+  '#c2410c', '#4338ca', '#047857', '#be123c', '#6d28d9', '#0369a1', '#a16207', '#a21caf'
+];
+
+
 export const Timeline = () => {
   return ``;
 };
