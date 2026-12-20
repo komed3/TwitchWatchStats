@@ -9,17 +9,20 @@ on:
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Use Node.js 24.x
+      - name: Use Node.js 24.14.0
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 24.14.0
           cache: npm
+
+      - name: Use npm 11.9.0
+        run: npm install --global npm@11.9.0
 
       - name: Install Dependencies
         run: npm ci
