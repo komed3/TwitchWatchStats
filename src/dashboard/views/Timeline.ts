@@ -9,6 +9,14 @@ import { t } from '../utils';
 
 type TimelineMode = 'compact' | 'streamers';
 
+interface TimelineEntry {
+  streamer: Streamer;
+  start: number;
+  end: number;
+  row: number;
+  color: string;
+}
+
 
 export const Timeline = () => {
   return ``;
