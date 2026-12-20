@@ -34,3 +34,20 @@ A channel is considered active when:
 - A valid streamer identity is available.
 
 Paused, ended or offline playback is not counted as active watch time.
+
+### Viewing intervals
+
+Each tracked session is stored as a viewing interval containing:
+
+- Streamer ID
+- Start timestamp
+- End timestamp, if closed
+- Last checkpoint timestamp
+
+Intervals are maintained independently for each streamer. Watching multiple channels in separate tabs therefore records overlapping intervals.
+
+Short interruptions can be merged into an existing interval. This avoids unnecessary fragmentation when playback briefly stops or the player changes state.
+
+If a checkpoint is missed for too long, the interval is closed at the last known checkpoint rather than assuming that playback continued.
+
+The background script also handles tab removal and navigation. A periodic cleanup checks active tabs against their current Twitch URLs and closes stale intervals.
