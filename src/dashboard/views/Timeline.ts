@@ -106,6 +106,8 @@ export const Timeline = ( { dashboard: { intervals, streamers }, page, site, con
       const grid = dark ? '#27272a' : '#e4e4e7';
       const left = mode === 'streamers' ? labelWidth : 0;
       const available = width - left;
+
+      if ( fitted ) viewStart = from, scale = available / Math.max( 1, to - from );
     };
   } );
 
