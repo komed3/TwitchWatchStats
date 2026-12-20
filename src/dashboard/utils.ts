@@ -3,6 +3,10 @@ import type { PeriodType } from '../types/dashboard';
 
 export const t = ( key: string, sub?: string | string[] ) => browser.i18n.getMessage( key, sub ) || key;
 
+export const escapeHTML = ( value: string ) => value.replace( /[&<>"']/g, char => ( {
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+} )[ char ]! );
+
 export const formatNumber = ( value: number, digits = 0 ) => Intl.NumberFormat( undefined, {
   minimumFractionDigits: digits, maximumFractionDigits: digits
 } ).format( value );
