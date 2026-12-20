@@ -51,3 +51,20 @@ Short interruptions can be merged into an existing interval. This avoids unneces
 If a checkpoint is missed for too long, the interval is closed at the last known checkpoint rather than assuming that playback continued.
 
 The background script also handles tab removal and navigation. A periodic cleanup checks active tabs against their current Twitch URLs and closes stale intervals.
+
+
+## Data storage
+
+All tracking data is stored locally in the browser using IndexedDB. No external database or server is involved.
+
+The database contains the following object stores:
+
+| Store | Contents |
+| --- | --- |
+| `streamers` | Streamer identities and metadata |
+| `intervals` | Individual viewing intervals |
+| `activeTabs` | Currently tracked browser tabs |
+| `dailyStats` | Aggregated daily watch time |
+| `meta` | Extension settings and metadata |
+
+Streamer records use the Twitch user ID as their identity. Login names are stored separately, with previous names retained as aliases when a streamer changes their login.
